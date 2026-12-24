@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QOTA — Preventivi stampa 3D</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<style>
+:root{--bg:#171a1d;--panel:#22262b;--panel2:#2a2f36;--text:#f2f5f3;--muted:#a7b0aa;--mint:#63e6b8;--mint2:#2fbf8f;--line:#3a4048;--danger:#ff7b7b}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{display:flex;align-items:center;gap:18px;padding:14px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(23,26,29,.96);z-index:5}
+.logo{font-size:30px;font-weight:800;letter-spacing:2px}.logo span{color:var(--mint)}
+nav{display:flex;gap:6px;margin:0 auto;background:var(--panel);padding:5px;border-radius:14px}
+nav button,.btn{border:0;border-radius:10px;padding:10px 16px;background:transparent;color:var(--text);cursor:pointer;font-weight:600}
+nav button.active{background:var(--mint);color:#10201a}.btn{background:var(--panel2);border:1px solid var(--line)}
+.btn.primary{background:var(--mint);color:#10201a;border-color:var(--mint)}.btn.danger{color:var(--danger)}
+main{max-width:1180px;margin:0 auto;padding:24px}
+.grid{display:grid;grid-template-columns:1.35fr .85fr;gap:18px}@media(max-width:850px){.grid{grid-template-columns:1fr}nav{order:3;width:100%;justify-content:center}header{flex-wrap:wrap}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:18px}
+h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:0 0 16px}.muted{color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}@media(max-width:560px){.fields{grid-template-columns:1fr}}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+input,select{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#191d21;color:var(--text);font-size:15px}
+.drop{border:2px dashed #46505a;border-radius:16px;padding:24px;text-align:center;cursor:pointer;margin-bottom:18px}
+.drop:hover,.drop.over{border-color:var(--mint);background:rgba(99,230,184,.06)}
+.row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid #30363e}.row:last-child{border:0}
+.big{font-size:34px;font-weight:800;color:var(--mint)}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.price{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;cursor:pointer}
+.price.sel{border-color:var(--mint);box-shadow:0 0 0 1px var(--mint) inset}.price b{display:block;font-size:20px;margin-top:5px}
+.badge{display:inline-block;background:rgba(99,230,184,.15);color:var(--mint);border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.hidden{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--text);width:min(430px,92vw);padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.65)}.stack{display:grid;gap:12px}.switch{display:flex;align-items:center;gap:9px}.switch input{width:auto}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0f2b21;color:#c9ffe9;border:1px solid var(--mint2);padding:12px 18px;border-radius:12px;display:none;z-index:20}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Q<span>O</span>TA</div>
+  <nav>
+    <button data-tab="costi" class="active">Costi</button>
+    <button data-tab="materiali">Materiali</button>
+    <button data-tab="stampanti">Stampanti</button>
+    <button data-tab="commesse" id="tabCommesse" class="hidden">Commesse</button>
+  </nav>
+  <span id="userBadge" class="badge">Ospite</span>
+  <button class="btn" id="authBtn">Accedi</button>
+</header>
+
+<main>
+<section id="tab-costi">
+  <h1>Calcola il preventivo</h1>
+  <p class="muted" id="guestNote">Da ospite puoi fare preventivi. Registrati per salvare materiali, stampanti e commesse nel tuo laboratorio.</p>
+  <div class="grid">
+    <div class="card">
+      <div class="drop" id="drop">
+        <b>Carica file slicer</b><br>
+        <span class="muted">Trascina qui un file .gcode o .3mf, oppure clicca per sceglierlo</span>
+        <input type="file" id="fileInput" accept=".gcode,.3mf,.gco,.txt" class="hidden">
+      </div>
+      <div class="fields">
+        <div><label>Nome pezzo</label><input id="nome" value="Pezzo 3D"></div>
+        <div><label>Quantità lotto</label><input id="qty" type="number" min="1" value="1"></div>
+        <div><label>Materiale salvato</label><select id="matSelect"><option value="">Manuale</option></select></div>
+        <div><label>Stampante salvata</label><select id="printerSelect"><option value="">Manuale</option></select></div>
+        <div><label>Peso materiale (g)</label><input id="grams" type="number" step="0.1" value="50"></div>
+        <div><label>Prezzo materiale (€/kg)</label><input id="priceKg" type="number" step="0.1" value="22"></div>
+        <div><label>Tempo stampa (ore)</label><input id="hours" type="number" step="0.01" value="3"></div>
+        <div><label>Potenza stampante (W)</label><input id="watts" type="number" step="1" value="120"></div>
+        <div><label>Energia (€/kWh)</label><input id="energy" type="number" step="0.01" value="0.30"></div>
+        <div><label>Usura + manutenzione (€/ora)</label><input id="wear" type="number" step="0.01" value="0.15"></div>
+        <div><label>Lavoro preparazione/finitura (€)</label><input id="labor" type="number" step="0.1" value="2"></div>
+        <div><label>Scarti e fallimenti (%)</label><input id="failure" type="number" step="1" value="5"></div>
+        <div><label>Margine desiderato (%)</label><input id="margin" type="number" step="1" value="40"></div>
+        <div><label>Sconto lotto (%)</label><input id="discount" type="number" step="1" value="0"></div>
+        <div class="switch"><input id="ivaOn" type="checkbox"><label for="ivaOn" style="margin:0">Prezzi IVA inclusa</label></div>
+        <div id="ivaWrap" class="hidden"><label>IVA (%)</label><input id="iva" type="number" step="1" value="22"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="saveJob">Salva commessa</button>
+        <button class="btn" id="copyQuote">Copia preventivo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Riepilogo <span id="ivaBadge" class="badge hidden"></span></h2>
+      <div class="row"><span>Materiale</span><b id="rMaterial">€ 0,00</b></div>
+      <div class="row"><span>Energia</span><b id="rEnergy">€ 0,00</b></div>
+      <div class="row"><span>Macchina</span><b id="rMachine">€ 0,00</b></div>
+      <div class="row"><span>Lavoro</span><b id="rLabor">€ 0,00</b></div>
+      <div class="row"><span>Costo unitario</span><b id="rCost">€ 0,00</b></div>
+      <div class="row"><span>Utile unitario</span><b id="rProfitUnit">€ 0,00</b></div>
+      <div class="row"><span>Utile lotto</span><b id="rProfitLot">€ 0,00</b></div>
+      <p class="muted" style="margin:18px 0 0">Prezzo unitario consigliato</p>
+      <div class="big" id="rUnit">€ 0,00</div>
+      <p class="muted">Prezzo lotto: <b id="rLot" style="color:var(--text)">€ 0,00</b></p>
+      <div class="prices" id="recommended"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tab-materiali" class="hidden">
+  <h1>Materiali</h1><p class="muted">Le tue bobine, salvate nel tuo laboratorio.</p>
+  <div class="card"><div class="fields">
+    <div><label>Nome</label><input id="mNome" placeholder="PLA nero"></div>
+    <div><label>Tipo</label><input id="mTipo" placeholder="PLA"></div>
+    <div><label>Colore</label><input id="mColore" placeholder="Nero"></div>
+    <div><label>Prezzo €/kg</label><input id="mPrezzo" type="number" step="0.1" value="22"></div>
+  </div><div class="actions"><button class="btn primary" id="addMaterial">Aggiungi materiale</button></div></div>
+  <div id="materialsList"></div>
+</section>
+
+<section id="tab-stampanti" class="hidden">
+  <h1>Stampanti</h1><p class="muted">Potenza, costo e usura delle tue macchine.</p>
+  <div class="card"><div class="fields">
+    <div><label>Nome</label><input id="pNome" placeholder="Stampante 1"></div>
+    <div><label>Modello</label><input id="pModello" placeholder="Modello"></div>
+    <div><label>Potenza media (W)</label><input id="pWatts" type="number" value="120"></div>
+    <div><label>Costo acquisto (€)</label><input id="pCosto" type="number" value="300"></div>
+    <div><label>Vita utile (ore)</label><input id="pVita" type="number" value="5000"></div>
+    <div><label>Manutenzione (€/ora)</label><input id="pManut" type="number" step="0.01" value="0.05"></div>
+  </div><div class="actions"><button class="btn primary" id="addPrinter">Aggiungi stampante</button></div></div>
+  <div id="printersList"></div>
+</section>
+
+<section id="tab-commesse" class="hidden">
+  <h1>Commesse</h1><p class="muted">Preventivi salvati nel tuo laboratorio.</p>
+  <div id="jobsList"></div>
+</section>
+</main>
+
+<dialog id="authDialog">
+  <h2 id="authTitle">Accedi a QOTA</h2>
+  <div class="stack">
+    <button class="btn primary" id="googleBtn">Continua con Google</button>
+    <div><label>Email</label><input id="authEmail" type="email" autocomplete="email"></div>
+    <div><label>Password</label><input id="authPassword" type="password" autocomplete="current-password"></div>
+    <button class="btn" id="emailBtn">Accedi con email</button>
+    <button class="btn" id="signupBtn">Registrati con email</button>
+    <button class="btn" id="closeAuth">Chiudi</button>
+  </div>
+</dialog>
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL="https://vbawpdsxtdbgnkcporgy.supabase.co";
+const SUPABASE_KEY="sb_publishable_6iZ3aNC59E7LJ3TtyqRCAQ_jtbiQj72";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const eur=v=>"€ "+v.toLocaleString("it-IT",{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=id=>parseFloat($(id).value)||0;
+let user=null,materials=[],printers=[],selectedPrice=null;
+
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+function requireUser(){if(user)return true;$("authDialog").showModal();toast("Accedi per salvare nel tuo laboratorio");return false}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab!=="costi"&&!user){requireUser();return}
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+  ["costi","materiali","stampanti","commesse"].forEach(t=>$("tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+});
+
+function calc(){
+  const qty=Math.max(1,num("qty")),grams=num("grams"),hours=num("hours");
+  const material=grams/1000*num("priceKg");
+  const energy=hours*num("watts")/1000*num("energy");
+  const machine=hours*num("wear");
+  const labor=num("labor");
+  const subtotal=material+energy+machine+labor;
+  const cost=subtotal*(1+num("failure")/100);
+  const margin=Math.min(95,Math.max(0,num("margin")))/100;
+  let unit=cost/(1-margin);
+  if(selectedPrice)unit=selectedPrice;
+  const lot=unit*qty*(1-num("discount")/100);
+  const ivaOn=$("ivaOn").checked,iva=num("iva");
+  const f=ivaOn?1+iva/100:1;
+  $("ivaWrap").classList.toggle("hidden",!ivaOn);
+  $("ivaBadge").classList.toggle("hidden",!ivaOn);
+  $("ivaBadge").textContent="IVA incl. "+iva+"%";
+  $("rMaterial").textContent=eur(material*f);$("rEnergy").textContent=eur(energy*f);
+  $("rMachine").textContent=eur(machine*f);$("rLabor").textContent=eur(labor*f);
+  $("rCost").textContent=eur(cost*f);
+  $("rProfitUnit").textContent=eur((unit-cost)*f);
+  $("rProfitLot").textContent=eur((lot-cost*qty)*f);
+  $("rUnit").textContent=eur(unit*f);$("rLot").textContent=eur(lot*f);
+  const base=cost/(1-margin);
+  const rec=[["Competitivo",base*.85],["Consigliato",base],["Premium",base*1.25]];
+  $("recommended").innerHTML=rec.map(([n,v])=>`<div class="price ${selectedPrice&&Math.abs(selectedPrice-v)<.01?"sel":""}" data-v="${v}">${n}<b>${eur(v*f)}</b></div>`).join("");
+  document.querySelectorAll(".price").forEach(el=>el.onclick=()=>{selectedPrice=parseFloat(el.dataset.v);calc()});
+  return{qty,cost,unit,lot,material,energy,machine,labor};
+}
+document.querySelectorAll("input,select").forEach(el=>el.addEventListener("input",()=>{if(el.id!=="margin"){}calc()}));
+$("margin").addEventListener("input",()=>{selectedPrice=null;calc()});
+
+async function parseText(text,name){
+  let grams=null,hours=null;
+  let m=text.match(/filament used \[g\]\s*=\s*([\d.]+)/i)||text.match(/total filament weight \(g\)\s*[:=]\s*([\d.]+)/i)||text.match(/filament_weight\s*[:=]\s*([\d.]+)/i);
+  if(m)grams=parseFloat(m[1]);
+  m=text.match(/estimated printing time[^=\n]*=\s*(?:(\d+)d\s*)?(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?/i);
+  if(m&&(m[1]||m[2]||m[3]))hours=(+m[1]||0)*24+(+m[2]||0)+(+m[3]||0)/60+(+m[4]||0)/3600;
+  if(hours===null){m=text.match(/;TIME:(\d+)/i);if(m)hours=parseInt(m[1])/3600}
+  if(grams===null){m=text.match(/filament used \[mm\]\s*=\s*([\d.]+)/i);if(m)grams=parseFloat(m[1])*Math.PI*Math.pow(.175/2,2)*1.24}
+  if(grams)$("grams").value=grams.toFixed(1);
+  if(hours)$("hours").value=hours.toFixed(2);
+  $("nome").value=name.replace(/\.(gcode|3mf|gco|txt)$/i,"");
+  calc();
+  toast(grams||hours?"Dati slicer importati":"File letto, ma non ho trovato peso/tempo: inseriscili a mano");
+}
+async function handleFile(file){
+  if(!file)return;
+  if(/\.3mf$/i.test(file.name)){
+    const zip=await JSZip.loadAsync(file);let text="";
+    for(const path of Object.keys(zip.files)){
+      if(/slice_info|project_settings|plate_.*\.json|Metadata.*\.(config|json)$/i.test(path)){
+        text+="\n"+await zip.files[path].async("string");
+      }
+    }
+    const weight=text.match(/weight[^0-9]{0,20}([\d.]+)/i);
+    const time=text.match(/prediction[^0-9]{0,20}([\d.]+)/i);
+    if(weight)$("grams").value=parseFloat(weight[1]).toFixed(1);
+    if(time)$("hours").value=(parseFloat(time[1])/3600).toFixed(2);
+    $("nome").value=file.name.replace(/\.3mf$/i,"");calc();
+    toast(weight||time?"Dati 3MF importati":"3MF letto, peso/tempo non trovati");
+  }else{
+    const text=await file.text();parseText(text.slice(0,300000)+"\n"+text.slice(-300000),file.name);
+  }
+}
+$("drop").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=e=>handleFile(e.target.files[0]);
+["dragover","dragleave","drop"].forEach(ev=>$("drop").addEventListener(ev,e=>{e.preventDefault();$("drop").classList.toggle("over",ev==="dragover");if(ev==="drop")handleFile(e.dataTransfer.files[0])}));
+
+async function loadData(){
+  if(!user){materials=[];printers=[];renderLists();return}
+  const [m,p,j]=await Promise.all([
+    sb.from("materiali").select("*").order("created_at",{ascending:false}),
+    sb.from("stampanti").select("*").order("created_at",{ascending:false}),
+    sb.from("commesse").select("*").order("created_at",{ascending:false})
+  ]);
+  materials=m.data||[];printers=p.data||[];renderLists(j.data||[]);
+}
+function renderLists(jobs=[]){
+  $("matSelect").innerHTML='<option value="">Manuale</option>'+materials.map(m=>`<option value="${m.id}">${m.nome}</option>`).join("");
+  $("printerSelect").innerHTML='<option value="">Manuale</option>'+printers.map(p=>`<option value="${p.id}">${p.nome}</option>`).join("");
+  $("materialsList").innerHTML=materials.length?materials.map(m=>`<div class="item"><div><b>${m.nome}</b><div class="muted">${m.tipo||""} ${m.colore||""} · ${eur(+m.prezzo_kg)}/kg</div></div><button class="btn danger" onclick="delRow('materiali','${m.id}')">Elimina</button></div>`).join(""):'<p class="muted">Nessun materiale salvato.</p>';
+  $("printersList").innerHTML=printers.length?printers.map(p=>`<div class="item"><div><b>${p.nome}</b><div class="muted">${p.modello||""} · ${p.potenza_w} W</div></div><button class="btn danger" onclick="delRow('stampanti','${p.id}')">Elimina</button></div>`).join(""):'<p class="muted">Nessuna stampante salvata.</p>';
+  $("jobsList").innerHTML=jobs.length?jobs.map(j=>`<div class="item"><div><b>${j.nome}</b><div class="muted">Qtà ${j.quantita} · ${j.stato} · ${new Date(j.created_at).toLocaleDateString("it-IT")}</div></div><b>${eur(+j.prezzo_lotto)}</b><button class="btn danger" onclick="delRow('commesse','${j.id}')">Elimina</button></div>`).join(""):'<p class="muted">Nessuna commessa salvata.</p>';
+}
+window.delRow=async(table,id)=>{await sb.from(table).delete().eq("id",id);loadData()};
+$("matSelect").onchange=e=>{const m=materials.find(x=>x.id===e.target.value);if(m){$("priceKg").value=m.prezzo_kg;calc()}};
+$("printerSelect").onchange=e=>{const p=printers.find(x=>x.id===e.target.value);if(p){$("watts").value=p.potenza_w;$("wear").value=((+p.costo_acquisto/Math.max(1,+p.vita_ore))+(+p.manutenzione_ora)).toFixed(2);calc()}};
+$("addMaterial").onclick=async()=>{if(!requireUser())return;const{error}=await sb.from("materiali").insert({nome:$("mNome").value||"Materiale",tipo:$("mTipo").value,colore:$("mColore").value,prezzo_kg:num("mPrezzo")});toast(error?error.message:"Materiale salvato");loadData()};
+$("addPrinter").onclick=async()=>{if(!requireUser())return;const{error}=await sb.from("stampanti").insert({nome:$("pNome").value||"Stampante",modello:$("pModello").value,potenza_w:num("pWatts"),costo_acquisto:num("pCosto"),vita_ore:num("pVita"),manutenzione_ora:num("pManut")});toast(error?error.message:"Stampante salvata");loadData()};
+$("saveJob").onclick=async()=>{if(!requireUser())return;const r=calc();const{error}=await sb.from("commesse").insert({nome:$("nome").value,quantita:r.qty,prezzo_unitario:r.unit,prezzo_lotto:r.lot,utile_lotto:r.lot-r.cost*r.qty,dati:{grams:num("grams"),hours:num("hours"),priceKg:num("priceKg")}});toast(error?error.message:"Commessa salvata");loadData()};
+$("copyQuote").onclick=async()=>{const r=calc();await navigator.clipboard.writeText(`${$("nome").value}\nQuantità: ${r.qty}\nPrezzo unitario: ${eur(r.unit)}\nPrezzo lotto: ${eur(r.lot)}`);toast("Preventivo copiato")};
+
+$("authBtn").onclick=async()=>{if(user){await sb.auth.signOut()}else $("authDialog").showModal()};
+$("closeAuth").onclick=()=>$("authDialog").close();
+$("googleBtn").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href.split("#")[0]}});
+$("emailBtn").onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$("authEmail").value,password:$("authPassword").value});if(error)toast(error.message);else $("authDialog").close()};
+$("signupBtn").onclick=async()=>{const{error}=await sb.auth.signUp({email:$("authEmail").value,password:$("authPassword").value,options:{emailRedirectTo:location.href.split("#")[0]}});toast(error?error.message:"Controlla la tua email per confermare l'account")};
+
+async function setUser(session){
+  user=session?.user||null;
+  $("userBadge").textContent=user?(user.email||"Registrato"):"Ospite";
+  $("authBtn").textContent=user?"Esci":"Accedi";
+  $("tabCommesse").classList.toggle("hidden",!user);
+  $("guestNote").classList.toggle("hidden",!!user);
+  loadData();
+}
+sb.auth.getSession().then(({data})=>setUser(data.session));
+sb.auth.onAuthStateChange((_e,session)=>setUser(session));
+sb.from("visite").insert({path:location.pathname,user_agent:navigator.userAgent}).then(()=>{});
+calc();
+</script>
+</body>
+</html>
