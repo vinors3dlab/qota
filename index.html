@@ -2722,49 +2722,100 @@ function App() {
     try {
       let testo = "";
       let debug = "";
+      let riepilogo = "";
       if (/\.3mf$/i.test(file.name)) {
         const zip = await window.JSZip.loadAsync(file);
-        const paths = Object.keys(zip.files);
-        debug = `
-Contenuto del 3MF:
-` + paths.join(`
-`);
-        for (const path of paths) {
-          if (/\.gcode$/i.test(path)) {
-            const g = await zip.files[path].async("string");
-            testo += `
-` + g.slice(0, 500000) + `
-` + g.slice(-500000);
-          }
-        }
-        for (const path of paths) {
-          if (/slice_info|project_settings|Metadata.*\.(config|json)$/i.test(path)) {
-            testo += `
-` + await zip.files[path].async("string");
-          }
-        }
-        const meta = (k) => {
-          const m = testo.match(new RegExp(`key=["']${k}["']\\s+value=["']([\\d.]+)["']`, "i")) || testo.match(new RegExp(`"${k}"\\s*:\\s*"?([\\d.]+)`, "i"));
-          return m ? parseFloat(m[1]) : undefined;
+        const paths = Object.keys(zip.files).filter((x) => !zip.files[x].dir);
+        debug = `\nContenuto del 3MF:\n` + paths.join(`\n`);
+        const num = (v) => {
+          if (v === undefined || v === null) return undefined;
+          const n = parseFloat(String(v).replace(",", "."));
+          return isFinite(n) && n > 0 ? n : undefined;
         };
-        const usedG = [...testo.matchAll(/used_g=["']([\d.]+)["']/gi)].map((m) => parseFloat(m[1]));
-        const peso2 = usedG.length ? usedG.reduce((a, b) => a + b, 0) : meta("weight");
-        const tempo = meta("prediction") ?? meta("print_time") ?? meta("total_time");
-        if (peso2)
-          testo += `
-; filament used [g] = ${peso2}`;
-        if (tempo)
-          testo += `
-; estimated printing time = ${Math.floor(tempo / 3600)}h ${Math.round(tempo % 3600 / 60)}m`;
+        const durataSec = (v) => {
+          if (v === undefined || v === null) return undefined;
+          const t = String(v).trim();
+          let m = t.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+          if (m) return (+m[1]) * 3600 + (+m[2]) * 60 + (+(m[3] || 0));
+          if (/[dhms]/i.test(t) && /\d\s*[dhms]/i.test(t)) {
+            let tot = 0, ok = false;
+            for (const x of t.matchAll(/(\d+(?:[.,]\d+)?)\s*([dhms])/gi)) {
+              ok = true;
+              tot += parseFloat(x[1].replace(",", ".")) * (x[2].toLowerCase() === "d" ? 86400 : x[2].toLowerCase() === "h" ? 3600 : x[2].toLowerCase() === "m" ? 60 : 1);
+            }
+            if (ok && tot > 0) return tot;
+          }
+          return num(t);
+        };
+        const attrs = (tag) => {
+          const o = {};
+          for (const m of tag.matchAll(/([\w-]+)\s*=\s*["']([^"']*)["']/g)) o[m[1].toLowerCase()] = m[2];
+          return o;
+        };
+        let secondi = 0, grammi = 0, metri = 0, tipo = "";
+        const testi = [];
+        for (const path of paths) {
+          const basso = path.toLowerCase().replace(/\\/g, "/");
+          const isGcode = /\.(gcode|gco|g)$/.test(basso);
+          const isTesto = isGcode || /\.(config|json|xml|txt|ini)$/.test(basso) || basso.includes("slice_info") || basso.includes("metadata/");
+          if (!isTesto) continue;
+          let contenuto = "";
+          try { contenuto = await zip.files[path].async("string"); } catch { continue; }
+          if (!contenuto || contenuto.includes("\u0000")) continue;
+          testi.push(isGcode ? contenuto.slice(0, 500000) + "\n" + contenuto.slice(-500000) : contenuto);
+          /* tag <metadata key=... value=...> in qualsiasi ordine di attributi */
+          for (const m of contenuto.matchAll(/<metadata\b[^>]*>/gi)) {
+            const a = attrs(m[0]);
+            const k = (a.key || a.name || "").toLowerCase();
+            const v = a.value;
+            if (["prediction", "print_time", "printing_time", "total_time", "estimated_time", "time"].includes(k)) secondi += durataSec(v) || 0;
+            if (["weight", "total_weight", "filament_weight", "used_g", "filament_used_g"].includes(k)) grammi = Math.max(grammi, num(v) || 0);
+          }
+          /* tag <filament ... used_g=... used_m=... type=...> */
+          let grammiFilamenti = 0, metriFilamenti = 0;
+          for (const m of contenuto.matchAll(/<filament\b[^>]*>/gi)) {
+            const a = attrs(m[0]);
+            grammiFilamenti += num(a.used_g || a.weight_g || a.used_weight) || 0;
+            metriFilamenti += num(a.used_m || a.length_m) || 0;
+            if (!tipo && a.type) tipo = a.type;
+          }
+          if (grammiFilamenti > 0) grammi = Math.max(grammi, grammiFilamenti);
+          if (metriFilamenti > 0) metri = Math.max(metri, metriFilamenti);
+          /* chiavi JSON / config: "prediction": ..., prediction = ... */
+          const chiave = (nomi, conv) => {
+            for (const nome of nomi) {
+              const re = new RegExp(`["']?${nome}["']?\\s*[:=]\\s*["']?([0-9][0-9:.,hmsd ]*)`, "i");
+              const m = contenuto.match(re);
+              if (m) { const v = conv(m[1]); if (v) return v; }
+            }
+            return undefined;
+          };
+          if (!secondi) secondi = chiave(["prediction", "print_time", "total_print_time", "estimated_printing_time"], durataSec) || 0;
+          if (!grammi) grammi = chiave(["total_filament_used_g", "filament_used_g", "used_g", "total_weight", "weight_g"], num) || 0;
+          if (!tipo) {
+            const m = contenuto.match(/["']?filament_type["']?\s*[:=]\s*\[?\s*["']([^"']+)["']/i) || contenuto.match(/<filament\b[^>]*\btype\s*=\s*["']([^"']+)["']/i);
+            if (m) tipo = m[1];
+          }
+        }
+        testo = testi.join("\n");
+        if (grammi > 0) testo += `\n; filament used [g] = ${grammi}`;
+        if (metri > 0 && !(grammi > 0)) testo += `\n; filament used [m] = ${metri}`;
+        if (secondi > 0) testo += `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m`;
+        if (tipo) testo += `\n; filament_type = ${tipo}`;
+        riepilogo = `\nDati estratti dal 3MF:` +
+          `\n- Tempo: ${secondi > 0 ? Math.floor(secondi / 3600) + "h " + Math.round(secondi % 3600 / 60) + "m" : "non trovato"}` +
+          `\n- Peso: ${grammi > 0 ? grammi.toFixed(1).replace(".", ",") + " g" : "non trovato"}` +
+          (metri > 0 ? `\n- Filamento: ${metri.toFixed(2).replace(".", ",")} m` : "") +
+          `\n- Materiale: ${tipo || "non trovato"}`;
       } else {
         const tutto = await file.text();
-        testo = tutto.slice(0, 500000) + `
-` + tutto.slice(-500000);
+        testo = tutto.slice(0, 500000) + `\n` + tutto.slice(-500000);
       }
-      setSlicerTesto("File caricato: " + file.name + debug);
+      setSlicerTesto("File caricato: " + file.name + riepilogo + debug);
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       analizzaSlicer(testo);
-    } catch {
+    } catch (e) {
+      setSlicerTesto("File caricato: " + file.name + "\nErrore lettura file: " + (e && e.message ? e.message : e));
       setSlicerErrore(true);
     }
   }
