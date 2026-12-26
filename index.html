@@ -2756,7 +2756,7 @@ function App() {
   }
   function parseProjectSettings(testo){
     try{ const j=JSON.parse(testo); const arr=(v)=>Array.isArray(v)?v:(v===undefined||v===null?[]:[v]);
-      return {stampante:j.printer_model||null, ugello:_num(arr(j.nozzle_diameter)[0]),
+      return {stampante:j.printer_model||(j.printer_settings_id?String(j.printer_settings_id).replace(/\s*0\.\d+\s*nozzle.*$/i,"").trim():null), ugello:_num(arr(j.nozzle_diameter)[0]),
         tipi:arr(j.filament_type), colori:arr(j.filament_colour||j.filament_color)};
     }catch{ return {stampante:null,ugello:null,tipi:[],colori:[]}; }
   }
@@ -2768,18 +2768,39 @@ function App() {
     else if(/estimated printing time \(normal mode\)|filament used \[g\]/i.test(righe)) slicer=/prusa/i.test(righe)?"PrusaSlicer":"OrcaSlicer";
     else if(/;TIME:|;TARGET_MACHINE/i.test(righe)) slicer="Cura";
     const tempoTxt=cerca([/total estimated time\s*[:=]\s*([^\n;]+)/i,/estimated printing time \(normal mode\)\s*[:=]\s*([^\n;]+)/i,/estimated printing time\s*[:=]\s*([^\n;]+)/i,/model printing time\s*[:=]\s*([^\n;]+)/i,/;TIME\s*:\s*(\d+)/i]);
-    const pesiTxt=cerca([/total filament weight \[g\]\s*[:=]\s*([0-9.,\s]+)/i,/total filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i,/filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i]);
+    const pesiTxt=cerca([/total filament weight \[g\]\s*[:=]\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i,/filament weight \[g\]\s*[:=]\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i,/total filament used \[g\]\s*[:=]\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i,/filament used \[g\]\s*[:=]\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i,/total filament weight\s*[:=]\s*([0-9.,]+)\s*g/i,/filament weight\s*[:=]\s*([0-9.,]+)\s*g/i]);
     const pesi=pesiTxt?pesiTxt.split(",").map((x)=>_num(x)).filter((x)=>x!==null):[];
     const tipiTxt=cerca([/filament_type\s*=\s*([^\n]+)/i]);
     const coloriTxt=cerca([/filament_colou?r\s*=\s*([^\n]+)/i]);
     const tipi=tipiTxt?tipiTxt.split(";").map((x)=>x.trim()).filter(Boolean):[];
     const colori=coloriTxt?coloriTxt.split(";").map((x)=>x.trim()).filter(Boolean):[];
-    const n=Math.max(tipi.length,colori.length,pesi.length);
-    const filamenti=[]; for(let i=0;i<n;i++) filamenti.push({slot:i+1,tipo:tipi[i]||null,colore:colori[i]||null,grammi:pesi[i]!==undefined?pesi[i]:null});
-    return {slicer, stampante:cerca([/printer_model\s*=\s*([^\n;]+)/i,/;TARGET_MACHINE\.NAME\s*:\s*([^\n]+)/i]),
+    const lista=(re)=>{ const v=cerca([re]); return v?v.split(",").map((x)=>_num(x)):[]; };
+    const volumi=lista(/filament used \[cm3\]\s*[:=]\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i);
+    const lunghezze=lista(/filament used \[mm\]\s*[:=]\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i);
+    const densitaFile=lista(/filament_density\s*=\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i);
+    const diametri=lista(/filament_diameter\s*=\s*([0-9]+(?:\.[0-9]+)?(?:\s*,\s*[0-9]+(?:\.[0-9]+)?)*)/i);
+    const DENSITA={PLA:1.24,PETG:1.27,ABS:1.04,ASA:1.07,TPU:1.21};
+    const n=Math.max(tipi.length,colori.length,pesi.length,volumi.length,lunghezze.length);
+    const filamenti=[]; let pesoStimato=false;
+    for(let i=0;i<n;i++){
+      let grammi=pesi[i]!==undefined&&pesi[i]>0?pesi[i]:null; let stimato=false;
+      if(grammi===null){
+        let volume=volumi[i]>0?volumi[i]:null;
+        if(volume===null&&lunghezze[i]>0){ const d=diametri[i]>0?diametri[i]:1.75; volume=lunghezze[i]*Math.PI*Math.pow(d/2,2)/1000; }
+        const tipoUp=String(tipi[i]||"").toUpperCase();
+        const chiave=Object.keys(DENSITA).find((k)=>tipoUp.includes(k));
+        const densita=densitaFile[i]>0?densitaFile[i]:(chiave?DENSITA[chiave]:null);
+        if(volume!==null&&densita!==null){ grammi=Math.round(volume*densita*100)/100; stimato=true; pesoStimato=true; }
+      }
+      filamenti.push({slot:i+1,tipo:tipi[i]||null,colore:colori[i]||null,grammi,grammi_stimati:stimato});
+    }
+    const grammiTot=filamenti.length&&filamenti.every((f)=>f.grammi!==null)?Math.round(filamenti.reduce((a,f)=>a+f.grammi,0)*100)/100:null;
+    const settingsId=cerca([/printer_settings_id\s*=\s*([^\n;]+)/i]);
+    return {slicer, avvisi:pesoStimato?["peso stimato da volume/lunghezza × densità"]:[],
+      stampante:cerca([/printer_model\s*=\s*([^\n;]+)/i,/;TARGET_MACHINE\.NAME\s*:\s*([^\n]+)/i])||(settingsId?settingsId.replace(/\s*0\.\d+\s*nozzle.*$/i,"").trim():null),
       ugello:_num(cerca([/nozzle_diameter\s*=\s*([0-9.,]+)/i])),
       piatto:{numero:1, tempo_secondi:tempoTxt?_durataSec(tempoTxt):null,
-        grammi_totali:pesi.length?pesi.reduce((a,b)=>a+b,0):null, filamenti}};
+        grammi_totali:grammiTot, peso_stimato:pesoStimato, filamenti}};
   }
   async function estraiDatiStampa(file){
     const out={formato:null,slicer:null,stampante:null,ugello_mm:null,piatti:[],totale:{tempo_secondi:null,grammi:null},avvisi:[]};
@@ -2802,14 +2823,14 @@ function App() {
         }
         const gcodes=paths.filter((p)=>/plate_\d+\.gcode$/i.test(p)).sort();
         if(!out.piatti.length && gcodes.length){
-          for(const g of gcodes){ const r=parseGcode(await leggi(g)); out.slicer=out.slicer||r.slicer;
+          for(const g of gcodes){ const r=parseGcode(await leggi(g)); out.slicer=out.slicer||r.slicer; out.avvisi.push(...(r.avvisi||[]));
             if(!out.stampante) out.stampante=r.stampante; if(out.ugello_mm===null) out.ugello_mm=r.ugello;
             r.piatto.numero=out.piatti.length+1; out.piatti.push(r.piatto); }
-        } else if(out.piatti.some((p)=>p.tempo_secondi===null||p.grammi_totali===null) && gcodes.length){
-          for(let i=0;i<Math.min(gcodes.length,out.piatti.length);i++){ const r=parseGcode(await leggi(gcodes[i]));
-            if(out.piatti[i].tempo_secondi===null) out.piatti[i].tempo_secondi=r.piatto.tempo_secondi;
-            if(out.piatti[i].grammi_totali===null) out.piatti[i].grammi_totali=r.piatto.grammi_totali;
-            if(!out.piatti[i].filamenti.length) out.piatti[i].filamenti=r.piatto.filamenti; }
+        } else if(out.piatti.some((p)=>!(p.tempo_secondi>0)||!(p.grammi_totali>0)) && gcodes.length){
+          for(let i=0;i<Math.min(gcodes.length,out.piatti.length);i++){ const r=parseGcode(await leggi(gcodes[i])); out.avvisi.push(...(r.avvisi||[]));
+            if(!(out.piatti[i].tempo_secondi>0)) out.piatti[i].tempo_secondi=r.piatto.tempo_secondi;
+            if(!(out.piatti[i].grammi_totali>0)) out.piatti[i].grammi_totali=r.piatto.grammi_totali;
+            if(!out.piatti[i].filamenti.some((f)=>f.grammi>0) && r.piatto.filamenti.length) out.piatti[i].filamenti=r.piatto.filamenti; }
         }
         if(!out.piatti.length){
           const filamenti=progetto.tipi.map((t,i)=>({slot:i+1,tipo:t||null,colore:progetto.colori[i]||null,grammi:null}));
@@ -2819,7 +2840,7 @@ function App() {
       } else if(/\.(gcode|gco|g)$/.test(nome)){
         out.formato="gcode";
         const r=parseGcode(await file.text());
-        out.slicer=r.slicer; out.stampante=r.stampante; out.ugello_mm=r.ugello; out.piatti=[r.piatto];
+        out.slicer=r.slicer; out.avvisi.push(...(r.avvisi||[])); out.stampante=r.stampante; out.ugello_mm=r.ugello; out.piatti=[r.piatto];
         if(r.piatto.grammi_totali===null) out.avvisi.push("grammi non presenti nel file");
       } else { out.avvisi.push("formato non supportato"); return out; }
     }catch(e){ out.avvisi.push("file non leggibile: "+(e&&e.message?e.message:e)); }
@@ -2884,8 +2905,8 @@ function App() {
       const dati = await estraiDatiStampa(file);
       const tipo = (dati.piatti[0] && dati.piatti[0].filamenti[0] && dati.piatti[0].filamenti[0].tipo) || "";
       const normalizzati =
-        (dati.totale.grammi !== null ? `\n; filament used [g] = ${dati.totale.grammi}` : "") +
-        (dati.totale.tempo_secondi !== null ? `\n; estimated printing time = ${Math.floor(dati.totale.tempo_secondi / 3600)}h ${Math.round(dati.totale.tempo_secondi % 3600 / 60)}m` : "") +
+        (dati.totale.grammi > 0 ? `\n; filament used [g] = ${dati.totale.grammi}` : "") +
+        (dati.totale.tempo_secondi > 0 ? `\n; estimated printing time = ${Math.floor(dati.totale.tempo_secondi / 3600)}h ${Math.round(dati.totale.tempo_secondi % 3600 / 60)}m` : "") +
         (tipo ? `\n; filament_type = ${tipo}` : "") +
         "";
       const notifiche = [{ tipo: "ok", testo: "File caricato: " + file.name }];
@@ -2906,13 +2927,13 @@ function App() {
           } else { notifiche.push({ tipo: "warn", testo: "Stampante letta dal file (" + dati.stampante + ") non presente nel database: non l'ho creata, aggiungila nella sezione Stampanti." }); notaStampante = `\nStampante letta dal file (${dati.stampante}) non presente nel database integrato: non l'ho creata, aggiungila tu nella sezione Stampanti.`; }
         }
       }
-      if (dati.totale.tempo_secondi !== null) notifiche.push({ tipo: "ok", testo: "Tempo di stampa: " + Math.floor(dati.totale.tempo_secondi / 3600) + "h " + Math.round(dati.totale.tempo_secondi % 3600 / 60) + "m" });
-      if (dati.totale.grammi !== null) notifiche.push({ tipo: "ok", testo: "Peso filamento: " + String(dati.totale.grammi).replace(".", ",") + " g" });
+      if (dati.totale.tempo_secondi > 0) notifiche.push({ tipo: "ok", testo: "Tempo di stampa: " + Math.floor(dati.totale.tempo_secondi / 3600) + "h " + Math.round(dati.totale.tempo_secondi % 3600 / 60) + "m" });
+      if (dati.totale.grammi > 0) notifiche.push({ tipo: dati.piatti.some((p) => p.peso_stimato) ? "warn" : "ok", testo: "Peso filamento: " + String(dati.totale.grammi).replace(".", ",") + " g" + (dati.piatti.some((p) => p.peso_stimato) ? " (stimato da volume/lunghezza × densità, nel file i grammi mancavano o erano a zero)" : "") });
       if (tipo) notifiche.push({ tipo: "ok", testo: "Materiale: " + tipo });
       const mancanti = [];
-      if (dati.totale.tempo_secondi === null) mancanti.push("tempo di stampa");
-      if (dati.totale.grammi === null) mancanti.push("peso del filamento (grammi)");
-      const nonProcessato = dati.avvisi.some((a) => /slicing/i.test(a));
+      if (!(dati.totale.tempo_secondi > 0)) mancanti.push("tempo di stampa" + (dati.totale.tempo_secondi === 0 ? " (è a zero)" : ""));
+      if (!(dati.totale.grammi > 0)) mancanti.push("peso del filamento (grammi)" + (dati.totale.grammi === 0 ? " (è a zero)" : ""));
+      const nonProcessato = dati.avvisi.some((a) => /slicing/i.test(a)) || (!(dati.totale.tempo_secondi > 0) && !(dati.totale.grammi > 0));
       if (dati.formato && mancanti.length) {
         const letti = [dati.stampante ? "stampante" : "", tipo ? "materiale" : ""].filter(Boolean).join(" e ");
         notifiche.splice(1, 0, { tipo: "parziale", testo:
@@ -2923,7 +2944,7 @@ function App() {
       }
       for (const a of dati.avvisi) if (!/slicing/i.test(a)) notifiche.push({ tipo: "warn", testo: a });
       setSlicerNotifiche(notifiche);
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.11):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.14):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId) setStampId(stampanteSceltaId);
@@ -3491,10 +3512,16 @@ function App() {
     size: 20
   })), /* @__PURE__ */ React.createElement("span", {
     className: "min-w-0 flex-1 text-[17px] font-extrabold leading-tight [overflow-wrap:anywhere]"
-  }, t("importSlicer")), /* @__PURE__ */ React.createElement(ChevronDown, {
-    size: 20,
-    className: `shrink-0 text-slate-500 transition ${slicerAperto ? "rotate-180" : ""}`
-  })), slicerAperto && /* @__PURE__ */ React.createElement("div", {
+  }, t("importSlicer")), /* @__PURE__ */ React.createElement("span", {
+    "aria-hidden": true,
+    className: "grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600",
+    style: { transform: slicerAperto ? "rotate(180deg)" : "rotate(0deg)", transition: "transform 0.3s ease" }
+  }, /* @__PURE__ */ React.createElement(ChevronDown, { size: 20 }))), /* @__PURE__ */ React.createElement("div", {
+    "aria-hidden": !slicerAperto,
+    style: { display: "grid", gridTemplateRows: slicerAperto ? "1fr" : "0fr", opacity: slicerAperto ? 1 : 0, transition: "grid-template-rows 0.35s ease, opacity 0.3s ease" }
+  }, /* @__PURE__ */ React.createElement("div", {
+    className: "min-h-0 overflow-hidden"
+  }, /* @__PURE__ */ React.createElement("div", {
     className: "mt-4 grid gap-3"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]"
@@ -3663,7 +3690,7 @@ function App() {
     className: "shrink-0"
   }), " ", /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("applyPrice"))))))), /* @__PURE__ */ React.createElement("section", {
+  }, t("applyPrice"))))))))), /* @__PURE__ */ React.createElement("section", {
     className: "rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-6"
   }, /* @__PURE__ */ React.createElement("h2", {
     className: "mb-4 flex items-center gap-2 text-[17px] font-extrabold"
@@ -5304,7 +5331,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.11")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.14")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5336,7 +5363,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.11"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.14"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
