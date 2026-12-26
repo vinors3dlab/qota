@@ -23,16 +23,6 @@ button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 16px
 .msg{border-radius:14px;padding:14px 16px;font-weight:700;margin-top:14px}
 .warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e}.err{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239}
 a{color:var(--accent-dark);font-weight:800}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
-.stat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}
-.stat b{display:block;font-size:26px;line-height:1}.stat span{font-size:13px;color:var(--muted);font-weight:700}
-.tools{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.tools input,.tools select{font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.tools input{flex:1;min-width:200px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.chip{background:var(--soft);color:#0b5c3f;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px}
-.azioni{display:flex;gap:8px;flex-wrap:wrap}
-@media(max-width:560px){.stats{grid-template-columns:1fr 1fr 1fr}.stat b{font-size:20px}}
 </style></head><body>
 <header><div class="bar"><span class="logo">QOTA</span><span class="tag">ADMIN</span><span class="sp"></span>
 <a href="../">← Torna a QOTA</a><button class="ghost" id="esci" style="display:none">Esci</button></div></header>
@@ -55,6 +45,8 @@ function vistaLogin(msg){esci.style.display="none";app.innerHTML=`<h1 style="mar
 ${msg?`<div class="msg warn">${esc(msg)}</div>`:""}
 <p style="margin:18px 0 0"><button class="btn" id="google">Continua con Google</button></p>`;
 document.getElementById("google").onclick=()=>{location.href=SB+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname)}}
+async function blocca(p){const nuovo=!p.bloccato;if(!confirm(nuovo?("Bloccare "+p.email+"? Al prossimo accesso QOTA lo butterà fuori."):("Sbloccare "+p.email+"?")))return;
+try{await api("/rest/v1/qota_profili?id=eq."+p.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({bloccato:nuovo})});avvia()}catch(e){alert(e.message)}}
 async function elimina(p){if(!confirm("Eliminare tutti i dati QOTA di "+p.email+"? L'account di accesso resta: per bloccarlo usa Supabase > Authentication > Users."))return;
 try{for(const t of["materiali","stampanti","commesse","impostazioni"])await api("/rest/v1/qota_"+t+"?user_id=eq."+p.id,{method:"DELETE"});
 await api("/rest/v1/qota_profili?id=eq."+p.id,{method:"DELETE"});avvia()}catch(e){alert(e.message)}}
@@ -70,58 +62,15 @@ async function avvia(){
  if(!admin?.length){app.innerHTML=`<h1 style="margin:0 0 8px">Non sei admin</h1>
  <p class="muted">Sei entrato come <b>${esc(utente.email)}</b>, ma questa email non è nella tabella proprietario.</p>
  <div class="msg warn">Per attivarla: in Supabase apri SQL Editor ed esegui lo script qota-supabase.sql con la tua email al posto di LA-TUA-EMAIL@esempio.it.</div>`;return}
- let profili=[];try{profili=await api("/rest/v1/qota_profili?select=id,email,nome,foto,creato_il,ultimo_accesso&order=creato_il.desc")}
+ let profili=[];try{profili=await api("/rest/v1/qota_profili?select=id,email,nome,foto,creato_il,ultimo_accesso,bloccato&order=creato_il.desc")}
  catch(e){app.innerHTML=`<h1 style="margin:0 0 8px">Utenti iscritti</h1><div class="msg err">${esc(e.message)}</div>
  <p class="muted">Probabile causa: script SQL non ancora eseguito in Supabase.</p>`;return}
- let conteggi={};let conteggiOk=true;
- try{
-   for(const t of["materiali","stampanti","commesse"]){
-     const righe=await api("/rest/v1/qota_"+t+"?select=user_id");
-     for(const r of righe||[]){conteggi[r.user_id]=conteggi[r.user_id]||{};conteggi[r.user_id][t]=(conteggi[r.user_id][t]||0)+1}
-   }
- }catch(e){conteggiOk=false}
- const giorni=7*24*3600*1000, adesso=Date.now();
- const nuovi=profili.filter(p=>p.creato_il&&adesso-new Date(p.creato_il)<giorni).length;
- const attivi=profili.filter(p=>p.ultimo_accesso&&adesso-new Date(p.ultimo_accesso)<giorni).length;
- app.innerHTML=`<h1 style="margin:0">Gestione utenti</h1><p class="muted" style="margin:6px 0 4px">Entrato come ${esc(utente.email)}</p>
- <div class="stats">
-   <div class="stat"><b>${profili.length}</b><span>Utenti iscritti</span></div>
-   <div class="stat"><b>${nuovi}</b><span>Nuovi (7 giorni)</span></div>
-   <div class="stat"><b>${attivi}</b><span>Attivi (7 giorni)</span></div>
- </div>
- ${conteggiOk?"":`<div class="msg warn">Non riesco a leggere i conteggi dei dati: manca il permesso di lettura admin sulle tabelle. Esegui in Supabase lo script che ti ho dato in chat.</div>`}
- <div class="tools">
-   <input id="cerca" type="search" placeholder="Cerca per nome o email…">
-   <select id="ordina">
-     <option value="recenti">Più recenti</option>
-     <option value="accesso">Ultimo accesso</option>
-     <option value="nome">Nome A-Z</option>
-   </select>
-   <button class="ghost" id="aggiorna">Aggiorna</button>
- </div>
- <div id="elenco"></div>
+ app.innerHTML=`<h1 style="margin:0">Utenti iscritti</h1><p class="muted" style="margin:6px 0 4px">${profili.length} utenti · entrato come ${esc(utente.email)}</p>
+ ${profili.map(p=>`<div class="row">${avatar(p)}<div class="grow"><div class="nome">${esc(p.nome||p.email)}</div>
+ <div class="small">${esc(p.email)}</div><div class="small">Iscritto: ${p.creato_il?new Date(p.creato_il).toLocaleDateString("it-IT"):"-"} · Ultimo accesso: ${p.ultimo_accesso?new Date(p.ultimo_accesso).toLocaleString("it-IT"):"-"}</div></div>
+ ${p.id!==utente.id?`<button class="danger" data-del="${p.id}">Elimina dati</button>`:`<span class="tag">TU</span>`}</div>`).join("")}
  <p class="small" style="margin-top:16px">Qui elimini i dati QOTA dell'utente. Per bloccare o cancellare l'account di accesso usa Supabase → Authentication → Users.</p>`;
- const elenco=document.getElementById("elenco");
- function disegna(){
-   const q=document.getElementById("cerca").value.trim().toLowerCase();
-   const ord=document.getElementById("ordina").value;
-   let lista=profili.filter(p=>!q||(p.nome||"").toLowerCase().includes(q)||(p.email||"").toLowerCase().includes(q));
-   if(ord==="accesso")lista=[...lista].sort((a,b)=>String(b.ultimo_accesso||"").localeCompare(String(a.ultimo_accesso||"")));
-   if(ord==="nome")lista=[...lista].sort((a,b)=>String(a.nome||a.email).localeCompare(String(b.nome||b.email)));
-   elenco.innerHTML=lista.length?lista.map(p=>{const c=conteggi[p.id]||{};return `<div class="row">${avatar(p)}<div class="grow"><div class="nome">${esc(p.nome||p.email)} ${p.id===utente.id?`<span class="tag">TU</span>`:""}</div>
-   <div class="small">${esc(p.email)}</div>
-   <div class="small">Iscritto: ${p.creato_il?new Date(p.creato_il).toLocaleDateString("it-IT"):"-"} · Ultimo accesso: ${p.ultimo_accesso?new Date(p.ultimo_accesso).toLocaleString("it-IT"):"-"}</div>
-   <div class="chips"><span class="chip">Filamenti ${c.materiali||0}</span><span class="chip">Stampanti ${c.stampanti||0}</span><span class="chip">Commesse ${c.commesse||0}</span></div></div>
-   <div class="azioni"><button class="ghost" data-copia="${esc(p.email)}">Copia email</button>
-   ${p.id!==utente.id?`<button class="danger" data-del="${p.id}">Elimina dati</button>`:""}</div></div>`}).join("")
-   :`<div class="msg warn">Nessun utente trovato.</div>`;
-   elenco.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>elimina(profili.find(p=>p.id===b.dataset.del)));
-   elenco.querySelectorAll("[data-copia]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copia);b.textContent="Copiata ✓";setTimeout(()=>b.textContent="Copia email",1600)}catch{prompt("Copia l'email:",b.dataset.copia)}});
- }
- document.getElementById("cerca").oninput=disegna;
- document.getElementById("ordina").onchange=disegna;
- document.getElementById("aggiorna").onclick=()=>avvia();
- disegna();
+ app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>elimina(profili.find(p=>p.id===b.dataset.del)));
 }
 avvia();
 </script></body></html>
