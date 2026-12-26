@@ -216,9 +216,9 @@ var it = {
   labourCostH: "Costo manodopera (€/h)",
   failuresPct: "Fallimenti (%)",
   vatPct: "IVA (%)",
-  marginCompetitivePct: "Margine competitivo (%)",
-  marginStandardPct: "Margine standard (%)",
-  marginPremiumPct: "Margine premium (%)",
+  marginCompetitivePct: "Ricarico competitivo (%)",
+  marginStandardPct: "Ricarico standard (%)",
+  marginPremiumPct: "Ricarico premium (%)",
   saveSettings: "Salva Impostazioni",
   data: "Dati",
   backupJson: "Backup JSON",
@@ -2290,7 +2290,7 @@ function Campo({ label, children, normale }) {
   return /* @__PURE__ */ React.createElement("label", {
     className: "block min-w-0"
   }, /* @__PURE__ */ React.createElement("span", {
-    className: normale ? "mb-1.5 block text-sm font-medium text-slate-600 [overflow-wrap:anywhere]" : labelCls
+    className: normale ? "mb-1.5 flex min-h-[3.4rem] flex-wrap content-start items-center gap-x-2 gap-y-1 text-sm font-medium text-slate-600 [overflow-wrap:anywhere]" : labelCls
   }, label), children);
 }
 function Modale({ titolo, sottotitolo, chiudiLabel, onClose, children, larga, footer }) {
@@ -2551,7 +2551,7 @@ function App() {
   const [provenienza, setProvenienza] = useState({});
   const ICONE_PROV = { "Dal file": "📄", "Stimato": "≈", "Scelta da te": "👤", "Predefinito": "⚙", "Modificato a mano": "✏️", "Mancante": "✕" };
   const CLS_PROV = { "Dal file": "bg-[#dff5e9] text-[#0b5c3f]", "Stimato": "bg-amber-100 text-amber-900", "Scelta da te": "bg-slate-200 text-slate-700", "Predefinito": "bg-slate-200 text-slate-700", "Automatico": "bg-slate-200 text-slate-700", "Modificato a mano": "bg-sky-100 text-sky-900", "Mancante": "bg-rose-100 text-rose-800" };
-  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "ml-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", provenienza[nome]) : null;
+  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", provenienza[nome]) : null;
   const [campiImportati, setCampiImportati] = useState([]);
   const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
@@ -2985,7 +2985,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.17):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.18):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3033,7 +3033,7 @@ function App() {
     const margineTargetEff = Math.min(95, Math.max(-500, margineTarget));
     const prezzoDaMargine = breakEvenNetto / (1 - margineTargetEff / 100);
     const percConsigliato = margineSel === "competitivo" ? imp.margineCompetitivo : margineSel === "standard" ? imp.margineStandard : margineSel === "premium" ? imp.marginePremium : null;
-    const prezzoUnitarioBase = modalitaPrezzo === "margine" && modoPrezzoLotto !== "manuale" ? prezzoDaMargine : percConsigliato !== null && modoPrezzoLotto !== "manuale" ? Math.round(costoProd * (1 + Math.max(0, percConsigliato) / 100) * 100) / 100 : Math.max(0, prezzoVendita);
+    const prezzoUnitarioBase = modalitaPrezzo === "margine" && modoPrezzoLotto !== "manuale" ? prezzoDaMargine : percConsigliato !== null && modoPrezzoLotto !== "manuale" ? Math.round(costoProd * (1 + Math.max(0, percConsigliato) / 100) / (1 - Math.min(90, Math.max(0, commissione)) / 100) * 100) / 100 : Math.max(0, prezzoVendita);
     const margineBase = prezzoUnitarioBase > 0 ? (1 - breakEvenNetto / prezzoUnitarioBase) * 100 : 0;
     const lottoSenzaSconto = prezzoUnitarioBase * q;
     const scontoPerc = Math.min(90, Math.max(0, scontoLottoPerc));
@@ -3045,7 +3045,7 @@ function App() {
     const ricavoNetto = ricavoLordo - commissioneAmt;
     const costoLotto = costoProd * q;
     const utileNetto = ricavoNetto - costoLotto;
-    const margineEffettivo = ricavoNetto > 0 ? utileNetto / ricavoNetto * 100 : 0;
+    const margineEffettivo = ricavoLordo > 0 ? utileNetto / ricavoLordo * 100 : 0;
     const ivaAmt = ricavoLordo * (Math.max(0, imp.iva) / 100);
     return { oreTot, costoMat, costoEnergia, costoUsura, costoLavoro, extra, base, fallimenti, costoProd, q, prezzoUnitario, prezzoUnitarioBase, lottoSenzaSconto, scontoPerc, importoSconto, lottoFinale, ricavoLordo, commissioneAmt, ricavoNetto, costoLotto, utileNetto, margineEffettivo, ivaAmt, totalePezzo: prezzoUnitario, totaleLotto: ricavoLordo, breakEvenNetto, margineBase, prezzoDaMargine };
   })();
@@ -3059,14 +3059,14 @@ function App() {
   const lottoMostrato = modoPrezzoLotto === "manuale" ? importoMostrato(calc.lottoFinale) : prezzoUnitarioMostrato * calc.q;
   const lottoSenzaScontoMostrato = prezzoBaseMostrato * calc.q;
   const importoScontoMostrato = lottoSenzaScontoMostrato - lottoMostrato;
-  const costoUnitarioMostrato = importoMostrato(calc.costoProd);
+  const costoUnitarioMostrato = calc.costoProd;
   const voci = [
-    { nome: t("matInclPurge"), valore: importoMostrato(calc.costoMat), colore: "#272a30" },
-    { nome: t("electricity"), valore: importoMostrato(calc.costoEnergia), colore: "#63d6a4" },
-    { nome: t("depreciation"), valore: importoMostrato(calc.costoUsura), colore: "#9aa3ad" },
-    { nome: t("labourPost"), valore: importoMostrato(calc.costoLavoro), colore: "#24966b" },
-    { nome: t("extraCostsRow"), valore: importoMostrato(calc.extra), colore: "#c3ccc6" },
-    { nome: t("scrapQuota"), valore: importoMostrato(calc.fallimenti), colore: "#6b7280" }
+    { nome: t("matInclPurge"), valore: calc.costoMat, colore: "#272a30" },
+    { nome: t("electricity"), valore: calc.costoEnergia, colore: "#63d6a4" },
+    { nome: t("depreciation"), valore: calc.costoUsura, colore: "#9aa3ad" },
+    { nome: t("labourPost"), valore: calc.costoLavoro, colore: "#24966b" },
+    { nome: t("extraCostsRow"), valore: calc.extra, colore: "#c3ccc6" },
+    { nome: t("scrapQuota"), valore: calc.fallimenti, colore: "#6b7280" }
   ];
   const totaleVoci = voci.reduce((a, v) => a + v.valore, 0) || 1;
   const stats = useMemo(() => {
@@ -3298,7 +3298,7 @@ function App() {
     setModoPrezzoLotto(modo);
   };
   const prezzoManualeLottoMostrato = importoMostrato(prezzoManualeLottoNetto ?? calc.lottoFinale);
-  const prezzoConsigliatoNetto = (perc) => Math.round(calc.costoProd * (1 + Math.max(0, perc) / 100) * 100) / 100;
+  const prezzoConsigliatoNetto = (perc) => Math.round(calc.costoProd * (1 + Math.max(0, perc) / 100) / (1 - Math.min(90, Math.max(0, commissione)) / 100) * 100) / 100;
   const applicaPrezzoConsigliato = (id, prezzo, perc) => {
     if (modalitaPrezzo === "margine" && modoPrezzoLotto !== "manuale") {
       const target = Math.min(95, Math.max(0, perc));
@@ -3602,7 +3602,7 @@ function App() {
     key: i,
     role: "status",
     className: "flex items-start gap-2 rounded-xl border px-3 py-2.5 font-semibold whitespace-pre-line " + (n.tipo === "parziale" ? "border-2 border-rose-400 bg-rose-50 text-rose-950 text-[15px] leading-relaxed shadow-sm" : n.tipo === "ok" ? "border-[#63d6a4] bg-[#e7f8f0] text-[#0b5c3f] text-sm" : n.tipo === "warn" ? "border-amber-300 bg-amber-50 text-amber-900 text-sm" : "border-rose-300 bg-rose-50 text-rose-900 text-sm")
-  }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, n.tipo === "ok" ? "✓" : "⚠"), /* @__PURE__ */ React.createElement("span", null, n.testo)))), esitoImport && /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm" }, /* @__PURE__ */ React.createElement("tbody", null, esitoImport.righe.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r[0], className: "border-b border-[var(--line)] last:border-0" }, /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "block" }, r[0]), r[3] ? /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-400" }, r[3]) : null), /* @__PURE__ */ React.createElement("td", { className: "mono px-3 py-2 font-bold" }, r[1]), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2 text-right" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold " + (CLS_PROV[r[2]] || "bg-[var(--surface-2)] text-slate-600") }, r[2] === "Dal file" ? "✓ " : r[2] === "Stimato" ? "≈ " : "", r[2]))))))), datiIncompleti() && /* @__PURE__ */ React.createElement("div", { className: "grid gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("label", { className: btnAccent + " cursor-pointer" }, "Carica il file slicato", /* @__PURE__ */ React.createElement("input", { type: "file", accept: ".gcode,.gco,.g,.3mf", className: "hidden", onChange: (e) => { const f = e.target.files?.[0]; if (f) caricaFileSlicer(f); e.target.value = ""; } })), /* @__PURE__ */ React.createElement("button", { type: "button", className: btnGhost, onClick: () => { const el = document.querySelector('[data-importato="' + (!(Number(peso) > 0) ? "peso" : "ore") + '"]'); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } } }, "Inserisci a mano"))), esitoImport && esitoImport.json && /* @__PURE__ */ React.createElement("details", { className: "rounded-2xl border border-[var(--line)] bg-white px-3.5 py-2.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-sm font-extrabold" }, "Dettagli tecnici"), /* @__PURE__ */ React.createElement("pre", { className: "mono mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed" }, "formato: " + (esitoImport.nome.split(".").pop() || "").toLowerCase() + "\nslicer: " + esitoImport.slicer + "\n\n" + esitoImport.json)), /* @__PURE__ */ React.createElement("details", { className: "rounded-2xl border border-[var(--line)] bg-white px-3.5 py-2.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-sm font-extrabold" }, "Incolla i commenti"), /* @__PURE__ */ React.createElement("textarea", {
+  }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, n.tipo === "ok" ? "✓" : "⚠"), /* @__PURE__ */ React.createElement("span", null, n.testo)))), esitoImport && /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm" }, /* @__PURE__ */ React.createElement("tbody", null, esitoImport.righe.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r[0], className: "border-b border-[var(--line)] last:border-0" }, /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2.5 text-slate-600" }, /* @__PURE__ */ React.createElement("span", { className: "block" }, r[0]), r[3] ? /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-400" }, r[3]) : null), /* @__PURE__ */ React.createElement("td", { className: "mono px-3 py-2 font-bold" }, r[1]), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2 text-right" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold " + (CLS_PROV[r[2]] || "bg-[var(--surface-2)] text-slate-600") }, r[2] === "Dal file" ? "✓ " : r[2] === "Stimato" ? "≈ " : "", r[2]))))))), datiIncompleti() && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("label", { className: btnAccent + " cursor-pointer" }, "Carica il file slicato", /* @__PURE__ */ React.createElement("input", { type: "file", accept: ".gcode,.gco,.g,.3mf", className: "hidden", onChange: (e) => { const f = e.target.files?.[0]; if (f) caricaFileSlicer(f); e.target.value = ""; } })), /* @__PURE__ */ React.createElement("button", { type: "button", className: btnGhost, onClick: () => { const el = document.querySelector('[data-importato="' + (!(Number(peso) > 0) ? "peso" : "ore") + '"]'); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } } }, "Inserisci a mano")), esitoImport && esitoImport.json && /* @__PURE__ */ React.createElement("details", { className: "rounded-2xl border border-[var(--line)] bg-white px-3.5 py-2.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-sm font-extrabold" }, "Dettagli tecnici"), /* @__PURE__ */ React.createElement("pre", { className: "mono mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed" }, "formato: " + (esitoImport.nome.split(".").pop() || "").toLowerCase() + "\nslicer: " + esitoImport.slicer + "\n\n" + esitoImport.json)), /* @__PURE__ */ React.createElement("details", { className: "rounded-2xl border border-[var(--line)] bg-white px-3.5 py-2.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-sm font-extrabold" }, "Incolla i commenti"), /* @__PURE__ */ React.createElement("textarea", {
     "aria-label": t("importSlicer"),
     rows: 5,
     value: slicerTesto,
@@ -4186,7 +4186,7 @@ function App() {
       className: "shrink-0"
     }), t("appliedPrice")), /* @__PURE__ */ React.createElement("span", {
       className: `mono ml-auto shrink-0 rounded-md px-1.5 py-0.5 text-xs font-extrabold ${isRec ? "bg-[#b9ecd4] text-[var(--primary)]" : isPrem ? "bg-slate-200 text-[var(--primary)]" : "bg-[var(--surface-2)] text-slate-600"}`
-    }, "~", perc, "%")), /* @__PURE__ */ React.createElement("p", {
+    }, "ricarico ", perc, "%")), /* @__PURE__ */ React.createElement("p", {
       className: "mono mt-2.5 break-words text-[clamp(1.2rem,2.5vw,1.5rem)] font-extrabold leading-none"
     }, fmt(mostrato)), /* @__PURE__ */ React.createElement("p", {
       className: "mt-2"
@@ -4257,7 +4257,7 @@ function App() {
     className: "mono mt-1.5 min-w-0 self-baseline break-words text-[clamp(1.9rem,7vw,2.7rem)] font-extrabold leading-none text-white"
   }, fmt(prezzoUnitarioMostrato)), /* @__PURE__ */ React.createElement("p", {
     className: `mono mt-1.5 min-w-0 self-baseline break-words text-[clamp(1.35rem,5.5vw,1.9rem)] font-extrabold leading-none ${calc.utileNetto >= 0 ? "text-[var(--accent)]" : "text-rose-300"}`
-  }, fmt(importoMostrato(calc.utileNetto / calc.q))), /* @__PURE__ */ React.createElement("div", {
+  }, fmt(calc.utileNetto / calc.q)), /* @__PURE__ */ React.createElement("div", {
     "aria-hidden": true,
     className: "col-span-2 mb-4 mt-5 border-t border-white/15"
   }), /* @__PURE__ */ React.createElement("p", {
@@ -4268,7 +4268,7 @@ function App() {
     className: "mono mt-1.5 min-w-0 self-baseline break-words text-[clamp(1.35rem,5.5vw,1.9rem)] font-extrabold leading-none text-[var(--accent)]"
   }, fmt(lottoMostrato)), /* @__PURE__ */ React.createElement("p", {
     className: `mono mt-1.5 min-w-0 self-baseline break-words text-[clamp(1.35rem,5.5vw,1.9rem)] font-extrabold leading-none ${calc.utileNetto >= 0 ? "text-[var(--accent)]" : "text-rose-300"}`
-  }, fmt(importoMostrato(calc.utileNetto))), modoPrezzoLotto === "sconto" && /* @__PURE__ */ React.createElement("p", {
+  }, fmt(calc.utileNetto)), modoPrezzoLotto === "sconto" && /* @__PURE__ */ React.createElement("p", {
     className: "mt-2 min-w-0 text-xs leading-snug text-slate-400 [overflow-wrap:anywhere]"
   }, /* @__PURE__ */ React.createElement("span", {
     className: "font-semibold text-amber-200/90"
@@ -4338,7 +4338,7 @@ function App() {
     className: "min-w-0 [overflow-wrap:anywhere]"
   }, t("netRevenueBatch")), /* @__PURE__ */ React.createElement("span", {
     className: "mono shrink-0"
-  }, fmt(importoMostrato(calc.ricavoNetto)))))), /* @__PURE__ */ React.createElement("div", {
+  }, fmt(calc.ricavoNetto))))), /* @__PURE__ */ React.createElement("div", {
     className: "mt-5 border-t border-[var(--line)] px-5 pt-5 sm:px-6"
   }, /* @__PURE__ */ React.createElement("h3", {
     className: "text-center text-sm font-extrabold tracking-[0.08em] text-slate-500"
@@ -4419,7 +4419,7 @@ function App() {
     className: "mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]"
   }, /* @__PURE__ */ React.createElement(Clock, {
     size: 13
-  }), " ", t("printTime"), " ", fmtNum(calc.oreTot), " h · ", t("energy"), " ", stampante ? fmtNum(stampante.potenza / 1000 * calc.oreTot) : fmtNum(0), " kWh · ", t("labourRate"), " ", fmt(importoMostrato(imp.costoManodopera)), "/h"), /* @__PURE__ */ React.createElement("button", {
+  }), " ", t("printTime"), " ", fmtNum(calc.oreTot), " h · ", t("energy"), " ", stampante ? fmtNum(stampante.potenza / 1000 * calc.oreTot) : fmtNum(0), " kWh · ", t("labourRate"), " ", fmt(imp.costoManodopera), "/h"), /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: "mt-5 flex min-h-[62px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--primary)] px-5 py-3.5 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(39,42,48,0.65)] transition hover:bg-[var(--primary-dark)] disabled:cursor-not-allowed disabled:opacity-40",
     disabled: datiIncompleti(),
@@ -5376,7 +5376,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.17")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.18")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5408,7 +5408,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.17"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.18"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
