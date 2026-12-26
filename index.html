@@ -30,9 +30,6 @@ input,select,textarea,button{font:inherit}
 ::selection{background:#b9ecd4}</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
-window.addEventListener("error",function(e){var r=document.getElementById("root");if(r&&r.textContent.includes("Caricamento"))r.innerHTML="<pre style='white-space:pre-wrap;padding:24px;font-family:monospace'>Errore avvio QOTA: "+(e.message||e.error)+"</pre>";});
-</script>
-<script>
 // ../../mnt/data/work/app.tsx
 var { useEffect, useMemo, useRef, useState } = React;
 var makeIcon = (name) => ({ size = 20, className = "" }) => React.createElement("i", { "data-lucide": name, className, style: { width: size, height: size, display: "inline-block" } });
@@ -390,7 +387,7 @@ var it = {
 ; filament_type = PLA`,
   analyzeSlicer: "Analizza dati slicer",
   slicerFoundTitle: "Valori trovati nello slicer",
-  slicerNoData: "Nessun dato utile riconosciuto: incolla i commenti di testa e coda del G-code (grammi, tempo, materiale). Per i .3mf esporta il G-code dallo slicer.",
+  slicerNoData: "Nessun dato utile riconosciuto. Se è un .3mf, deve essere quello già slicato (esportato dopo lo slicing, con G-code piastra), non il progetto: in alternativa carica il .gcode.",
   slicerApplied: "Dati slicer applicati al preventivo",
   slicerGrams: "Grammi filamento",
   slicerPurge: "Spurgo / prime tower",
@@ -2083,7 +2080,10 @@ function analizzaTestoSlicer(testo, materiali, stampanti, materialeCorrenteId, s
     /total filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i,
     /filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i,
     /filament weight[^0-9\n]*([0-9]+(?:\.[0-9]+)?)\s*g?/i,
-    /filament used\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)\s*g\b/i
+    /filament used\s*[:=]\s*([0-9]+(?:\.[0-9]+)?)\s*g\b/i,
+    /total filament weight[^0-9\n]*([0-9]+(?:\.[0-9]+)?)/i,
+    /"?(?:filament_used_g|used_g|weight_g|total_weight)"?\s*[:=]\s*"?([0-9]+(?:\.[0-9]+)?)/i,
+    /filament used \[cm3\]\s*[:=]\s*([0-9.,\s]+)/i
   ];
   for (const re of patternGrammi) {
     const m = testo.match(re);
@@ -2121,8 +2121,11 @@ function analizzaTestoSlicer(testo, materiali, stampanti, materialeCorrenteId, s
     "total estimated time",
     "estimated printing time",
     "estimated print time",
+    "model printing time",
+    "total print time",
     "print time",
     "printing time",
+    "prediction",
     "TIME"
   ]);
   if (rigaTempo) {
@@ -2720,29 +2723,41 @@ function App() {
       let testo = "";
       if (/\.3mf$/i.test(file.name)) {
         const zip = await window.JSZip.loadAsync(file);
-        for (const path of Object.keys(zip.files)) {
-          if (/slice_info|project_settings|plate_.*\.json|Metadata.*\.(config|json)$/i.test(path)) {
+        const paths = Object.keys(zip.files);
+        for (const path of paths) {
+          if (/\.gcode$/i.test(path)) {
+            const g = await zip.files[path].async("string");
+            testo += `
+` + g.slice(0, 500000) + `
+` + g.slice(-500000);
+          }
+        }
+        for (const path of paths) {
+          if (/slice_info|project_settings|Metadata.*\.(config|json)$/i.test(path)) {
             testo += `
 ` + await zip.files[path].async("string");
           }
         }
-        const peso2 = testo.match(/weight[^0-9]{0,20}([\d.]+)/i);
-        const tempo = testo.match(/prediction[^0-9]{0,20}([\d.]+)/i);
+        const meta = (k) => {
+          const m = testo.match(new RegExp(`key=["']${k}["']\\s+value=["']([\\d.]+)["']`, "i")) || testo.match(new RegExp(`"${k}"\\s*:\\s*"?([\\d.]+)`, "i"));
+          return m ? parseFloat(m[1]) : undefined;
+        };
+        const usedG = [...testo.matchAll(/used_g=["']([\d.]+)["']/gi)].map((m) => parseFloat(m[1]));
+        const peso2 = usedG.length ? usedG.reduce((a, b) => a + b, 0) : meta("weight");
+        const tempo = meta("prediction") ?? meta("print_time") ?? meta("total_time");
         if (peso2)
           testo += `
-; filament used [g] = ${peso2[1]}`;
-        if (tempo) {
-          const sec = parseFloat(tempo[1]);
+; filament used [g] = ${peso2}`;
+        if (tempo)
           testo += `
-; estimated printing time = ${Math.floor(sec / 3600)}h ${Math.round(sec % 3600 / 60)}m`;
-        }
+; estimated printing time = ${Math.floor(tempo / 3600)}h ${Math.round(tempo % 3600 / 60)}m`;
       } else {
         const tutto = await file.text();
-        testo = tutto.slice(0, 300000) + `
-` + tutto.slice(-300000);
+        testo = tutto.slice(0, 500000) + `
+` + tutto.slice(-500000);
       }
-      setSlicerTesto(testo);
-      setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, ""));
+      setSlicerTesto("File caricato: " + file.name);
+      setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       analizzaSlicer(testo);
     } catch {
       setSlicerErrore(true);
