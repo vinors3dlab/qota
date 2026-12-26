@@ -2769,7 +2769,7 @@ function App() {
           try { contenuto = await zip.files[path].async("string"); } catch { continue; }
           if (!contenuto || contenuto.includes("\u0000")) continue;
           testi.push(isGcode ? contenuto.slice(0, 500000) + "\n" + contenuto.slice(-500000) : contenuto);
-          if (basso.includes("slice_info")) diagSlice = contenuto.slice(0, 1500);
+          if (basso.includes("slice_info") || /plate_\d+\.(json|config)$/.test(basso)) diagSlice += "\n--- " + path + " ---\n" + contenuto.slice(0, 1200);
           /* commenti G-code (Orca / Bambu / Creality / Prusa / Cura) */
           {
             const cerca = (res) => { for (const re of res) { const m = contenuto.match(re); if (m) return m[1]; } return undefined; };
@@ -2847,6 +2847,22 @@ function App() {
             if (m) tipo = m[1];
           }
         }
+        {
+          const tutto = testi.join("\n");
+          if (!secondi) {
+            const m = tutto.match(/["']?[\w-]*(?:print[_-]?time|printing[_-]?time|total[_-]?time|duration|prediction|estimated[_-]?time)[\w-]*["']?\s*[:=]\s*["']?([0-9][0-9:.,hmsd ]*)/i);
+            if (m) secondi = durataSec(m[1]) || 0;
+          }
+          if (!grammi) {
+            const m = tutto.match(/["']?[\w-]*(?:filament[_-]?weight|total[_-]?weight|material[_-]?weight|used[_-]?weight|weight[_-]?g|used[_-]?g|grams?)[\w-]*["']?\s*[:=]\s*["']?([0-9]+(?:[.,][0-9]+)?)/i)
+              || tutto.match(/["']?weight["']?\s*[:=]\s*["']?([0-9]+(?:[.,][0-9]+)?)/i);
+            if (m) grammi = num(m[1]) || 0;
+          }
+          if (!metri) {
+            const m = tutto.match(/["']?[\w-]*(?:used[_-]?m|filament[_-]?length|length[_-]?m)[\w-]*["']?\s*[:=]\s*["']?([0-9]+(?:[.,][0-9]+)?)/i);
+            if (m) metri = num(m[1]) || 0;
+          }
+        }
         if (!tipo) {
           const tutto = testi.join("\n");
           const m = tutto.match(/<filament\b[^>]*\btype\s*=\s*["']([^"']+)["']/i)
@@ -2867,7 +2883,7 @@ function App() {
           (secondi > 0 ? `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m` : "") +
           (tipo ? `\n; filament_type = ${tipo}` : "");
         testo = normalizzati ? normalizzati + "\n" + testi.filter((t) => t.length < 200000).join("\n") : testi.join("\n");
-        riepilogo = `\nDati estratti dal 3MF (V1.1):` +
+        riepilogo = `\nDati estratti dal 3MF (V1.3):` +
           `\n- Tempo: ${secondi > 0 ? Math.floor(secondi / 3600) + "h " + Math.round(secondi % 3600 / 60) + "m" : "non trovato"}` +
           `\n- Peso: ${grammi > 0 ? grammi.toFixed(1).replace(".", ",") + " g" : "non trovato"}` +
           (metri > 0 ? `\n- Filamento: ${metri.toFixed(2).replace(".", ",")} m` : "") +
@@ -3478,7 +3494,7 @@ function App() {
     }
   })), /* @__PURE__ */ React.createElement("textarea", {
     "aria-label": t("importSlicer"),
-    rows: 5,
+    rows: 11,
     value: slicerTesto,
     onChange: (e) => {
       setSlicerTesto(e.target.value);
@@ -5246,7 +5262,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.1")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.3")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5278,7 +5294,12 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.1"), " · 26/12/2026"), /* @__PURE__ */ React.createElement("div", {
+  }, "V1.3"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+    href: "https://www.instagram.com/vinors3dlab",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    className: "font-bold text-[var(--accent-dark)] underline-offset-2 hover:underline"
+  }, "vinors3Dlab")), /* @__PURE__ */ React.createElement("div", {
     className: "pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4",
     "aria-live": "polite"
   }, toasts.map((x) => /* @__PURE__ */ React.createElement("div", {
