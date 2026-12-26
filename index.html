@@ -27,9 +27,7 @@ body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-
 *{box-sizing:border-box}
 input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-::selection{background:#b9ecd4}
-.campo-importato{border-color:var(--accent-dark)!important;background:#e9fbf2!important;box-shadow:0 0 0 3px rgba(99,214,164,.55);animation:qotaImport 1s ease-in-out 3}
-@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}</style></head><body>
+::selection{background:#b9ecd4}</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
 // ../../mnt/data/work/app_3.tsx
@@ -2540,8 +2538,6 @@ function App() {
   const [slicerTesto, setSlicerTesto] = useState("");
   const [slicerDati, setSlicerDati] = useState(null);
   const [slicerErrore, setSlicerErrore] = useState(false);
-  const [campiImportati, setCampiImportati] = useState([]);
-  const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
   const [filtroStato, setFiltroStato] = useState("Tutte");
   const [formMat, setFormMat] = useState(null);
@@ -2721,7 +2717,6 @@ function App() {
     }
     setSlicerErrore(false);
     setSlicerDati(dati);
-    applicaSlicer(dati);
   }
   async function caricaFileSlicer(file) {
     try {
@@ -2802,15 +2797,12 @@ function App() {
             if (m) tipo = m[1];
           }
         }
-        const normalizzati =
-          (grammi > 0 ? `\n; filament used [g] = ${grammi}` : "") +
-          (metri > 0 && !(grammi > 0) ? `\n; filament used [m] = ${metri}` : "") +
-          (secondi > 0 ? `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m` : "") +
-          (tipo ? `\n; filament_type = ${tipo}` : "");
-        /* se abbiamo estratto qualcosa, analizziamo solo quello: il G-code
-           interno intero e' pesante e puo' confondere il riconoscimento */
-        testo = normalizzati ? normalizzati + "\n" + testi.filter((t) => t.length < 200000).join("\n") : testi.join("\n");
-        riepilogo = `\nDati estratti dal 3MF (fix5):` +
+        testo = testi.join("\n");
+        if (grammi > 0) testo += `\n; filament used [g] = ${grammi}`;
+        if (metri > 0 && !(grammi > 0)) testo += `\n; filament used [m] = ${metri}`;
+        if (secondi > 0) testo += `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m`;
+        if (tipo) testo += `\n; filament_type = ${tipo}`;
+        riepilogo = `\nDati estratti dal 3MF:` +
           `\n- Tempo: ${secondi > 0 ? Math.floor(secondi / 3600) + "h " + Math.round(secondi % 3600 / 60) + "m" : "non trovato"}` +
           `\n- Peso: ${grammi > 0 ? grammi.toFixed(1).replace(".", ",") + " g" : "non trovato"}` +
           (metri > 0 ? `\n- Filamento: ${metri.toFixed(2).replace(".", ",")} m` : "") +
@@ -2827,32 +2819,27 @@ function App() {
       setSlicerErrore(true);
     }
   }
-  function applicaSlicer(datiArg) {
-    const d = datiArg || slicerDati;
-    if (!d)
+  function applicaSlicer() {
+    if (!slicerDati)
       return;
     const arrotonda = (n) => Math.round(n * 10) / 10;
-    const toccati = [];
-    if (d.grammi !== undefined) { setPeso(arrotonda(d.grammi)); toccati.push("peso"); }
-    if (d.spurgo !== undefined) { setSpurgo(arrotonda(d.spurgo)); toccati.push("spurgo"); }
-    if (d.ore !== undefined) {
-      setOre(d.ore);
-      setMinuti(d.minuti ?? 0);
-      toccati.push("ore", "minuti");
+    if (slicerDati.grammi !== undefined)
+      setPeso(arrotonda(slicerDati.grammi));
+    if (slicerDati.spurgo !== undefined)
+      setSpurgo(arrotonda(slicerDati.spurgo));
+    if (slicerDati.ore !== undefined) {
+      setOre(slicerDati.ore);
+      setMinuti(slicerDati.minuti ?? 0);
     }
-    if (d.materialeId) { setMatId(d.materialeId); toccati.push("materiale"); }
-    if (d.stampanteId) { setStampId(d.stampanteId); toccati.push("stampante"); }
-    if (d.nomePezzo) { setPezzo(d.nomePezzo); toccati.push("pezzo"); }
-    setCampiImportati(toccati);
+    if (slicerDati.materialeId)
+      setMatId(slicerDati.materialeId);
+    if (slicerDati.stampanteId)
+      setStampId(slicerDati.stampanteId);
+    if (slicerDati.nomePezzo)
+      setPezzo(slicerDati.nomePezzo);
     setSlicerDati(null);
+    setSlicerAperto(false);
     toast(t("slicerApplied"));
-    /* focus sul primo campo importato, con scorrimento morbido */
-    setTimeout(() => {
-      const el = document.querySelector('[data-importato="' + (toccati[0] || "peso") + '"]');
-      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); }
-    }, 80);
-    /* l'evidenziazione resta qualche secondo, poi sparisce da sola */
-    setTimeout(() => setCampiImportati([]), 9000);
   }
   const materiale = materiali.find((m) => m.id === matId) ?? materiali[0];
   const stampante = stampanti.find((s) => s.id === stampId) ?? stampanti[0];
@@ -3571,8 +3558,7 @@ function App() {
     normale: true,
     label: t("pieceProject")
   }, /* @__PURE__ */ React.createElement("input", {
-    className: `${inputCls} py-2.5${clsImportato("pezzo")}`,
-    "data-importato": "pezzo",
+    className: `${inputCls} py-2.5`,
     value: pezzo,
     onChange: (e) => setPezzo(e.target.value)
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3590,8 +3576,7 @@ function App() {
     normale: true,
     label: t("printer")
   }, /* @__PURE__ */ React.createElement("select", {
-    className: `${inputCls} py-2.5${clsImportato("stampante")}`,
-    "data-importato": "stampante",
+    className: `${inputCls} py-2.5`,
     value: stampante?.id ?? "",
     onChange: (e) => setStampId(e.target.value)
   }, stampanti.map((s) => /* @__PURE__ */ React.createElement("option", {
@@ -3601,8 +3586,7 @@ function App() {
     normale: true,
     label: t("mainMaterial")
   }, /* @__PURE__ */ React.createElement("select", {
-    className: `${inputCls} py-2.5${clsImportato("materiale")}`,
-    "data-importato": "materiale",
+    className: `${inputCls} py-2.5`,
     value: materiale?.id ?? "",
     onChange: (e) => setMatId(e.target.value)
   }, materiali.map((m) => /* @__PURE__ */ React.createElement("option", {
@@ -3627,8 +3611,7 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5${clsImportato("peso")}`,
-    "data-importato": "peso",
+    className: `${inputCls} py-2.5`,
     value: peso,
     onChange: (e) => setPeso(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3637,8 +3620,7 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5${clsImportato("spurgo")}`,
-    "data-importato": "spurgo",
+    className: `${inputCls} py-2.5`,
     value: spurgo,
     onChange: (e) => setSpurgo(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3647,8 +3629,7 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5${clsImportato("ore")}`,
-    "data-importato": "ore",
+    className: `${inputCls} py-2.5`,
     value: ore,
     onChange: (e) => setOre(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3658,8 +3639,7 @@ function App() {
     type: "number",
     min: "0",
     max: "59",
-    className: `${inputCls} py-2.5${clsImportato("minuti")}`,
-    "data-importato": "minuti",
+    className: `${inputCls} py-2.5`,
     value: minuti,
     onChange: (e) => setMinuti(num(e.target.value))
   }))), /* @__PURE__ */ React.createElement("div", {
@@ -5195,7 +5175,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " 1.0.0")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " 1.0.0 · fix7")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5223,7 +5203,11 @@ function App() {
       setConferma(null);
       a();
     }
-  }, t("confirm")))), /* @__PURE__ */ React.createElement("div", {
+  }, t("confirm")))), /* @__PURE__ */ React.createElement("footer", {
+    className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
+  }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
+    className: "mono font-bold text-[var(--accent-dark)]"
+  }, "fix7"), " · 26/12/2026"), /* @__PURE__ */ React.createElement("div", {
     className: "pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4",
     "aria-live": "polite"
   }, toasts.map((x) => /* @__PURE__ */ React.createElement("div", {
