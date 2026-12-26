@@ -2822,6 +2822,54 @@ function App() {
       out.totale.grammi=Math.round(out.piatti.reduce((a,p)=>a+p.grammi_totali,0)*100)/100;
     return out;
   }
+
+  /* Database stampanti diffuse: potenza = consumo medio in stampa (W), non picco alimentatore */
+  const DB_STAMPANTI = [
+    { nome: "Bambu Lab A1 mini", alias: ["a1 mini","a1mini"], potenza: 65, volume: "180 × 180 × 180 mm", prezzo: 199 },
+    { nome: "Bambu Lab A1", alias: ["bambu lab a1","bambu a1"], potenza: 95, volume: "256 × 256 × 256 mm", prezzo: 299 },
+    { nome: "Bambu Lab P1P", alias: ["p1p"], potenza: 110, volume: "256 × 256 × 256 mm", prezzo: 449 },
+    { nome: "Bambu Lab P1S", alias: ["p1s","n2s"], potenza: 110, volume: "256 × 256 × 256 mm", prezzo: 549 },
+    { nome: "Bambu Lab X1 Carbon", alias: ["x1 carbon","x1c","x1-carbon"], potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 1099 },
+    { nome: "Bambu Lab X1E", alias: ["x1e"], potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 1999 },
+    { nome: "Bambu Lab H2D", alias: ["h2d"], potenza: 200, volume: "350 × 320 × 325 mm", prezzo: 1899 },
+    { nome: "Prusa MK4S", alias: ["mk4s","mk4"], potenza: 90, volume: "250 × 210 × 220 mm", prezzo: 799 },
+    { nome: "Prusa MK3S+", alias: ["mk3s","mk3"], potenza: 80, volume: "250 × 210 × 210 mm", prezzo: 649 },
+    { nome: "Prusa MINI+", alias: ["prusa mini","mini+"], potenza: 50, volume: "180 × 180 × 180 mm", prezzo: 399 },
+    { nome: "Prusa XL", alias: ["prusa xl"], potenza: 180, volume: "360 × 360 × 360 mm", prezzo: 1999 },
+    { nome: "Prusa CORE One", alias: ["core one","coreone"], potenza: 110, volume: "250 × 220 × 270 mm", prezzo: 1199 },
+    { nome: "Creality Ender-3 V3 SE", alias: ["ender-3 v3 se","ender 3 v3 se","v3 se"], potenza: 110, volume: "220 × 220 × 250 mm", prezzo: 179 },
+    { nome: "Creality Ender-3 V3 KE", alias: ["v3 ke"], potenza: 120, volume: "220 × 220 × 240 mm", prezzo: 249 },
+    { nome: "Creality Ender-3", alias: ["ender-3","ender 3","ender3"], potenza: 110, volume: "220 × 220 × 250 mm", prezzo: 169 },
+    { nome: "Creality K1 Max", alias: ["k1 max","k1max"], potenza: 200, volume: "300 × 300 × 300 mm", prezzo: 599 },
+    { nome: "Creality K1C", alias: ["k1c"], potenza: 160, volume: "220 × 220 × 250 mm", prezzo: 399 },
+    { nome: "Creality K1", alias: ["creality k1","k1"], potenza: 150, volume: "220 × 220 × 250 mm", prezzo: 349 },
+    { nome: "Creality K2 Plus", alias: ["k2 plus","k2plus"], potenza: 250, volume: "350 × 350 × 350 mm", prezzo: 1299 },
+    { nome: "Elegoo Neptune 4 Pro", alias: ["neptune 4 pro","neptune4pro"], potenza: 160, volume: "225 × 225 × 265 mm", prezzo: 249 },
+    { nome: "Elegoo Neptune 4", alias: ["neptune 4","neptune4"], potenza: 150, volume: "225 × 225 × 265 mm", prezzo: 199 },
+    { nome: "Anycubic Kobra 3", alias: ["kobra 3","kobra3"], potenza: 130, volume: "250 × 250 × 260 mm", prezzo: 279 },
+    { nome: "Anycubic Kobra 2", alias: ["kobra 2","kobra2"], potenza: 120, volume: "220 × 220 × 250 mm", prezzo: 199 },
+    { nome: "Sovol SV06", alias: ["sv06"], potenza: 90, volume: "220 × 220 × 250 mm", prezzo: 199 },
+    { nome: "Sovol SV08", alias: ["sv08"], potenza: 200, volume: "350 × 350 × 345 mm", prezzo: 499 },
+    { nome: "QIDI X-Max 3", alias: ["x-max 3","xmax3","x-max3"], potenza: 250, volume: "325 × 325 × 315 mm", prezzo: 799 },
+    { nome: "QIDI Q1 Pro", alias: ["q1 pro","q1pro"], potenza: 180, volume: "245 × 245 × 240 mm", prezzo: 449 },
+    { nome: "Flashforge Adventurer 5M Pro", alias: ["5m pro","adventurer 5m pro"], potenza: 160, volume: "220 × 220 × 220 mm", prezzo: 399 },
+    { nome: "Flashforge Adventurer 5M", alias: ["adventurer 5m","5m"], potenza: 150, volume: "220 × 220 × 220 mm", prezzo: 299 },
+    { nome: "Voron 2.4", alias: ["voron 2.4","voron2.4","voron"], potenza: 200, volume: "350 × 350 × 350 mm", prezzo: 1200 },
+    { nome: "Elegoo Saturn 4 Ultra", alias: ["saturn 4","saturn4"], potenza: 70, volume: "218 × 123 × 220 mm", prezzo: 399 },
+    { nome: "Elegoo Mars 5 Ultra", alias: ["mars 5","mars5"], potenza: 50, volume: "153 × 78 × 165 mm", prezzo: 269 },
+    { nome: "Anycubic Photon Mono M5s", alias: ["photon mono","mono m5"], potenza: 60, volume: "200 × 122 × 245 mm", prezzo: 349 }
+  ];
+  const _normNome = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  function trovaStampanteDb(nomeLetto) {
+    const n = " " + _normNome(nomeLetto) + " ";
+    let migliore = null, lunghezza = 0;
+    for (const d of DB_STAMPANTI)
+      for (const a of [d.nome, ...d.alias]) {
+        const an = _normNome(a);
+        if (an && n.includes(" " + an + " ") && an.length > lunghezza) { migliore = d; lunghezza = an.length; }
+      }
+    return migliore;
+  }
   async function caricaFileSlicer(file) {
     try {
       const dati = await estraiDatiStampa(file);
@@ -2831,9 +2879,26 @@ function App() {
         (dati.totale.tempo_secondi !== null ? `\n; estimated printing time = ${Math.floor(dati.totale.tempo_secondi / 3600)}h ${Math.round(dati.totale.tempo_secondi % 3600 / 60)}m` : "") +
         (tipo ? `\n; filament_type = ${tipo}` : "") +
         (dati.stampante ? `\n; printer_model = ${dati.stampante}` : "");
-      setSlicerTesto("File caricato: " + file.name + "\nDati estratti (V1.6):\n" + JSON.stringify(dati, null, 2));
+      let notaStampante = "";
+      let stampanteSceltaId = null;
+      if (dati.stampante) {
+        const esistente = stampanti.find((x) => _normNome(x.modello) === _normNome(dati.stampante) || _normNome(x.nome) === _normNome(dati.stampante) || (trovaStampanteDb(dati.stampante) && trovaStampanteDb(x.modello || x.nome) === trovaStampanteDb(dati.stampante)));
+        if (esistente) stampanteSceltaId = esistente.id;
+        else {
+          const scheda = trovaStampanteDb(dati.stampante);
+          if (scheda) {
+            const nuova = { id: uid(), nome: scheda.nome, modello: dati.stampante, potenza: scheda.potenza, volume: scheda.volume, prezzo: scheda.prezzo, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" };
+            const { item } = await persisti("stampanti", nuova);
+            setStampanti((l) => l.some((x) => x.id === item.id) ? l : [...l, item]);
+            stampanteSceltaId = item.id;
+            notaStampante = `\nStampante creata in automatico: ${scheda.nome} (${scheda.potenza} W, ${scheda.volume}). La trovi nella sezione Stampanti, puoi modificare potenza e prezzo.`;
+          } else notaStampante = `\nStampante letta dal file (${dati.stampante}) non presente nel database integrato: non l'ho creata, aggiungila tu nella sezione Stampanti.`;
+        }
+      }
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.7):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
+      if (stampanteSceltaId) setStampId(stampanteSceltaId);
     } catch (e) {
       setSlicerTesto("File caricato: " + file.name + "\nErrore lettura file: " + (e && e.message ? e.message : e));
       setSlicerErrore(true);
@@ -5200,7 +5265,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.6")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.7")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5232,7 +5297,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.6"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.7"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
