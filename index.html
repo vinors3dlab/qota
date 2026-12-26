@@ -2797,12 +2797,15 @@ function App() {
             if (m) tipo = m[1];
           }
         }
-        testo = testi.join("\n");
-        if (grammi > 0) testo += `\n; filament used [g] = ${grammi}`;
-        if (metri > 0 && !(grammi > 0)) testo += `\n; filament used [m] = ${metri}`;
-        if (secondi > 0) testo += `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m`;
-        if (tipo) testo += `\n; filament_type = ${tipo}`;
-        riepilogo = `\nDati estratti dal 3MF:` +
+        const normalizzati =
+          (grammi > 0 ? `\n; filament used [g] = ${grammi}` : "") +
+          (metri > 0 && !(grammi > 0) ? `\n; filament used [m] = ${metri}` : "") +
+          (secondi > 0 ? `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m` : "") +
+          (tipo ? `\n; filament_type = ${tipo}` : "");
+        /* se abbiamo estratto qualcosa, analizziamo solo quello: il G-code
+           interno intero e' pesante e puo' confondere il riconoscimento */
+        testo = normalizzati ? normalizzati + "\n" + testi.filter((t) => t.length < 200000).join("\n") : testi.join("\n");
+        riepilogo = `\nDati estratti dal 3MF (fix4):` +
           `\n- Tempo: ${secondi > 0 ? Math.floor(secondi / 3600) + "h " + Math.round(secondi % 3600 / 60) + "m" : "non trovato"}` +
           `\n- Peso: ${grammi > 0 ? grammi.toFixed(1).replace(".", ",") + " g" : "non trovato"}` +
           (metri > 0 ? `\n- Filamento: ${metri.toFixed(2).replace(".", ",")} m` : "") +
