@@ -29,8 +29,7 @@ input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 ::selection{background:#b9ecd4}
 .campo-importato{border-color:var(--accent-dark)!important;background:#e9fbf2!important;box-shadow:0 0 0 3px rgba(99,214,164,.55);animation:qotaImport 1s ease-in-out 3}
-@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}.campo-label:has(> span){flex-wrap:nowrap;white-space:nowrap}
-</style></head><body>
+@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
 // ../../mnt/data/work/app_3.tsx
@@ -2310,7 +2309,7 @@ function Campo({ label, children, normale }) {
   return /* @__PURE__ */ React.createElement("label", {
     className: "block min-w-0"
   }, /* @__PURE__ */ React.createElement("span", {
-    className: normale ? "campo-label mb-1.5 flex flex-wrap items-center gap-1.5 text-[13px] font-medium leading-tight text-slate-600" : labelCls
+    className: normale ? "mb-1.5 flex min-h-[3.4rem] flex-wrap content-start items-center gap-x-2 gap-y-1 text-sm font-medium text-slate-600 [overflow-wrap:anywhere]" : labelCls
   }, label), children);
 }
 function Modale({ titolo, sottotitolo, chiudiLabel, onClose, children, larga, footer }) {
@@ -2571,7 +2570,7 @@ function App() {
   const [provenienza, setProvenienza] = useState({});
   const ICONE_PROV = { "Dal file": "📄", "Stimato": "≈", "Scelta da te": "👤", "Predefinito": "⚙", "Modificato a mano": "✏️", "Mancante": "✕" };
   const CLS_PROV = { "Dal file": "bg-[#dff5e9] text-[#0b5c3f]", "Stimato": "bg-amber-100 text-amber-900", "Scelta da te": "bg-slate-200 text-slate-700", "Predefinito": "bg-slate-200 text-slate-700", "Automatico": "bg-slate-200 text-slate-700", "Modificato a mano": "bg-sky-100 text-sky-900", "Mancante": "bg-rose-100 text-rose-800" };
-  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[10px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", provenienza[nome]) : null;
+  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", provenienza[nome]) : null;
   const [campiImportati, setCampiImportati] = useState([]);
   const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
@@ -2590,9 +2589,29 @@ function App() {
   const [authForm, setAuthForm] = useState({ nome: "", email: "", password: "" });
   const [authMsg, setAuthMsg] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const [sonoAdmin, setSonoAdmin] = useState(false);
+  const [profiliAdmin, setProfiliAdmin] = useState([]);
+  const [adminMsg, setAdminMsg] = useState("");
   const registrato = !!utente;
   const emailUtente = utente?.email || "";
   const nomeUtente = utente?.user_metadata?.full_name || utente?.user_metadata?.name || (emailUtente ? emailUtente.split("@")[0] : "");
+  const fotoUtente = utente?.user_metadata?.avatar_url || utente?.user_metadata?.picture || "";
+  const [fotoRotta, setFotoRotta] = useState("");
+  const avatarRandom = (chiave) => {
+    let h = 0; const k = String(chiave || "?").toLowerCase();
+    for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0;
+    const palette = [["#0f766e","#2dd4bf"],["#1d4ed8","#38bdf8"],["#7c3aed","#c084fc"],["#be185d","#fb7185"],["#b45309","#fbbf24"],["#15803d","#4ade80"],["#0e7490","#22d3ee"],["#a21caf","#e879f9"],["#c2410c","#fb923c"],["#334155","#94a3b8"]];
+    const simboli = ["◆","●","▲","■","★","⬟","⬢","✦"];
+    return { gradiente: `linear-gradient(135deg, ${palette[h % palette.length][0]}, ${palette[h % palette.length][1]})`, simbolo: simboli[Math.floor(h / 7) % simboli.length] };
+  };
+  const AvatarUtente = ({ classe = "h-7 w-7 text-[13px]", foto = fotoUtente, chiave = emailUtente, nome = nomeUtente }) => {
+    const r = avatarRandom(chiave || nome);
+    if (foto && fotoRotta !== foto)
+      return /* @__PURE__ */ React.createElement("img", { src: foto, alt: "", referrerPolicy: "no-referrer", onError: () => setFotoRotta(foto), className: `${classe} shrink-0 rounded-full object-cover ring-2 ring-[var(--accent)]` });
+    return /* @__PURE__ */ React.createElement("span", { "aria-hidden": true, title: r.simbolo, className: `${classe} relative grid shrink-0 place-items-center overflow-hidden rounded-full font-extrabold text-white ring-2 ring-white/70`, style: { background: r.gradiente } },
+      /* @__PURE__ */ React.createElement("span", { className: "absolute -right-1 -top-2 opacity-30", style: { fontSize: "1.15em" } }, r.simbolo),
+      /* @__PURE__ */ React.createElement("span", { className: "relative" }, (nome || chiave || "?").slice(0, 1).toUpperCase()));
+  };
   const apriAccesso = () => {
     setMenuAperto(null);
     setFormImp(null);
@@ -2615,7 +2634,10 @@ function App() {
   const logout = async () => {
     try { await sbFetch("/auth/v1/logout", { method: "POST" }); } catch {}
     applicaSessione(null);
+    setPannello(null); setMenuAperto(null);
     setVista("costi"); setFormComm(null); setFormMat(null); setFormStamp(null);
+    window.scrollTo(0, 0);
+    window.location.replace(window.location.origin + window.location.pathname);
   };
   const cambiaAnteprimaRegistrato = (v) => { if (!v) logout(); };
   const redirectUrl = () => window.location.origin + window.location.pathname;
@@ -2661,6 +2683,35 @@ function App() {
       } catch { applicaSessione(null); }
     })();
   }, []);
+  useEffect(() => {
+    if (!utente?.id) { setSonoAdmin(false); setProfiliAdmin([]); return; }
+    (async () => {
+      try {
+        await sbFetch("/rest/v1/qota_profili?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ id: utente.id, email: utente.email, nome: nomeUtente, foto: fotoUtente || null, ultimo_accesso: new Date().toISOString() }) });
+      } catch {}
+      try {
+        const righe = await sbFetch("/rest/v1/qota_admin?select=email&email=eq." + encodeURIComponent(utente.email || ""));
+        setSonoAdmin(!!righe?.length);
+      } catch { setSonoAdmin(false); }
+    })();
+  }, [utente?.id]);
+  const apriAdmin = async () => {
+    setMenuAperto(null); setPannello("admin"); setAdminMsg("Caricamento utenti...");
+    try {
+      const righe = await sbFetch("/rest/v1/qota_profili?select=id,email,nome,foto,creato_il,ultimo_accesso&order=creato_il.desc");
+      setProfiliAdmin(righe || []); setAdminMsg("");
+    } catch (e) { setAdminMsg("Non riesco a leggere gli utenti: " + e.message); }
+  };
+  const eliminaDatiUtente = async (p) => {
+    if (!window.confirm("Eliminare tutti i dati QOTA di " + p.email + "? L'account di accesso resta: per bloccarlo usa Supabase > Authentication > Users.")) return;
+    try {
+      for (const tname of ["materiali", "stampanti", "commesse", "impostazioni"])
+        await sbFetch("/rest/v1/qota_" + tname + "?user_id=eq." + p.id, { method: "DELETE" });
+      await sbFetch("/rest/v1/qota_profili?id=eq." + p.id, { method: "DELETE" });
+      setProfiliAdmin((l) => l.filter((x) => x.id !== p.id));
+      toast("Dati utente eliminati");
+    } catch (e) { setAdminMsg(e.message); }
+  };
   const toastSeq = useRef(0);
   const toast = (testo, tipo = "ok") => {
     const id = ++toastSeq.current;
@@ -3053,7 +3104,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.19):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.23):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3493,7 +3544,7 @@ function App() {
       setMenuAperto(null);
       setPannello(registrato ? "account" : "accesso");
     }
-  }, /* @__PURE__ */ React.createElement(UserRound, {
+  }, registrato ? /* @__PURE__ */ React.createElement(AvatarUtente, { classe: "h-8 w-8 text-sm" }) : /* @__PURE__ */ React.createElement(UserRound, {
     size: 20
   })), /* @__PURE__ */ React.createElement("div", {
     className: "relative"
@@ -3568,7 +3619,10 @@ function App() {
     className: "shrink-0 text-[var(--muted)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("settings"))), /* @__PURE__ */ React.createElement("button", {
+  }, t("settings"))), sonoAdmin && /* @__PURE__ */ React.createElement("button", {
+    type: "button", role: "menuitem", className: menuItemCls,
+    onClick: () => void apriAdmin()
+  }, /* @__PURE__ */ React.createElement(Users, { size: 18, className: "shrink-0 text-[var(--muted)]" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, "Admin utenti")), /* @__PURE__ */ React.createElement("button", {
     type: "button",
     role: "menuitem",
     className: menuItemCls,
@@ -5360,10 +5414,7 @@ function App() {
     className: "grid gap-5"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "flex items-center gap-4"
-  }, /* @__PURE__ */ React.createElement("span", {
-    "aria-hidden": true,
-    className: "grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[var(--primary-soft)] text-2xl font-extrabold text-[var(--accent-dark)] ring-1 ring-[var(--accent)]"
-  }, (nomeUtente || "?").slice(0, 1).toUpperCase()), /* @__PURE__ */ React.createElement("div", {
+  }, /* @__PURE__ */ React.createElement(AvatarUtente, { classe: "h-16 w-16 text-2xl" }), /* @__PURE__ */ React.createElement("div", {
     className: "min-w-0"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "truncate text-xl font-extrabold leading-tight"
@@ -5416,7 +5467,18 @@ function App() {
     className: "shrink-0"
   }), " ", /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("logout")))))), pannello === "info" && /* @__PURE__ */ React.createElement(Modale, {
+  }, t("logout")))))), pannello === "admin" && sonoAdmin && /* @__PURE__ */ React.createElement(Modale, {
+    titolo: "Admin utenti", sottotitolo: profiliAdmin.length + " utenti registrati", chiudiLabel: t("close"), onClose: () => setPannello(null), larga: true
+  }, /* @__PURE__ */ React.createElement("div", { className: "grid gap-3" },
+    adminMsg && /* @__PURE__ */ React.createElement("p", { className: "rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm font-semibold text-amber-900" }, adminMsg),
+    profiliAdmin.map((p) => /* @__PURE__ */ React.createElement("div", { key: p.id, className: "flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] p-3.5" },
+      /* @__PURE__ */ React.createElement(AvatarUtente, { classe: "h-11 w-11 text-base", foto: p.foto || "", chiave: p.email, nome: p.nome || p.email }),
+      /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" },
+        /* @__PURE__ */ React.createElement("p", { className: "truncate font-extrabold" }, p.nome || p.email),
+        /* @__PURE__ */ React.createElement("p", { className: "truncate text-sm text-[var(--muted)]" }, p.email),
+        /* @__PURE__ */ React.createElement("p", { className: "text-xs text-[var(--muted)]" }, "Iscritto: " + (p.creato_il ? new Date(p.creato_il).toLocaleDateString(locale) : "-") + " · Ultimo accesso: " + (p.ultimo_accesso ? new Date(p.ultimo_accesso).toLocaleString(locale) : "-"))),
+      p.id !== utente?.id && /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-rose-50 px-3 py-2 text-sm font-extrabold text-rose-700 hover:bg-rose-100", onClick: () => void eliminaDatiUtente(p) }, "Elimina dati"))),
+    /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed text-[var(--muted)]" }, "Qui elimini i dati QOTA dell'utente. Per bloccare o cancellare l'account di accesso usa Supabase > Authentication > Users."))), pannello === "info" && /* @__PURE__ */ React.createElement(Modale, {
     titolo: t("info"),
     chiudiLabel: t("close"),
     onClose: () => setPannello(null)
@@ -5434,7 +5496,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.19")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.23")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5466,7 +5528,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.19"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.23"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
@@ -5488,6 +5550,6 @@ function App() {
   }, x.testo)))));
 }
 ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
-setInterval(() => window.lucide && lucide.createIcons(), 700);
+/* icone React: nessun createIcons, sostituirebbe nodi gestiti da React */
 
 </script></body></html>
