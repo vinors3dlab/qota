@@ -2831,6 +2831,8 @@ function App() {
     { nome: "Bambu Lab P1S", alias: ["p1s","n2s"], potenza: 110, volume: "256 × 256 × 256 mm", prezzo: 549 },
     { nome: "Bambu Lab X1 Carbon", alias: ["x1 carbon","x1c","x1-carbon"], potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 1099 },
     { nome: "Bambu Lab X1E", alias: ["x1e"], potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 1999 },
+    { nome: "Bambu Lab X2D", alias: ["x2d"], potenza: 250, volume: "256 × 256 × 260 mm", prezzo: 629 },
+    { nome: "Bambu Lab P2S", alias: ["p2s"], potenza: 140, volume: "256 × 256 × 256 mm", prezzo: 519 },
     { nome: "Bambu Lab H2D", alias: ["h2d"], potenza: 200, volume: "350 × 320 × 325 mm", prezzo: 1899 },
     { nome: "Prusa MK4S", alias: ["mk4s","mk4"], potenza: 90, volume: "250 × 210 × 220 mm", prezzo: 799 },
     { nome: "Prusa MK3S+", alias: ["mk3s","mk3"], potenza: 80, volume: "250 × 210 × 210 mm", prezzo: 649 },
@@ -2878,7 +2880,7 @@ function App() {
         (dati.totale.grammi !== null ? `\n; filament used [g] = ${dati.totale.grammi}` : "") +
         (dati.totale.tempo_secondi !== null ? `\n; estimated printing time = ${Math.floor(dati.totale.tempo_secondi / 3600)}h ${Math.round(dati.totale.tempo_secondi % 3600 / 60)}m` : "") +
         (tipo ? `\n; filament_type = ${tipo}` : "") +
-        (dati.stampante ? `\n; printer_model = ${dati.stampante}` : "");
+        "";
       let notaStampante = "";
       let stampanteSceltaId = null;
       if (dati.stampante) {
@@ -2895,7 +2897,7 @@ function App() {
           } else notaStampante = `\nStampante letta dal file (${dati.stampante}) non presente nel database integrato: non l'ho creata, aggiungila tu nella sezione Stampanti.`;
         }
       }
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.7):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.8):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId) setStampId(stampanteSceltaId);
@@ -5265,7 +5267,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.7")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.8")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5297,7 +5299,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.7"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.8"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
