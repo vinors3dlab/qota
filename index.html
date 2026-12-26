@@ -2275,7 +2275,7 @@ async function api(action, args) {
   const tabella = "qota_" + String(args.collection || "items");
   if (sess?.access_token && sess?.user?.id) {
     if (action === "records.list") {
-      const rows = await sbFetch("/rest/v1/" + tabella + "?select=id,dati,created_at,updated_at&order=created_at.asc");
+      const rows = await sbFetch("/rest/v1/" + tabella + "?select=id,dati,created_at,updated_at&user_id=eq." + sess.user.id + "&order=created_at.asc");
       return { records: (rows || []).map((r) => ({ id: r.id, value: r.dati || {}, created_at: r.created_at, updated_at: r.updated_at })) };
     }
     if (action === "records.create") {
@@ -2761,12 +2761,31 @@ function App() {
           api("records.list", { collection: "commesse" }),
           api("records.list", { collection: "impostazioni" })
         ]);
+        const seedKey = utente ? "qota-seed-" + utente.id : null;
+        const giaSeed = seedKey ? localStorage.getItem(seedKey) : "1";
         if (m.records?.length)
           setMateriali(m.records.map((r) => ({ ...r.value, id: r.id })));
+        else if (utente && !giaSeed) {
+          const creati = [];
+          for (const dm of demoMateriali) {
+            try { const rec = await api("records.create", { collection: "materiali", value: stripId(dm) }); creati.push({ ...dm, id: rec.id }); } catch {}
+          }
+          if (creati.length) setMateriali(creati);
+        }
         if (p.records?.length)
           setStampanti(p.records.map((r) => ({ ...r.value, id: r.id })));
+        else if (utente && !giaSeed) {
+          const create = [];
+          for (const dp of demoStampanti) {
+            try { const rec = await api("records.create", { collection: "stampanti", value: stripId(dp) }); create.push({ ...dp, id: rec.id }); } catch {}
+          }
+          if (create.length) setStampanti(create);
+        }
+        if (seedKey && !giaSeed) localStorage.setItem(seedKey, "1");
         if (j.records?.length)
           setCommesse(j.records.map((r) => ({ ...r.value, id: r.id })));
+        else if (utente)
+          setCommesse([]);
         if (s.records?.length) {
           const ordinati = [...s.records].sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
           const ultimo = ordinati[0];
@@ -3119,7 +3138,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.32):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.34):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5575,7 +5594,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.32")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.34")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5607,7 +5626,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.32"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.34"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
