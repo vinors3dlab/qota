@@ -384,6 +384,7 @@ var it = {
   prezzoUnitarioRisultante: "Prezzo unitario risultante",
   importSlicer: "Importa dati slicer",
   importSlicerDesc: "Carica il file .gcode, .gco o .3mf dello slicer (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura): peso, tempo e materiale vengono letti in automatico. In alternativa puoi incollare i commenti qui sotto.",
+  slicerSlicedWarn: "Per informazioni corrette carica il file già slicato (processato): esporta la piastra slicata (.gcode.3mf) o il G-code (.gcode) dopo lo slicing. Il semplice salvataggio del progetto (.3mf) può non contenere tempo e peso.",
   slicerPlaceholder: `; filament used [g] = 42.5
 ; estimated printing time (normal mode) = 2h 15m 30s
 ; filament_type = PLA`,
@@ -691,6 +692,7 @@ var en = {
   prezzoUnitarioRisultante: "Resulting unit price",
   importSlicer: "Import slicer data",
   importSlicerDesc: "File upload is not available yet: open the slicer's .gcode, .gco or .g file (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura), copy the header and footer comments and paste them here. For .3mf files, export the G-code from the slicer and paste its comments.",
+  slicerSlicedWarn: "For correct information, upload the already sliced (processed) file: export the sliced plate (.gcode.3mf) or the G-code (.gcode) after slicing. A plain project save (.3mf) may not contain time and weight.",
   slicerPlaceholder: `; filament used [g] = 42.5
 ; estimated printing time (normal mode) = 2h 15m 30s
 ; filament_type = PLA`,
@@ -998,6 +1000,7 @@ var es = {
   prezzoUnitarioRisultante: "Precio unitario resultante",
   importSlicer: "Importar datos del slicer",
   importSlicerDesc: "La carga de archivos aún no está disponible: abre el archivo .gcode, .gco o .g del slicer (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura), copia los comentarios de cabecera y pie y pégalos aquí. Para los .3mf exporta el G-code desde el slicer y pega sus comentarios.",
+  slicerSlicedWarn: "Para información correcta, sube el archivo ya laminado (procesado): exporta la placa laminada (.gcode.3mf) o el G-code (.gcode) después del laminado. El simple guardado del proyecto (.3mf) puede no contener tiempo ni peso.",
   slicerPlaceholder: `; filament used [g] = 42.5
 ; estimated printing time (normal mode) = 2h 15m 30s
 ; filament_type = PLA`,
@@ -1305,6 +1308,7 @@ var fr = {
   prezzoUnitarioRisultante: "Prix unitaire résultant",
   importSlicer: "Importer les données du slicer",
   importSlicerDesc: "Le chargement de fichiers n'est pas encore disponible : ouvrez le fichier .gcode, .gco ou .g du slicer (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura), copiez les commentaires d'en-tête et de fin et collez-les ici. Pour les .3mf, exportez le G-code depuis le slicer et collez ses commentaires.",
+  slicerSlicedWarn: "Pour des informations correctes, chargez le fichier déjà tranché (traité) : exportez le plateau tranché (.gcode.3mf) ou le G-code (.gcode) après le tranchage. La simple sauvegarde du projet (.3mf) peut ne pas contenir le temps ni le poids.",
   slicerPlaceholder: `; filament used [g] = 42.5
 ; estimated printing time (normal mode) = 2h 15m 30s
 ; filament_type = PLA`,
@@ -1612,6 +1616,7 @@ var de = {
   prezzoUnitarioRisultante: "Resultierender Stückpreis",
   importSlicer: "Slicer-Daten importieren",
   importSlicerDesc: "Das Hochladen von Dateien ist noch nicht verfügbar: Öffne die .gcode-, .gco- oder .g-Datei des Slicers (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura), kopiere die Kommentare am Anfang und Ende und füge sie hier ein. Für .3mf exportiere den G-Code aus dem Slicer und füge seine Kommentare ein.",
+  slicerSlicedWarn: "Für korrekte Angaben lade die bereits geslicete (verarbeitete) Datei hoch: exportiere die geslicete Platte (.gcode.3mf) oder den G-Code (.gcode) nach dem Slicen. Das reine Projekt (.3mf) enthält evtl. keine Zeit- und Gewichtsangaben.",
   slicerPlaceholder: `; filament used [g] = 42.5
 ; estimated printing time (normal mode) = 2h 15m 30s
 ; filament_type = PLA`,
@@ -1919,6 +1924,7 @@ var pt = {
   prezzoUnitarioRisultante: "Preço unitário resultante",
   importSlicer: "Importar dados do slicer",
   importSlicerDesc: "O carregamento de ficheiros ainda não está disponível: abra o ficheiro .gcode, .gco ou .g do slicer (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura), copie os comentários do início e do fim e cole-os aqui. Para os .3mf exporte o G-code do slicer e cole os seus comentários.",
+  slicerSlicedWarn: "Para informações corretas, carregue o ficheiro já fatiado (processado): exporte a placa fatiada (.gcode.3mf) ou o G-code (.gcode) depois do fatiamento. A simples gravação do projeto (.3mf) pode não conter tempo nem peso.",
   slicerPlaceholder: `; filament used [g] = 42.5
 ; estimated printing time (normal mode) = 2h 15m 30s
 ; filament_type = PLA`,
@@ -2903,9 +2909,21 @@ function App() {
       if (dati.totale.tempo_secondi !== null) notifiche.push({ tipo: "ok", testo: "Tempo di stampa: " + Math.floor(dati.totale.tempo_secondi / 3600) + "h " + Math.round(dati.totale.tempo_secondi % 3600 / 60) + "m" });
       if (dati.totale.grammi !== null) notifiche.push({ tipo: "ok", testo: "Peso filamento: " + String(dati.totale.grammi).replace(".", ",") + " g" });
       if (tipo) notifiche.push({ tipo: "ok", testo: "Materiale: " + tipo });
-      for (const a of dati.avvisi) notifiche.push({ tipo: "warn", testo: a });
+      const mancanti = [];
+      if (dati.totale.tempo_secondi === null) mancanti.push("tempo di stampa");
+      if (dati.totale.grammi === null) mancanti.push("peso del filamento (grammi)");
+      const nonProcessato = dati.avvisi.some((a) => /slicing/i.test(a));
+      if (dati.formato && mancanti.length) {
+        const letti = [dati.stampante ? "stampante" : "", tipo ? "materiale" : ""].filter(Boolean).join(" e ");
+        notifiche.splice(1, 0, { tipo: "parziale", testo:
+          "INFORMAZIONI PARZIALI" + (nonProcessato ? ": questo file NON è stato slicato (processato)." : ".") +
+          "\nMancano: " + mancanti.join(" e ") + ". Quei campi NON sono stati compilati, quindi il prezzo calcolato NON è affidabile." +
+          (letti ? "\nDal file ho potuto leggere solo: " + letti + "." : "") +
+          "\nPer avere tutti i dati fai così:\n1) Apri il modello in Bambu Studio / OrcaSlicer\n2) Premi \"Slice\" (Prepara / Affetta) e aspetta la fine\n3) Esporta la piastra slicata (.gcode.3mf) oppure il G-code (.gcode)\n4) Carica qui quel file esportato, NON il salvataggio del progetto (.3mf)" });
+      }
+      for (const a of dati.avvisi) if (!/slicing/i.test(a)) notifiche.push({ tipo: "warn", testo: a });
       setSlicerNotifiche(notifiche);
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.9):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.11):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId) setStampId(stampanteSceltaId);
@@ -3480,7 +3498,10 @@ function App() {
     className: "mt-4 grid gap-3"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]"
-  }, t("importSlicerDesc")), /* @__PURE__ */ React.createElement("label", {
+  }, t("importSlicerDesc")), /* @__PURE__ */ React.createElement("div", {
+    role: "note",
+    className: "flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-900"
+  }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, "⚠"), /* @__PURE__ */ React.createElement("span", null, t("slicerSlicedWarn"))), /* @__PURE__ */ React.createElement("label", {
     onDragOver: (e) => e.preventDefault(),
     onDrop: (e) => {
       e.preventDefault();
@@ -3511,7 +3532,7 @@ function App() {
   }, slicerNotifiche.map((n, i) => /* @__PURE__ */ React.createElement("div", {
     key: i,
     role: "status",
-    className: "flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold " + (n.tipo === "ok" ? "border-[#63d6a4] bg-[#e7f8f0] text-[#0b5c3f]" : n.tipo === "warn" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-rose-300 bg-rose-50 text-rose-900")
+    className: "flex items-start gap-2 rounded-xl border px-3 py-2.5 font-semibold whitespace-pre-line " + (n.tipo === "parziale" ? "border-2 border-rose-400 bg-rose-50 text-rose-950 text-[15px] leading-relaxed shadow-sm" : n.tipo === "ok" ? "border-[#63d6a4] bg-[#e7f8f0] text-[#0b5c3f] text-sm" : n.tipo === "warn" ? "border-amber-300 bg-amber-50 text-amber-900 text-sm" : "border-rose-300 bg-rose-50 text-rose-900 text-sm")
   }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, n.tipo === "ok" ? "✓" : "⚠"), /* @__PURE__ */ React.createElement("span", null, n.testo)))), /* @__PURE__ */ React.createElement("textarea", {
     "aria-label": t("importSlicer"),
     rows: 5,
@@ -5283,7 +5304,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.9")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.11")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5315,7 +5336,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.9"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.11"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
