@@ -23,7 +23,7 @@
   --ok:#24966b;
 }
 html{background:var(--bg)}
-body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+html,body{overflow-x:hidden;max-width:100%}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}
 input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
@@ -128,18 +128,23 @@ var it = {
   provAuto: "Automatico",
   provManual: "Modificato a mano",
   provMissing: "Mancante",
-  loadSliced: "Carica il file slicato",
+  loadSliced: t("loadSliced"),
   fileLoaded: "File caricato: ",
   dataImported: "Dati importati.",
   dataImportedEst: "Dati importati. Controlla il peso: è stimato.",
   dataCheck: "Dati importati, da controllare: ",
-  notInFile: "non indicato nel file",
-  noColorChange: "nessun cambio colore",
+  notInFile: t("notInFile"),
+  noColorChange: t("noColorChange"),
   rowTime: "Tempo di stampa",
   rowWeight: "Peso filamento",
   rowMaterial: "Materiale",
   rowPrinter: "Stampante",
   rowPurge: "Spurgo AMS",
+  authName: t("authName"),
+  authLogin: "Accedi",
+  authSignup: "Registrati",
+  authGoogle: t("authGoogle"),
+  authGuestNote: t("authGuestNote"),
   backup: "Backup",
   settings: "Impostazioni",
   language: "Lingua",
@@ -479,6 +484,16 @@ var en = {
   rowMaterial: "Material",
   rowPrinter: "Printer",
   rowPurge: "AMS purge",
+  authName: "Name (sign up only)",
+  authLogin: "Log in",
+  authSignup: "Sign up",
+  authGoogle: "Continue with Google",
+  authGuestNote: "As a guest you can use the calculator, but jobs and personal saving are reserved for registered users.",
+  slicerUnknown: "Slicer non riconosciuto",
+  unslicedProject: "Progetto non slicato",
+  userDataDeleted: "Dati utente eliminati",
+  uploadSlicerFile: "Carica file slicer",
+  uploadSlicerHint: "Trascina qui il file oppure clicca per sceglierlo · Meglio un file slicato: .gcode o .gcode.3mf",
   backup: "Backup",
   settings: "Settings",
   language: "Language",
@@ -818,6 +833,16 @@ var es = {
   rowMaterial: "Material",
   rowPrinter: "Impresora",
   rowPurge: "Purga AMS",
+  authName: "Nombre (solo para registrarse)",
+  authLogin: "Iniciar sesión",
+  authSignup: "Registrarse",
+  authGoogle: "Continuar con Google",
+  authGuestNote: "Como invitado puedes usar la calculadora, pero los trabajos y el guardado personal son para usuarios registrados.",
+  slicerUnknown: "Unrecognised slicer",
+  unslicedProject: "Unsliced project",
+  userDataDeleted: "User data deleted",
+  uploadSlicerFile: "Upload slicer file",
+  uploadSlicerHint: "Drag the file here or click to choose it · A sliced file is best: .gcode or .gcode.3mf",
   backup: "Copia",
   settings: "Ajustes",
   language: "Idioma",
@@ -1157,6 +1182,16 @@ var fr = {
   rowMaterial: "Matériau",
   rowPrinter: "Imprimante",
   rowPurge: "Purge AMS",
+  authName: "Nom (inscription uniquement)",
+  authLogin: "Se connecter",
+  authSignup: "S'inscrire",
+  authGoogle: "Continuer avec Google",
+  authGuestNote: "En invité, tu peux utiliser le calculateur, mais les commandes et l'enregistrement personnel sont réservés aux utilisateurs inscrits.",
+  slicerUnknown: "Laminador no reconocido",
+  unslicedProject: "Proyecto sin laminar",
+  userDataDeleted: "Datos del usuario eliminados",
+  uploadSlicerFile: "Sube el archivo del laminador",
+  uploadSlicerHint: "Arrastra el archivo aquí o haz clic para elegirlo · Mejor un archivo laminado: .gcode o .gcode.3mf",
   backup: "Sauvegarde",
   settings: "Paramètres",
   language: "Langue",
@@ -1496,6 +1531,16 @@ var de = {
   rowMaterial: "Material",
   rowPrinter: "Drucker",
   rowPurge: "AMS-Spülung",
+  authName: "Name (nur für die Registrierung)",
+  authLogin: "Anmelden",
+  authSignup: "Registrieren",
+  authGoogle: "Mit Google fortfahren",
+  authGuestNote: "Als Gast kannst du den Rechner nutzen, aber Aufträge und persönliches Speichern sind registrierten Nutzern vorbehalten.",
+  slicerUnknown: "Slicer non reconnu",
+  unslicedProject: "Projet non tranché",
+  userDataDeleted: "Données utilisateur supprimées",
+  uploadSlicerFile: "Charge le fichier slicer",
+  uploadSlicerHint: "Glisse le fichier ici ou clique pour le choisir · Mieux vaut un fichier tranché : .gcode ou .gcode.3mf",
   backup: "Backup",
   settings: "Einstellungen",
   language: "Sprache",
@@ -1835,6 +1880,16 @@ var pt = {
   rowMaterial: "Material",
   rowPrinter: "Impressora",
   rowPurge: "Purga AMS",
+  authName: "Nome (só para o registo)",
+  authLogin: "Entrar",
+  authSignup: "Registar",
+  authGoogle: "Continuar com o Google",
+  authGuestNote: "Como convidado podes usar a calculadora, mas trabalhos e gravação pessoal são para utilizadores registados.",
+  slicerUnknown: "Slicer nicht erkannt",
+  unslicedProject: "Nicht geslictes Projekt",
+  userDataDeleted: "Nutzerdaten gelöscht",
+  uploadSlicerFile: "Slicer-Datei hochladen",
+  uploadSlicerHint: "Datei hierher ziehen oder klicken · Am besten eine geslicte Datei: .gcode oder .gcode.3mf",
   backup: "Cópia",
   settings: "Definições",
   language: "Idioma",
@@ -2892,6 +2947,15 @@ function App() {
         await sbFetch("/rest/v1/qota_profili?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ id: utente.id, email: utente.email, nome: nomeUtente, foto: fotoUtente || null, ultimo_accesso: new Date().toISOString() }) });
       } catch {}
       try {
+        const mio = await sbFetch("/rest/v1/qota_profili?select=bloccato&id=eq." + utente.id);
+        if (mio?.[0]?.bloccato) {
+          try { await sbFetch("/auth/v1/logout", { method: "POST" }); } catch {}
+          applicaSessione(null); setVista("costi");
+          toast("Il tuo account QOTA è stato bloccato. Contatta vinors3Dlab.", "err");
+          return;
+        }
+      } catch {}
+      try {
         const righe = await sbFetch("/rest/v1/qota_admin?select=email&email=eq." + encodeURIComponent(utente.email || ""));
         setSonoAdmin(!!righe?.length);
       } catch { setSonoAdmin(false); }
@@ -2911,7 +2975,7 @@ function App() {
         await sbFetch("/rest/v1/qota_" + tname + "?user_id=eq." + p.id, { method: "DELETE" });
       await sbFetch("/rest/v1/qota_profili?id=eq." + p.id, { method: "DELETE" });
       setProfiliAdmin((l) => l.filter((x) => x.id !== p.id));
-      toast("Dati utente eliminati");
+      toast(t("userDataDeleted"));
     } catch (e) { setAdminMsg(e.message); }
   };
   const toastSeq = useRef(0);
@@ -3327,12 +3391,12 @@ function App() {
           ? t("dataCheck") + problemi.join("; ") + "."
           : stimato ? t("dataImportedEst") : t("dataImported");
       setSlicerNotifiche([{ tipo: incompleto ? "err" : daControllare ? "warn" : "ok", testo: messaggio }]);
-      setEsitoImport({ nome: file.name, slicer: dati.slicer || "Slicer non riconosciuto", formato: incompleto && nonProcessato ? "Progetto non slicato" : (dati.slicer || "Slicer non riconosciuto") + " · " + (dati.formato || (file.name.split(".").pop() || "").toUpperCase()), incompleto, righe, json: JSON.stringify(dati, null, 2) });
+      setEsitoImport({ nome: file.name, slicer: dati.slicer || t("slicerUnknown"), formato: incompleto && nonProcessato ? t("unslicedProject") : (dati.slicer || t("slicerUnknown")) + " · " + (dati.formato || (file.name.split(".").pop() || "").toUpperCase()), incompleto, righe, json: JSON.stringify(dati, null, 2) });
       const chiedi = [];
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.39):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.43):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3945,9 +4009,9 @@ function App() {
     className: "text-[var(--accent-dark)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "font-extrabold"
-  }, "Carica file slicer"), /* @__PURE__ */ React.createElement("span", {
+  }, t("uploadSlicerFile")), /* @__PURE__ */ React.createElement("span", {
     className: "text-sm text-slate-600"
-  }, "Trascina qui il file oppure clicca per sceglierlo · Meglio un file slicato: .gcode o .gcode.3mf"), /* @__PURE__ */ React.createElement("input", {
+  }, t("uploadSlicerHint")), /* @__PURE__ */ React.createElement("input", {
     type: "file",
     accept: ".gcode,.gco,.g,.3mf",
     className: "hidden",
@@ -4814,22 +4878,22 @@ function App() {
     className: "shrink-0 text-[var(--accent)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("saveInJobs"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid gap-5" },
-  /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
+  }, t("saveInJobs"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid min-w-0 gap-5" },
+  /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
     /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4" },
       /* @__PURE__ */ React.createElement(AvatarUtente, { classe: "h-16 w-16 text-2xl" }),
-      /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" },
-        /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-[var(--accent)]" }, imp.nomeLab || "QOTA"),
+      /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1 basis-40" },
+        /* @__PURE__ */ React.createElement("p", { className: "truncate text-sm font-bold text-[var(--accent)]" }, imp.nomeLab || "QOTA"),
         /* @__PURE__ */ React.createElement("h2", { className: "truncate text-2xl font-extrabold leading-tight" }, "Ciao, " + nomeUtente),
         /* @__PURE__ */ React.createElement("p", { className: "truncate text-sm text-white/75" }, emailUtente)),
-      /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" },
+      /* @__PURE__ */ React.createElement("div", { className: "flex w-full flex-wrap gap-2 sm:w-auto" },
         /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-white/10 px-4 py-2.5 text-sm font-extrabold text-white ring-1 ring-white/25 hover:bg-white/20", onClick: () => setPannello("account") }, t("myAccount")),
         /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-extrabold text-[var(--primary)] hover:brightness-105", onClick: () => setVista("costi") }, t("navCosts")),
         sonoAdmin && /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-[var(--primary)] hover:bg-[var(--primary-soft)]", onClick: () => { window.location.href = window.location.pathname.replace(/\/?$/, "/") + "admin/"; } }, "Pannello admin")))),
   /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setVista("costi"), className: "flex w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-6 py-5 text-lg font-extrabold text-[var(--primary)] shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:brightness-105" },
     /* @__PURE__ */ React.createElement(Calculator, { size: 24 }),
     /* @__PURE__ */ React.createElement("span", null, t("goCalc"))),
-  /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3 lg:grid-cols-4" },
+  /* @__PURE__ */ React.createElement("div", { className: "grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4" },
     [
       { label: "Filamenti", valore: materiali.length.toLocaleString(locale), sotto: (materiali.reduce((a, m) => a + (Number(m.giacenza) || 0), 0) / 1000).toLocaleString(locale, { maximumFractionDigits: 2 }) + " kg in magazzino", icon: Layers, vista: "materiali" },
       { label: "Stampanti", valore: stampanti.length.toLocaleString(locale), sotto: stampanti.filter((p) => p.stato === "Attiva").length + " attive", icon: Printer, vista: "stampanti" },
@@ -5694,8 +5758,8 @@ function App() {
     /* @__PURE__ */ React.createElement("label", { className: "block" }, /* @__PURE__ */ React.createElement("span", { className: labelCls }, "Password"), /* @__PURE__ */ React.createElement("input", { className: inputCls, type: "password", value: authForm.password, autoComplete: "current-password", onChange: (e) => setAuthForm({ ...authForm, password: e.target.value }), onKeyDown: (e) => { if (e.key === "Enter") accedi(); } })),
     authMsg && /* @__PURE__ */ React.createElement("p", { className: "rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm font-semibold text-amber-900" }, authMsg),
     /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
-      /* @__PURE__ */ React.createElement("button", { type: "button", disabled: authBusy || !authForm.email || !authForm.password, className: "rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-40", onClick: accedi }, "Accedi"),
-      /* @__PURE__ */ React.createElement("button", { type: "button", disabled: authBusy || !authForm.email || authForm.password.length < 6, className: "rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-[var(--primary)] disabled:opacity-40", onClick: registrati }, "Registrati")),
+      /* @__PURE__ */ React.createElement("button", { type: "button", disabled: authBusy || !authForm.email || !authForm.password, className: "rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-40", onClick: accedi }, t("authLogin")),
+      /* @__PURE__ */ React.createElement("button", { type: "button", disabled: authBusy || !authForm.email || authForm.password.length < 6, className: "rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-[var(--primary)] disabled:opacity-40", onClick: registrati }, t("authSignup"))),
     /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl border-2 border-[var(--line)] bg-white px-4 py-3 text-sm font-extrabold text-[var(--primary)] hover:border-[var(--accent-dark)]", onClick: accediGoogle }, "Continua con Google"),
     /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed text-[var(--muted)]" }, "Da ospite puoi usare il calcolatore, ma Commesse e salvataggi personali sono riservati agli utenti registrati.")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5793,7 +5857,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.39")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.43")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5825,7 +5889,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.39"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.43"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
