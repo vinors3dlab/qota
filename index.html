@@ -2547,6 +2547,10 @@ function App() {
   const [slicerDati, setSlicerDati] = useState(null);
   const [slicerErrore, setSlicerErrore] = useState(false);
   const [slicerNotifiche, setSlicerNotifiche] = useState([]);
+  const [esitoImport, setEsitoImport] = useState(null);
+  const [provenienza, setProvenienza] = useState({});
+  const ICONE_PROV = { "Dal file": "📄", "Stimato": "≈", "Scelta da te": "👤", "Predefinito": "⚙", "Modificato a mano": "✏️", "Mancante": "✕" };
+  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "ml-2 inline-flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-600" }, ICONE_PROV[provenienza[nome]] || "", " ", provenienza[nome]) : null;
   const [campiImportati, setCampiImportati] = useState([]);
   const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
@@ -2595,7 +2599,9 @@ function App() {
     setToasts((x) => [...x, { id, testo, tipo }]);
     setTimeout(() => setToasts((x) => x.filter((y) => y.id !== id)), 4200);
   };
+  const datiIncompleti = () => !!(esitoImport && esitoImport.incompleto && !(Number(peso) > 0 && (Number(ore) * 60 + Number(minuti)) > 0));
   const fmt = (n) => {
+    if (vista === "costi" && datiIncompleti()) return "—";
     try {
       return new Intl.NumberFormat(locale, { style: "currency", currency: VALUTE[imp.valuta] ?? "EUR" }).format(n);
     } catch {
@@ -2901,6 +2907,9 @@ function App() {
     return migliore;
   }
   async function caricaFileSlicer(file) {
+    setPeso(""); setOre(""); setMinuti(""); setSpurgo(0); setMargineSel(null); setPrezzoManualeLottoNetto(null);
+    if (modoPrezzoLotto === "manuale") setModoPrezzoLotto(modoPreManuale);
+    setSlicerNotifiche([]); setSlicerErrore(false); setProvenienza({});
     try {
       const dati = await estraiDatiStampa(file);
       const tipo = (dati.piatti[0] && dati.piatti[0].filamenti[0] && dati.piatti[0].filamenti[0].tipo) || "";
@@ -2942,14 +2951,44 @@ function App() {
           (letti ? "\nDal file ho potuto leggere solo: " + letti + "." : "") +
           "\nPer avere tutti i dati fai così:\n1) Apri il modello in Bambu Studio / OrcaSlicer\n2) Premi \"Slice\" (Prepara / Affetta) e aspetta la fine\n3) Esporta la piastra slicata (.gcode.3mf) oppure il G-code (.gcode)\n4) Carica qui quel file esportato, NON il salvataggio del progetto (.3mf)" });
       }
-      for (const a of dati.avvisi) if (!/slicing/i.test(a)) notifiche.push({ tipo: "warn", testo: a });
-      setSlicerNotifiche(notifiche);
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.14):\n" + JSON.stringify(dati, null, 2));
+      const stimato = dati.piatti.some((p) => p.peso_stimato);
+      const matFile = tipo ? materiali.find((m) => (m.nome + " " + (m.tipo || "")).toUpperCase().includes(tipo.toUpperCase())) : null;
+      const prov = {
+        tempo: dati.totale.tempo_secondi > 0 ? "Dal file" : "Mancante",
+        peso: dati.totale.grammi > 0 ? (stimato ? "Stimato" : "Dal file") : "Mancante",
+        materiale: tipo ? "Dal file" : "Predefinito",
+        stampante: dati.stampante ? "Dal file" : "Predefinito",
+        spurgo: "Predefinito"
+      };
+      setProvenienza(prov);
+      const fmtT = dati.totale.tempo_secondi > 0 ? Math.floor(dati.totale.tempo_secondi / 3600) + "h " + Math.round(dati.totale.tempo_secondi % 3600 / 60) + "m" : "—";
+      const righe = [
+        ["Tempo", fmtT, prov.tempo],
+        ["Peso", dati.totale.grammi > 0 ? String(dati.totale.grammi).replace(".", ",") + " g" : "—", prov.peso],
+        ["Materiale", tipo || (materiali.find((m) => m.id === matId)?.nome ?? "—"), prov.materiale],
+        ["Stampante", dati.stampante || (stampanti.find((x) => x.id === stampId)?.nome ?? "—"), prov.stampante],
+        ["Spurgo", "0 g", prov.spurgo]
+      ];
+      const incompleto = mancanti.length > 0;
+      const daControllare = !incompleto && (stimato || (tipo && !matFile) || (dati.stampante && !stampanteSceltaId));
+      const messaggio = incompleto
+        ? "Mancano dati: " + mancanti.join(" e ") + "." + (nonProcessato ? " Questo file NON è stato slicato." : "") + " Inserisci i valori a mano oppure carica il file slicato."
+        : daControllare
+          ? "Dati importati, da controllare: " + [stimato ? "peso stimato da volume/lunghezza × densità" : "", tipo && !matFile ? "materiale " + tipo + " non trovato tra i tuoi materiali" : "", dati.stampante && !stampanteSceltaId ? "stampante " + dati.stampante + " non nel database" : ""].filter(Boolean).join("; ") + "."
+          : "Dati importati dal file.";
+      setSlicerNotifiche([{ tipo: incompleto ? "err" : daControllare ? "warn" : "ok", testo: messaggio }]);
+      setEsitoImport({ nome: file.name, slicer: dati.slicer || "Slicer non riconosciuto", formato: dati.formato || (file.name.split(".").pop() || "").toUpperCase(), incompleto, righe, json: JSON.stringify(dati, null, 2) });
+      const chiedi = [];
+      if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
+      if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
+      if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.16):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
-      if (stampanteSceltaId) setStampId(stampanteSceltaId);
+      if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
     } catch (e) {
-      setSlicerNotifiche([{ tipo: "err", testo: "Errore lettura file: " + (e && e.message ? e.message : e) }]);
+      setSlicerNotifiche([{ tipo: "err", testo: "Mancano dati: file non leggibile (" + (e && e.message ? e.message : e) + ")." }]);
+      setEsitoImport({ nome: file.name, slicer: "—", formato: (file.name.split(".").pop() || "").toUpperCase(), incompleto: true, righe: [["Tempo","—","Mancante"],["Peso","—","Mancante"],["Materiale","—","Predefinito"],["Stampante","—","Predefinito"],["Spurgo","0 g","Predefinito"]], json: "" });
       setSlicerTesto("File caricato: " + file.name + "\nErrore lettura file: " + (e && e.message ? e.message : e));
       setSlicerErrore(true);
     }
@@ -2990,7 +3029,8 @@ function App() {
     const breakEvenNetto = costoProd / (1 - Math.min(90, Math.max(0, commissione)) / 100);
     const margineTargetEff = Math.min(95, Math.max(-500, margineTarget));
     const prezzoDaMargine = breakEvenNetto / (1 - margineTargetEff / 100);
-    const prezzoUnitarioBase = modalitaPrezzo === "margine" && modoPrezzoLotto !== "manuale" ? prezzoDaMargine : Math.max(0, prezzoVendita);
+    const percConsigliato = margineSel === "competitivo" ? imp.margineCompetitivo : margineSel === "standard" ? imp.margineStandard : margineSel === "premium" ? imp.marginePremium : null;
+    const prezzoUnitarioBase = modalitaPrezzo === "margine" && modoPrezzoLotto !== "manuale" ? prezzoDaMargine : percConsigliato !== null && modoPrezzoLotto !== "manuale" ? Math.round(costoProd * (1 + Math.max(0, percConsigliato) / 100) * 100) / 100 : Math.max(0, prezzoVendita);
     const margineBase = prezzoUnitarioBase > 0 ? (1 - breakEvenNetto / prezzoUnitarioBase) * 100 : 0;
     const lottoSenzaSconto = prezzoUnitarioBase * q;
     const scontoPerc = Math.min(90, Math.max(0, scontoLottoPerc));
@@ -3005,7 +3045,7 @@ function App() {
     const margineEffettivo = ricavoNetto > 0 ? utileNetto / ricavoNetto * 100 : 0;
     const ivaAmt = ricavoLordo * (Math.max(0, imp.iva) / 100);
     return { oreTot, costoMat, costoEnergia, costoUsura, costoLavoro, extra, base, fallimenti, costoProd, q, prezzoUnitario, prezzoUnitarioBase, lottoSenzaSconto, scontoPerc, importoSconto, lottoFinale, ricavoLordo, commissioneAmt, ricavoNetto, costoLotto, utileNetto, margineEffettivo, ivaAmt, totalePezzo: prezzoUnitario, totaleLotto: ricavoLordo, breakEvenNetto, margineBase, prezzoDaMargine };
-  }, [materiale, stampante, peso, spurgo, ore, minuti, manodoperaMin, costiExtra, quantita, prezzoVendita, commissione, imp, modoPrezzoLotto, scontoLottoPerc, prezzoManualeLottoNetto, modalitaPrezzo, margineTarget]);
+  }, [materiale, stampante, peso, spurgo, ore, minuti, manodoperaMin, costiExtra, quantita, prezzoVendita, commissione, imp, modoPrezzoLotto, scontoLottoPerc, prezzoManualeLottoNetto, modalitaPrezzo, margineTarget, margineSel]);
   const ivaAttiva = imp.ivaAttiva ?? imp.mostraIvaConsigliati !== false;
   const prezzoConsigliatoAttivo = imp.mostraPrezzoConsigliato !== false;
   const fattoreIva = ivaAttiva ? 1 + Math.max(0, imp.iva) / 100 : 1;
@@ -3279,7 +3319,7 @@ function App() {
   };
   const breakEven = importoMostrato(calc.costoProd / (1 - Math.min(90, Math.max(0, commissione)) / 100));
   const fasciaApplicataDa = (prezzi) => {
-    if (prezzi.some((p) => p.id === margineSel && p.prezzo === prezzoVendita))
+    if (margineSel && prezzi.some((p) => p.id === margineSel))
       return margineSel;
     const coincidenti = prezzi.filter((p) => p.prezzo > 0 && p.prezzo === prezzoVendita);
     return coincidenti.length === 1 ? coincidenti[0].id : null;
@@ -3525,10 +3565,9 @@ function App() {
     className: "mt-4 grid gap-3"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]"
-  }, t("importSlicerDesc")), /* @__PURE__ */ React.createElement("div", {
-    role: "note",
-    className: "flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-900"
-  }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, "⚠"), /* @__PURE__ */ React.createElement("span", null, t("slicerSlicedWarn"))), /* @__PURE__ */ React.createElement("label", {
+  }, t("importSlicerDesc")), esitoImport ? /* @__PURE__ */ React.createElement("div", {
+    className: "flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-[#a9dfc6] bg-white/80 px-4 py-3"
+  }, /* @__PURE__ */ React.createElement(FileText, { size: 20, className: "shrink-0 text-[var(--accent-dark)]" }), /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("span", { className: "block truncate font-extrabold" }, esitoImport.nome), /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-slate-600" }, esitoImport.slicer, " · ", esitoImport.formato)), /* @__PURE__ */ React.createElement("label", { className: btnGhost + " cursor-pointer" }, "Cambia file", /* @__PURE__ */ React.createElement("input", { type: "file", accept: ".gcode,.gco,.g,.3mf", className: "hidden", onChange: (e) => { const f = e.target.files?.[0]; if (f) caricaFileSlicer(f); e.target.value = ""; } }))) : /* @__PURE__ */ React.createElement("label", {
     onDragOver: (e) => e.preventDefault(),
     onDrop: (e) => {
       e.preventDefault();
@@ -3544,7 +3583,7 @@ function App() {
     className: "font-extrabold"
   }, "Carica file slicer"), /* @__PURE__ */ React.createElement("span", {
     className: "text-sm text-slate-600"
-  }, "Trascina qui un file .gcode, .gco o .3mf, oppure clicca per sceglierlo"), /* @__PURE__ */ React.createElement("input", {
+  }, "Trascina qui il file oppure clicca per sceglierlo · Meglio un file slicato: .gcode o .gcode.3mf"), /* @__PURE__ */ React.createElement("input", {
     type: "file",
     accept: ".gcode,.gco,.g,.3mf",
     className: "hidden",
@@ -3560,7 +3599,7 @@ function App() {
     key: i,
     role: "status",
     className: "flex items-start gap-2 rounded-xl border px-3 py-2.5 font-semibold whitespace-pre-line " + (n.tipo === "parziale" ? "border-2 border-rose-400 bg-rose-50 text-rose-950 text-[15px] leading-relaxed shadow-sm" : n.tipo === "ok" ? "border-[#63d6a4] bg-[#e7f8f0] text-[#0b5c3f] text-sm" : n.tipo === "warn" ? "border-amber-300 bg-amber-50 text-amber-900 text-sm" : "border-rose-300 bg-rose-50 text-rose-900 text-sm")
-  }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, n.tipo === "ok" ? "✓" : "⚠"), /* @__PURE__ */ React.createElement("span", null, n.testo)))), /* @__PURE__ */ React.createElement("textarea", {
+  }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, n.tipo === "ok" ? "✓" : "⚠"), /* @__PURE__ */ React.createElement("span", null, n.testo)))), esitoImport && /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white" }, /* @__PURE__ */ React.createElement("table", { className: "w-full text-sm" }, /* @__PURE__ */ React.createElement("tbody", null, esitoImport.righe.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r[0], className: "border-b border-[var(--line)] last:border-0" }, /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2 font-semibold text-slate-600" }, r[0]), /* @__PURE__ */ React.createElement("td", { className: "mono px-3 py-2 font-bold" }, r[1]), /* @__PURE__ */ React.createElement("td", { className: "px-3 py-2 text-right" }, /* @__PURE__ */ React.createElement("span", { className: "inline-flex items-center gap-1 rounded-full bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-600" }, ICONE_PROV[r[2]] || "", " ", r[2]))))))), datiIncompleti() && /* @__PURE__ */ React.createElement("div", { className: "grid gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5" }, /* @__PURE__ */ React.createElement("ol", { className: "list-decimal pl-5 text-sm font-semibold text-rose-900" }, /* @__PURE__ */ React.createElement("li", null, "Slice"), /* @__PURE__ */ React.createElement("li", null, "Esporta la piastra"), /* @__PURE__ */ React.createElement("li", null, "Carica il file")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("label", { className: btnAccent + " cursor-pointer" }, "Carica il file slicato", /* @__PURE__ */ React.createElement("input", { type: "file", accept: ".gcode,.gco,.g,.3mf", className: "hidden", onChange: (e) => { const f = e.target.files?.[0]; if (f) caricaFileSlicer(f); e.target.value = ""; } })), /* @__PURE__ */ React.createElement("button", { type: "button", className: btnGhost, onClick: () => { const el = document.querySelector('[data-importato="' + (!(Number(peso) > 0) ? "peso" : "ore") + '"]'); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); } } }, "Inserisci a mano"))), esitoImport && esitoImport.json && /* @__PURE__ */ React.createElement("details", { className: "rounded-2xl border border-[var(--line)] bg-white px-3.5 py-2.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-sm font-extrabold" }, "Dettagli tecnici"), /* @__PURE__ */ React.createElement("pre", { className: "mono mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed" }, esitoImport.json)), /* @__PURE__ */ React.createElement("details", { className: "rounded-2xl border border-[var(--line)] bg-white px-3.5 py-2.5" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer text-sm font-extrabold" }, "Incolla i commenti"), /* @__PURE__ */ React.createElement("textarea", {
     "aria-label": t("importSlicer"),
     rows: 5,
     value: slicerTesto,
@@ -3569,8 +3608,8 @@ function App() {
       setSlicerErrore(false);
     },
     placeholder: t("slicerPlaceholder"),
-    className: `${inputCls} mono text-xs leading-relaxed`
-  }), /* @__PURE__ */ React.createElement("div", {
+    className: `${inputCls} mono text-xs leading-relaxed mt-2`
+  })), /* @__PURE__ */ React.createElement("div", {
     className: "flex flex-wrap gap-2"
   }, /* @__PURE__ */ React.createElement("button", {
     type: "button",
@@ -3724,23 +3763,23 @@ function App() {
     className: "grid gap-4 sm:grid-cols-2"
   }, /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("printer")
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("printer"), tagProv("stampante"))
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("stampante")}`,
     "data-importato": "stampante",
     value: stampante?.id ?? "",
-    onChange: (e) => setStampId(e.target.value)
+    onChange: (e) => { setStampId(e.target.value); setProvenienza((p) => ({ ...p, stampante: "Scelta da te" })); }
   }, stampanti.map((s) => /* @__PURE__ */ React.createElement("option", {
     key: s.id,
     value: s.id
   }, s.nome, " (", s.potenza, "W)")))), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("mainMaterial")
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("mainMaterial"), tagProv("materiale"))
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("materiale")}`,
     "data-importato": "materiale",
     value: materiale?.id ?? "",
-    onChange: (e) => setMatId(e.target.value)
+    onChange: (e) => { setMatId(e.target.value); setProvenienza((p) => ({ ...p, materiale: "Scelta da te" })); }
   }, materiali.map((m) => /* @__PURE__ */ React.createElement("option", {
     key: m.id,
     value: m.id
@@ -3759,34 +3798,36 @@ function App() {
     className: "grid grid-cols-2 gap-4 lg:grid-cols-4"
   }, /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("gramsUsed")
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("gramsUsed"), tagProv("peso"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5${clsImportato("peso")}`,
+    className: `${inputCls} py-2.5${clsImportato("peso")}${datiIncompleti() && !(Number(peso) > 0) ? " !border-rose-500 ring-2 ring-rose-200" : ""}`,
     "data-importato": "peso",
+    placeholder: datiIncompleti() && !(Number(peso) > 0) ? "Inserisci un valore" : undefined,
     value: peso,
-    onChange: (e) => setPeso(num(e.target.value))
+    onChange: (e) => { setPeso(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, peso: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("amsPurge")
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("amsPurge"), tagProv("spurgo"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
     className: `${inputCls} py-2.5${clsImportato("spurgo")}`,
     "data-importato": "spurgo",
     value: spurgo,
-    onChange: (e) => setSpurgo(num(e.target.value))
+    onChange: (e) => { setSpurgo(num(e.target.value)); setProvenienza((p) => ({ ...p, spurgo: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("printHoursShort")
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("printHoursShort"), tagProv("tempo"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5${clsImportato("ore")}`,
+    className: `${inputCls} py-2.5${clsImportato("ore")}${datiIncompleti() && !((Number(ore) * 60 + Number(minuti)) > 0) ? " !border-rose-500 ring-2 ring-rose-200" : ""}`,
     "data-importato": "ore",
+    placeholder: datiIncompleti() && !((Number(ore) * 60 + Number(minuti)) > 0) ? "Inserisci un valore" : undefined,
     value: ore,
-    onChange: (e) => setOre(num(e.target.value))
+    onChange: (e) => { setOre(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, tempo: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: t("printMinutesShort")
@@ -3797,7 +3838,7 @@ function App() {
     className: `${inputCls} py-2.5${clsImportato("minuti")}`,
     "data-importato": "minuti",
     value: minuti,
-    onChange: (e) => setMinuti(num(e.target.value))
+    onChange: (e) => { setMinuti(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, tempo: "Modificato a mano" })); }
   }))), /* @__PURE__ */ React.createElement("div", {
     className: "grid gap-4 sm:grid-cols-2"
   }, /* @__PURE__ */ React.createElement(Campo, {
@@ -3875,7 +3916,7 @@ function App() {
     min: "0",
     step: "0.01",
     className: `${inputCls} py-2.5`,
-    value: prezzoVenditaMostrato,
+    value: margineSel && modoPrezzoLotto !== "manuale" ? prezzoBaseMostrato : prezzoVenditaMostrato,
     onChange: (e) => {
       setPrezzoVendita(num(e.target.value) / fattoreIva);
       setMargineSel(null);
@@ -4180,7 +4221,7 @@ function App() {
     className: "mt-0.5 shrink-0 text-amber-500"
   }), /* @__PURE__ */ React.createElement("p", {
     className: "min-w-0 text-[13px] leading-relaxed text-slate-700 [overflow-wrap:anywhere]"
-  }, spurgo >= 10 ? t("tipAms", { g: fmtNum(spurgo, 0) }) : t("tipGeneric"), /* @__PURE__ */ React.createElement("strong", {
+  }, spurgo >= 10 && (provenienza.spurgo === "Dal file" || provenienza.spurgo === "Modificato a mano") ? t("tipAms", { g: fmtNum(spurgo, 0) }) : t("tipGeneric"), /* @__PURE__ */ React.createElement("strong", {
     className: "font-extrabold text-[var(--ink)]"
   }, t("recommended"), " (~", imp.margineStandard, "%)"), t("tipOr"), /* @__PURE__ */ React.createElement("strong", {
     className: "font-extrabold text-[var(--ink)]"
@@ -4203,7 +4244,7 @@ function App() {
     className: `inline-flex shrink-0 items-center whitespace-nowrap rounded-lg px-2 py-0.5 text-[11px] font-semibold leading-tight ${ivaAttiva ? "border border-[var(--accent)]/60 bg-[var(--accent)]/10 text-[#a7ecc9]" : "border border-white/20 bg-white/5 text-slate-300"}`
   }, notaIva), /* @__PURE__ */ React.createElement("span", {
     className: `mono ml-auto shrink-0 rounded-full px-3.5 py-1.5 text-sm font-extrabold leading-none shadow-[0_8px_20px_-8px_rgba(99,214,164,0.9)] ${calc.margineEffettivo >= 0 ? "bg-[var(--accent)] text-[var(--primary)]" : "bg-rose-200 text-rose-900"}`
-  }, t("marginBadge"), " ", calc.margineEffettivo >= 0 ? "+" : "−", fmtNum(Math.abs(calc.margineEffettivo), 1), "%")), /* @__PURE__ */ React.createElement("div", {
+  }, t("marginBadge"), " ", datiIncompleti() ? "—" : (calc.margineEffettivo >= 0 ? "+" : "−") + fmtNum(Math.abs(calc.margineEffettivo), 1) + "%")), /* @__PURE__ */ React.createElement("div", {
     className: "mt-5 grid grid-cols-2 gap-x-4"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "min-w-0 text-[13px] leading-snug text-slate-300 [overflow-wrap:anywhere]"
@@ -4358,11 +4399,11 @@ function App() {
     className: "mono shrink-0 font-semibold"
   }, fmt(v.valore), " ", /* @__PURE__ */ React.createElement("span", {
     className: "text-xs font-normal text-[var(--muted)]"
-  }, Math.round(v.valore / totaleVoci * 100), "%"))), /* @__PURE__ */ React.createElement("div", {
+  }, datiIncompleti() ? "—" : Math.round(v.valore / totaleVoci * 100) + "%"))), /* @__PURE__ */ React.createElement("div", {
     className: "h-2 overflow-hidden rounded-full bg-[var(--surface-2)]"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "h-full rounded-full transition-all",
-    style: { width: `${v.valore / totaleVoci * 100}%`, background: v.colore }
+    style: { width: datiIncompleti() ? "0%" : `${v.valore / totaleVoci * 100}%`, background: v.colore }
   })))))))), /* @__PURE__ */ React.createElement("div", {
     className: "px-5 pb-5 sm:px-6 sm:pb-6"
   }, ivaAttiva && /* @__PURE__ */ React.createElement("p", {
@@ -4377,7 +4418,8 @@ function App() {
     size: 13
   }), " ", t("printTime"), " ", fmtNum(calc.oreTot), " h · ", t("energy"), " ", stampante ? fmtNum(stampante.potenza / 1000 * calc.oreTot) : fmtNum(0), " kWh · ", t("labourRate"), " ", fmt(importoMostrato(imp.costoManodopera)), "/h"), /* @__PURE__ */ React.createElement("button", {
     type: "button",
-    className: "mt-5 flex min-h-[62px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--primary)] px-5 py-3.5 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(39,42,48,0.65)] transition hover:bg-[var(--primary-dark)]",
+    className: "mt-5 flex min-h-[62px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--primary)] px-5 py-3.5 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(39,42,48,0.65)] transition hover:bg-[var(--primary-dark)] disabled:cursor-not-allowed disabled:opacity-40",
+    disabled: datiIncompleti(),
     onClick: () => registrato ? setFormComm({
       id: uid(),
       cliente: "",
@@ -5331,7 +5373,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.14")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.16")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5363,7 +5405,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.14"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.16"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
