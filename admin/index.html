@@ -45,8 +45,6 @@ function vistaLogin(msg){esci.style.display="none";app.innerHTML=`<h1 style="mar
 ${msg?`<div class="msg warn">${esc(msg)}</div>`:""}
 <p style="margin:18px 0 0"><button class="btn" id="google">Continua con Google</button></p>`;
 document.getElementById("google").onclick=()=>{location.href=SB+"/auth/v1/authorize?provider=google&redirect_to="+encodeURIComponent(location.origin+location.pathname)}}
-async function blocca(p){const nuovo=!p.bloccato;if(!confirm(nuovo?("Bloccare "+p.email+"? Al prossimo accesso QOTA lo butterà fuori."):("Sbloccare "+p.email+"?")))return;
-try{await api("/rest/v1/qota_profili?id=eq."+p.id,{method:"PATCH",headers:{Prefer:"return=representation"},body:JSON.stringify({bloccato:nuovo})});avvia()}catch(e){alert(e.message)}}
 async function elimina(p){if(!confirm("Eliminare tutti i dati QOTA di "+p.email+"? L'account di accesso resta: per bloccarlo usa Supabase > Authentication > Users."))return;
 try{for(const t of["materiali","stampanti","commesse","impostazioni"])await api("/rest/v1/qota_"+t+"?user_id=eq."+p.id,{method:"DELETE"});
 await api("/rest/v1/qota_profili?id=eq."+p.id,{method:"DELETE"});avvia()}catch(e){alert(e.message)}}
@@ -62,7 +60,7 @@ async function avvia(){
  if(!admin?.length){app.innerHTML=`<h1 style="margin:0 0 8px">Non sei admin</h1>
  <p class="muted">Sei entrato come <b>${esc(utente.email)}</b>, ma questa email non è nella tabella proprietario.</p>
  <div class="msg warn">Per attivarla: in Supabase apri SQL Editor ed esegui lo script qota-supabase.sql con la tua email al posto di LA-TUA-EMAIL@esempio.it.</div>`;return}
- let profili=[];try{profili=await api("/rest/v1/qota_profili?select=id,email,nome,foto,creato_il,ultimo_accesso,bloccato&order=creato_il.desc")}
+ let profili=[];try{profili=await api("/rest/v1/qota_profili?select=id,email,nome,foto,creato_il,ultimo_accesso&order=creato_il.desc")}
  catch(e){app.innerHTML=`<h1 style="margin:0 0 8px">Utenti iscritti</h1><div class="msg err">${esc(e.message)}</div>
  <p class="muted">Probabile causa: script SQL non ancora eseguito in Supabase.</p>`;return}
  app.innerHTML=`<h1 style="margin:0">Utenti iscritti</h1><p class="muted" style="margin:6px 0 4px">${profili.length} utenti · entrato come ${esc(utente.email)}</p>
