@@ -30,7 +30,7 @@ input,select,textarea,button{font:inherit}
 ::selection{background:#b9ecd4}</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
-// ../../mnt/data/work/app.tsx
+// ../../mnt/data/work/app_3.tsx
 var { useEffect, useMemo, useRef, useState } = React;
 var makeIcon = (name) => ({ size = 20, className = "" }) => React.createElement("i", { "data-lucide": name, className, style: { width: size, height: size, display: "inline-block" } });
 var Calculator = makeIcon("calculator");
@@ -2721,9 +2721,14 @@ function App() {
   async function caricaFileSlicer(file) {
     try {
       let testo = "";
+      let debug = "";
       if (/\.3mf$/i.test(file.name)) {
         const zip = await window.JSZip.loadAsync(file);
         const paths = Object.keys(zip.files);
+        debug = `
+Contenuto del 3MF:
+` + paths.join(`
+`);
         for (const path of paths) {
           if (/\.gcode$/i.test(path)) {
             const g = await zip.files[path].async("string");
@@ -2756,7 +2761,7 @@ function App() {
         testo = tutto.slice(0, 500000) + `
 ` + tutto.slice(-500000);
       }
-      setSlicerTesto("File caricato: " + file.name);
+      setSlicerTesto("File caricato: " + file.name + debug);
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       analizzaSlicer(testo);
     } catch {
