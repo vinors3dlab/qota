@@ -27,7 +27,9 @@ body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-
 *{box-sizing:border-box}
 input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-::selection{background:#b9ecd4}</style></head><body>
+::selection{background:#b9ecd4}
+.campo-importato{border-color:var(--accent-dark)!important;background:#e9fbf2!important;box-shadow:0 0 0 3px rgba(99,214,164,.55);animation:qotaImport 1s ease-in-out 3}
+@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
 // ../../mnt/data/work/app_3.tsx
@@ -2538,6 +2540,8 @@ function App() {
   const [slicerTesto, setSlicerTesto] = useState("");
   const [slicerDati, setSlicerDati] = useState(null);
   const [slicerErrore, setSlicerErrore] = useState(false);
+  const [campiImportati, setCampiImportati] = useState([]);
+  const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
   const [filtroStato, setFiltroStato] = useState("Tutte");
   const [formMat, setFormMat] = useState(null);
@@ -2717,6 +2721,7 @@ function App() {
     }
     setSlicerErrore(false);
     setSlicerDati(dati);
+    applicaSlicer(dati);
   }
   async function caricaFileSlicer(file) {
     try {
@@ -2753,6 +2758,7 @@ function App() {
           return o;
         };
         let secondi = 0, grammi = 0, metri = 0, tipo = "";
+        let diagSlice = "";
         const testi = [];
         for (const path of paths) {
           const basso = path.toLowerCase().replace(/\\/g, "/");
@@ -2763,6 +2769,50 @@ function App() {
           try { contenuto = await zip.files[path].async("string"); } catch { continue; }
           if (!contenuto || contenuto.includes("\u0000")) continue;
           testi.push(isGcode ? contenuto.slice(0, 500000) + "\n" + contenuto.slice(-500000) : contenuto);
+          if (basso.includes("slice_info")) diagSlice = contenuto.slice(0, 1500);
+          /* commenti G-code (Orca / Bambu / Creality / Prusa / Cura) */
+          {
+            const cerca = (res) => { for (const re of res) { const m = contenuto.match(re); if (m) return m[1]; } return undefined; };
+            if (!secondi) {
+              const t = cerca([
+                /estimated printing time \(normal mode\)\s*[:=]\s*([^\n;]+)/i,
+                /total estimated time\s*[:=]\s*([^\n;]+)/i,
+                /estimated printing time\s*[:=]\s*([^\n;]+)/i,
+                /estimated print time\s*[:=]\s*([^\n;]+)/i,
+                /model printing time\s*[:=]\s*([^\n;]+)/i,
+                /total print time\s*[:=]\s*([^\n;]+)/i,
+                /print time\s*[:=]\s*([^\n;]+)/i,
+                /;TIME\s*:\s*(\d+)/i,
+                /;PRINT\.TIME\s*:\s*(\d+)/i
+              ]);
+              if (t) secondi = durataSec(t) || 0;
+            }
+            if (!grammi) {
+              const g = cerca([
+                /total filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i,
+                /filament used \[g\]\s*[:=]\s*([0-9.,\s]+)/i,
+                /total filament weight[^0-9\n]*([0-9]+(?:[.,][0-9]+)?)/i,
+                /filament weight\s*[:=]\s*([0-9]+(?:[.,][0-9]+)?)/i,
+                /filament used\s*[:=]\s*([0-9]+(?:[.,][0-9]+)?)\s*g\b/i
+              ]);
+              if (g) grammi = g.split(/[\s,]+/).reduce((a, x) => a + (parseFloat(x) || 0), 0);
+            }
+            if (!metri) {
+              const mm = cerca([
+                /total filament used \[mm\]\s*[:=]\s*([0-9.,\s]+)/i,
+                /filament used \[mm\]\s*[:=]\s*([0-9.,\s]+)/i
+              ]);
+              if (mm) metri = mm.split(/[\s,]+/).reduce((a, x) => a + (parseFloat(x) || 0), 0) / 1000;
+              if (!metri) {
+                const mtr = cerca([
+                  /total filament used \[m\]\s*[:=]\s*([0-9.,\s]+)/i,
+                  /filament used \[m\]\s*[:=]\s*([0-9.,\s]+)/i,
+                  /;Filament used\s*:\s*([0-9]+(?:[.,][0-9]+)?)\s*m/i
+                ]);
+                if (mtr) metri = mtr.split(/[\s,]+/).reduce((a, x) => a + (parseFloat(x) || 0), 0);
+              }
+            }
+          }
           /* tag <metadata key=... value=...> in qualsiasi ordine di attributi */
           for (const m of contenuto.matchAll(/<metadata\b[^>]*>/gi)) {
             const a = attrs(m[0]);
@@ -2797,16 +2847,32 @@ function App() {
             if (m) tipo = m[1];
           }
         }
-        testo = testi.join("\n");
-        if (grammi > 0) testo += `\n; filament used [g] = ${grammi}`;
-        if (metri > 0 && !(grammi > 0)) testo += `\n; filament used [m] = ${metri}`;
-        if (secondi > 0) testo += `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m`;
-        if (tipo) testo += `\n; filament_type = ${tipo}`;
-        riepilogo = `\nDati estratti dal 3MF:` +
+        if (!tipo) {
+          const tutto = testi.join("\n");
+          const m = tutto.match(/<filament\b[^>]*\btype\s*=\s*["']([^"']+)["']/i)
+            || tutto.match(/filament_type["']?\s*[:=]\s*\[?\s*["']([^"']+)["']/i)
+            || tutto.match(/filament_settings_id["']?\s*[:=]\s*\[?\s*["']([^"']+)["']/i)
+            || tutto.match(/;\s*filament_type\s*=\s*([^\n;]+)/i);
+          if (m) tipo = m[1].trim();
+        }
+        if (tipo) {
+          const su = " " + tipo.toUpperCase() + " ";
+          for (const t of ["PETG", "PLA", "ABS", "ASA", "TPU", "NYLON", "HIPS", "PVA", "PC"]) {
+            if (new RegExp("[^A-Z]" + t + "[^A-Z]").test(su)) { tipo = t; break; }
+          }
+        }
+        const normalizzati =
+          (grammi > 0 ? `\n; filament used [g] = ${grammi}` : "") +
+          (metri > 0 && !(grammi > 0) ? `\n; filament used [m] = ${metri}` : "") +
+          (secondi > 0 ? `\n; estimated printing time = ${Math.floor(secondi / 3600)}h ${Math.round(secondi % 3600 / 60)}m` : "") +
+          (tipo ? `\n; filament_type = ${tipo}` : "");
+        testo = normalizzati ? normalizzati + "\n" + testi.filter((t) => t.length < 200000).join("\n") : testi.join("\n");
+        riepilogo = `\nDati estratti dal 3MF (V1.1):` +
           `\n- Tempo: ${secondi > 0 ? Math.floor(secondi / 3600) + "h " + Math.round(secondi % 3600 / 60) + "m" : "non trovato"}` +
           `\n- Peso: ${grammi > 0 ? grammi.toFixed(1).replace(".", ",") + " g" : "non trovato"}` +
           (metri > 0 ? `\n- Filamento: ${metri.toFixed(2).replace(".", ",")} m` : "") +
-          `\n- Materiale: ${tipo || "non trovato"}`;
+          `\n- Materiale: ${tipo || "non trovato"}` +
+          ((!secondi || !grammi || !tipo) && diagSlice ? `\n\n--- slice_info.config (inizio) ---\n` + diagSlice : "");
       } else {
         const tutto = await file.text();
         testo = tutto.slice(0, 500000) + `\n` + tutto.slice(-500000);
@@ -2819,27 +2885,25 @@ function App() {
       setSlicerErrore(true);
     }
   }
-  function applicaSlicer() {
-    if (!slicerDati)
-      return;
+  function applicaSlicer(datiArg) {
+    const d = datiArg || slicerDati;
+    if (!d) return;
     const arrotonda = (n) => Math.round(n * 10) / 10;
-    if (slicerDati.grammi !== undefined)
-      setPeso(arrotonda(slicerDati.grammi));
-    if (slicerDati.spurgo !== undefined)
-      setSpurgo(arrotonda(slicerDati.spurgo));
-    if (slicerDati.ore !== undefined) {
-      setOre(slicerDati.ore);
-      setMinuti(slicerDati.minuti ?? 0);
-    }
-    if (slicerDati.materialeId)
-      setMatId(slicerDati.materialeId);
-    if (slicerDati.stampanteId)
-      setStampId(slicerDati.stampanteId);
-    if (slicerDati.nomePezzo)
-      setPezzo(slicerDati.nomePezzo);
+    const toccati = [];
+    if (d.grammi !== undefined) { setPeso(arrotonda(d.grammi)); toccati.push("peso"); }
+    if (d.spurgo !== undefined) { setSpurgo(arrotonda(d.spurgo)); toccati.push("spurgo"); }
+    if (d.ore !== undefined) { setOre(d.ore); setMinuti(d.minuti ?? 0); toccati.push("ore", "minuti"); }
+    if (d.materialeId) { setMatId(d.materialeId); toccati.push("materiale"); }
+    if (d.stampanteId) { setStampId(d.stampanteId); toccati.push("stampante"); }
+    if (d.nomePezzo) { setPezzo(d.nomePezzo); toccati.push("pezzo"); }
+    setCampiImportati(toccati);
     setSlicerDati(null);
-    setSlicerAperto(false);
     toast(t("slicerApplied"));
+    setTimeout(() => {
+      const el = document.querySelector('[data-importato="' + (toccati[0] || "peso") + '"]');
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); }
+    }, 80);
+    setTimeout(() => setCampiImportati([]), 9000);
   }
   const materiale = materiali.find((m) => m.id === matId) ?? materiali[0];
   const stampante = stampanti.find((s) => s.id === stampId) ?? stampanti[0];
@@ -3558,7 +3622,8 @@ function App() {
     normale: true,
     label: t("pieceProject")
   }, /* @__PURE__ */ React.createElement("input", {
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("pezzo")}`,
+    "data-importato": "pezzo",
     value: pezzo,
     onChange: (e) => setPezzo(e.target.value)
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3576,7 +3641,8 @@ function App() {
     normale: true,
     label: t("printer")
   }, /* @__PURE__ */ React.createElement("select", {
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("stampante")}`,
+    "data-importato": "stampante",
     value: stampante?.id ?? "",
     onChange: (e) => setStampId(e.target.value)
   }, stampanti.map((s) => /* @__PURE__ */ React.createElement("option", {
@@ -3586,7 +3652,8 @@ function App() {
     normale: true,
     label: t("mainMaterial")
   }, /* @__PURE__ */ React.createElement("select", {
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("materiale")}`,
+    "data-importato": "materiale",
     value: materiale?.id ?? "",
     onChange: (e) => setMatId(e.target.value)
   }, materiali.map((m) => /* @__PURE__ */ React.createElement("option", {
@@ -3611,7 +3678,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("peso")}`,
+    "data-importato": "peso",
     value: peso,
     onChange: (e) => setPeso(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3620,7 +3688,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("spurgo")}`,
+    "data-importato": "spurgo",
     value: spurgo,
     onChange: (e) => setSpurgo(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3629,7 +3698,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("ore")}`,
+    "data-importato": "ore",
     value: ore,
     onChange: (e) => setOre(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3639,7 +3709,8 @@ function App() {
     type: "number",
     min: "0",
     max: "59",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("minuti")}`,
+    "data-importato": "minuti",
     value: minuti,
     onChange: (e) => setMinuti(num(e.target.value))
   }))), /* @__PURE__ */ React.createElement("div", {
@@ -5175,7 +5246,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " 1.0.0 · fix7")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.1")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5207,7 +5278,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "fix7"), " · 26/12/2026"), /* @__PURE__ */ React.createElement("div", {
+  }, "V1.1"), " · 26/12/2026"), /* @__PURE__ */ React.createElement("div", {
     className: "pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4",
     "aria-live": "polite"
   }, toasts.map((x) => /* @__PURE__ */ React.createElement("div", {
