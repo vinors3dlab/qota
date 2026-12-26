@@ -2540,6 +2540,7 @@ function App() {
   const [slicerTesto, setSlicerTesto] = useState("");
   const [slicerDati, setSlicerDati] = useState(null);
   const [slicerErrore, setSlicerErrore] = useState(false);
+  const [slicerNotifiche, setSlicerNotifiche] = useState([]);
   const [campiImportati, setCampiImportati] = useState([]);
   const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
@@ -2881,11 +2882,12 @@ function App() {
         (dati.totale.tempo_secondi !== null ? `\n; estimated printing time = ${Math.floor(dati.totale.tempo_secondi / 3600)}h ${Math.round(dati.totale.tempo_secondi % 3600 / 60)}m` : "") +
         (tipo ? `\n; filament_type = ${tipo}` : "") +
         "";
+      const notifiche = [{ tipo: "ok", testo: "File caricato: " + file.name }];
       let notaStampante = "";
       let stampanteSceltaId = null;
       if (dati.stampante) {
         const esistente = stampanti.find((x) => _normNome(x.modello) === _normNome(dati.stampante) || _normNome(x.nome) === _normNome(dati.stampante) || (trovaStampanteDb(dati.stampante) && trovaStampanteDb(x.modello || x.nome) === trovaStampanteDb(dati.stampante)));
-        if (esistente) stampanteSceltaId = esistente.id;
+        if (esistente) { stampanteSceltaId = esistente.id; notifiche.push({ tipo: "ok", testo: "Stampante riconosciuta e selezionata: " + esistente.nome + " (" + esistente.potenza + " W)" }); }
         else {
           const scheda = trovaStampanteDb(dati.stampante);
           if (scheda) {
@@ -2893,15 +2895,22 @@ function App() {
             const { item } = await persisti("stampanti", nuova);
             setStampanti((l) => l.some((x) => x.id === item.id) ? l : [...l, item]);
             stampanteSceltaId = item.id;
+            notifiche.push({ tipo: "ok", testo: "Stampante creata in automatico: " + scheda.nome + " (" + scheda.potenza + " W, " + scheda.volume + "). La trovi nella sezione Stampanti." });
             notaStampante = `\nStampante creata in automatico: ${scheda.nome} (${scheda.potenza} W, ${scheda.volume}). La trovi nella sezione Stampanti, puoi modificare potenza e prezzo.`;
-          } else notaStampante = `\nStampante letta dal file (${dati.stampante}) non presente nel database integrato: non l'ho creata, aggiungila tu nella sezione Stampanti.`;
+          } else { notifiche.push({ tipo: "warn", testo: "Stampante letta dal file (" + dati.stampante + ") non presente nel database: non l'ho creata, aggiungila nella sezione Stampanti." }); notaStampante = `\nStampante letta dal file (${dati.stampante}) non presente nel database integrato: non l'ho creata, aggiungila tu nella sezione Stampanti.`; }
         }
       }
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.8):\n" + JSON.stringify(dati, null, 2));
+      if (dati.totale.tempo_secondi !== null) notifiche.push({ tipo: "ok", testo: "Tempo di stampa: " + Math.floor(dati.totale.tempo_secondi / 3600) + "h " + Math.round(dati.totale.tempo_secondi % 3600 / 60) + "m" });
+      if (dati.totale.grammi !== null) notifiche.push({ tipo: "ok", testo: "Peso filamento: " + String(dati.totale.grammi).replace(".", ",") + " g" });
+      if (tipo) notifiche.push({ tipo: "ok", testo: "Materiale: " + tipo });
+      for (const a of dati.avvisi) notifiche.push({ tipo: "warn", testo: a });
+      setSlicerNotifiche(notifiche);
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.9):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId) setStampId(stampanteSceltaId);
     } catch (e) {
+      setSlicerNotifiche([{ tipo: "err", testo: "Errore lettura file: " + (e && e.message ? e.message : e) }]);
       setSlicerTesto("File caricato: " + file.name + "\nErrore lettura file: " + (e && e.message ? e.message : e));
       setSlicerErrore(true);
     }
@@ -3497,9 +3506,15 @@ function App() {
         caricaFileSlicer(f);
       e.target.value = "";
     }
-  })), /* @__PURE__ */ React.createElement("textarea", {
+  })), slicerNotifiche.length > 0 && /* @__PURE__ */ React.createElement("div", {
+    className: "grid gap-2"
+  }, slicerNotifiche.map((n, i) => /* @__PURE__ */ React.createElement("div", {
+    key: i,
+    role: "status",
+    className: "flex items-start gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold " + (n.tipo === "ok" ? "border-[#63d6a4] bg-[#e7f8f0] text-[#0b5c3f]" : n.tipo === "warn" ? "border-amber-300 bg-amber-50 text-amber-900" : "border-rose-300 bg-rose-50 text-rose-900")
+  }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": true }, n.tipo === "ok" ? "✓" : "⚠"), /* @__PURE__ */ React.createElement("span", null, n.testo)))), /* @__PURE__ */ React.createElement("textarea", {
     "aria-label": t("importSlicer"),
-    rows: 11,
+    rows: 5,
     value: slicerTesto,
     onChange: (e) => {
       setSlicerTesto(e.target.value);
@@ -3523,6 +3538,7 @@ function App() {
     className: btnGhost,
     onClick: () => {
       setSlicerTesto("");
+      setSlicerNotifiche([]);
       setSlicerDati(null);
       setSlicerErrore(false);
     }
@@ -5267,7 +5283,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.8")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.9")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5299,7 +5315,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.8"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.9"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
