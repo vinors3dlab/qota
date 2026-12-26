@@ -112,15 +112,15 @@ var it = {
   loginOk: "Accesso effettuato",
   accountCreated: "Account creato, benvenuto",
   confirmEmail: "Account creato: controlla la tua email e premi il link di conferma, poi torna qui e accedi.",
-  wrongCred: t("wrongCred"),
+  wrongCred: "Email o password non corretti. Se non hai un account, premi Registrati.",
   examplesSaved: "Dati di esempio salvati sul tuo account",
   startZero: "Parti da zero: aggiungi il tuo primo filamento",
-  examplesTitle: t("examplesTitle"),
-  examplesText: t("examplesText"),
-  useExamples: t("useExamples"),
-  startFromZero: t("startFromZero"),
-  goCalc: t("goCalc"),
-  insertValue: t("insertValue"),
+  examplesTitle: "Stai vedendo dati di esempio",
+  examplesText: "Filamenti e stampanti che vedi sono solo un'anteprima e non sono salvati sul tuo account. Vuoi usarli come base oppure partire da zero con i tuoi?",
+  useExamples: "Usa dati di esempio",
+  startFromZero: "Parti da zero",
+  goCalc: "Vai al calcolo costi",
+  insertValue: "Inserisci un valore",
   provFile: "Dal file",
   provEstimated: "Stimato",
   provChosen: "Scelta da te",
@@ -128,13 +128,13 @@ var it = {
   provAuto: "Automatico",
   provManual: "Modificato a mano",
   provMissing: "Mancante",
-  loadSliced: t("loadSliced"),
+  loadSliced: "Carica il file slicato",
   fileLoaded: "File caricato: ",
   dataImported: "Dati importati.",
   dataImportedEst: "Dati importati. Controlla il peso: è stimato.",
   dataCheck: "Dati importati, da controllare: ",
-  notInFile: t("notInFile"),
-  noColorChange: t("noColorChange"),
+  notInFile: "non indicato nel file",
+  noColorChange: "nessun cambio colore",
   rowTime: "Tempo di stampa",
   rowWeight: "Peso filamento",
   rowMaterial: "Materiale",
@@ -3332,7 +3332,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.38):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.39):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5793,7 +5793,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.38")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.39")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5825,7 +5825,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.38"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.39"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
