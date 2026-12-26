@@ -295,8 +295,8 @@ var it = {
   qtyPz: "Quantità (pz)",
   mainMaterial: "Materiale principale",
   consumptionTimes: "Consumi e Tempi (per singolo pezzo)",
-  gramsUsed: "Grammi usati (g)",
-  amsPurge: "Spurgo AMS (g)",
+  gramsUsed: "Grammi (g)",
+  amsPurge: "Spurgo (g)",
   printHoursShort: "Stampa (Ore)",
   printMinutesShort: "Stampa (Minuti)",
   postProcessing: "Post-processing / manodopera (minuti)",
@@ -603,8 +603,8 @@ var en = {
   qtyPz: "Quantity (pcs)",
   mainMaterial: "Main material",
   consumptionTimes: "Consumption & Times (per single part)",
-  gramsUsed: "Grams used (g)",
-  amsPurge: "AMS purge (g)",
+  gramsUsed: "Grams (g)",
+  amsPurge: "Purge (g)",
   printHoursShort: "Print (Hours)",
   printMinutesShort: "Print (Minutes)",
   postProcessing: "Post-processing / labour (minutes)",
@@ -2516,7 +2516,7 @@ function App() {
   const locale = LANGS.find((l) => l.id === lang)?.locale ?? "it-IT";
   const statoLabel = (s) => STATI_KEY[s] ? t(STATI_KEY[s]) : s;
   const printerStatoLabel = (s) => PRINTER_KEY[s] ? t(PRINTER_KEY[s]) : s;
-  const [vista, setVista] = useState("costi");
+  const [vista, setVista] = useState(() => sbSessione()?.user ? "dashboard" : "costi");
   const [materiali, setMateriali] = useState(demoMateriali);
   const [stampanti, setStampanti] = useState(demoStampanti);
   const [commesse, setCommesse] = useState(demoCommesse);
@@ -2644,7 +2644,7 @@ function App() {
   const applicaSessione = (sess) => {
     sbSalvaSessione(sess);
     setUtente(sess?.user || null);
-    if (sess?.user) setDataAccesso(new Date);
+    if (sess?.user) { setDataAccesso(new Date); setVista("dashboard"); }
   };
   const logout = async () => {
     try { await sbFetch("/auth/v1/logout", { method: "POST" }); } catch {}
@@ -3119,7 +3119,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.30):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.32):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3944,7 +3944,7 @@ function App() {
     className: "grid grid-cols-2 gap-4 lg:grid-cols-4"
   }, /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("gramsUsed"), tagProv("peso"))
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap" }, t("gramsUsed")), tagProv("peso"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -3955,7 +3955,7 @@ function App() {
     onChange: (e) => { setPeso(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, peso: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("amsPurge"), tagProv("spurgo"))
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap" }, t("amsPurge")), tagProv("spurgo"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -4608,6 +4608,9 @@ function App() {
         /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-white/10 px-4 py-2.5 text-sm font-extrabold text-white ring-1 ring-white/25 hover:bg-white/20", onClick: () => setPannello("account") }, t("myAccount")),
         /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-extrabold text-[var(--primary)] hover:brightness-105", onClick: () => setVista("costi") }, t("navCosts")),
         sonoAdmin && /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-[var(--primary)] hover:bg-[var(--primary-soft)]", onClick: () => { window.location.href = window.location.pathname.replace(/\/?$/, "/") + "admin/"; } }, "Pannello admin")))),
+  /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setVista("costi"), className: "flex w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-6 py-5 text-lg font-extrabold text-[var(--primary)] shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:brightness-105" },
+    /* @__PURE__ */ React.createElement(Calculator, { size: 24 }),
+    /* @__PURE__ */ React.createElement("span", null, "Vai al calcolo costi")),
   /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3 lg:grid-cols-4" },
     [
       { label: "Filamenti", valore: materiali.length.toLocaleString(locale), sotto: (materiali.reduce((a, m) => a + (Number(m.giacenza) || 0), 0) / 1000).toLocaleString(locale, { maximumFractionDigits: 2 }) + " kg in magazzino", icon: Layers, vista: "materiali" },
@@ -5572,7 +5575,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.30")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.32")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5604,7 +5607,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.30"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.32"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
