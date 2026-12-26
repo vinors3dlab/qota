@@ -29,7 +29,8 @@ input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 ::selection{background:#b9ecd4}
 .campo-importato{border-color:var(--accent-dark)!important;background:#e9fbf2!important;box-shadow:0 0 0 3px rgba(99,214,164,.55);animation:qotaImport 1s ease-in-out 3}
-@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}</style></head><body>
+@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}.campo-label:has(> span){flex-wrap:nowrap;white-space:nowrap}
+</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
 // ../../mnt/data/work/app_3.tsx
@@ -2243,34 +2244,53 @@ function analizzaTestoSlicer(testo, materiali, stampanti, materialeCorrenteId, s
   }
   return dati;
 }
+var SB_URL = "https://vbawpdsxtdbgnkcporgy.supabase.co";
+var SB_KEY = "sb_publishable_6iZ3aNC59E7LJ3TtyqRCAQ_jtbiQj72";
+function sbSessione() { try { return JSON.parse(localStorage.getItem("qota-session") || "null"); } catch { return null; } }
+function sbSalvaSessione(sess) { if (sess && sess.access_token) localStorage.setItem("qota-session", JSON.stringify(sess)); else localStorage.removeItem("qota-session"); }
+async function sbFetch(path, opts = {}) {
+  const sess = sbSessione();
+  const r = await fetch(SB_URL + path, { ...opts, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(sess?.access_token ? { Authorization: "Bearer " + sess.access_token } : {}), ...(opts.headers || {}) } });
+  const txt = await r.text();
+  let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+  if (!r.ok) throw new Error(data?.msg || data?.message || data?.error_description || ("Errore " + r.status));
+  return data;
+}
 async function api(action, args) {
-  const key = "qota-" + String(args.collection || "items");
-  const read = () => {
-    try {
-      return JSON.parse(localStorage.getItem(key) || "[]");
-    } catch {
-      return [];
+  const sess = sbSessione();
+  const tabella = "qota_" + String(args.collection || "items");
+  if (sess?.access_token && sess?.user?.id) {
+    if (action === "records.list") {
+      const rows = await sbFetch("/rest/v1/" + tabella + "?select=id,dati,created_at,updated_at&order=created_at.asc");
+      return { records: (rows || []).map((r) => ({ id: r.id, value: r.dati || {}, created_at: r.created_at, updated_at: r.updated_at })) };
     }
-  };
+    if (action === "records.create") {
+      const rows = await sbFetch("/rest/v1/" + tabella, { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ user_id: sess.user.id, dati: args.value }) });
+      return { id: rows[0].id, value: rows[0].dati };
+    }
+    if (action === "records.replace") {
+      const rows = await sbFetch("/rest/v1/" + tabella + "?id=eq." + encodeURIComponent(args.id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ dati: args.value, updated_at: new Date().toISOString() }) });
+      if (!rows?.length) throw new Error("Record non trovato");
+      return { id: rows[0].id, value: rows[0].dati };
+    }
+    if (action === "records.delete") {
+      await sbFetch("/rest/v1/" + tabella + "?id=eq." + encodeURIComponent(args.id), { method: "DELETE" });
+      return { deleted: true };
+    }
+  }
+  // Ospite: nessuna lettura/scrittura personale; solo impostazioni locali del browser
+  if (args.collection !== "impostazioni") {
+    if (action === "records.list") return { records: [] };
+    throw new Error("Accedi per salvare i tuoi dati");
+  }
+  const key = "qota-impostazioni-ospite";
+  const read = () => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } };
   const write = (v) => localStorage.setItem(key, JSON.stringify(v));
   let rows = read();
-  if (action === "records.list")
-    return { records: rows };
-  if (action === "records.create") {
-    const rec = { id: "local-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8), value: args.value };
-    rows.push(rec);
-    write(rows);
-    return rec;
-  }
-  if (action === "records.replace") {
-    rows = rows.map((r) => r.id === args.id ? { id: r.id, value: args.value } : r);
-    write(rows);
-    return { id: args.id, value: args.value };
-  }
-  if (action === "records.delete") {
-    write(rows.filter((r) => r.id !== args.id));
-    return { deleted: true };
-  }
+  if (action === "records.list") return { records: rows };
+  if (action === "records.create") { const rec = { id: "local-" + Date.now(), value: args.value }; rows.push(rec); write(rows); return rec; }
+  if (action === "records.replace") { rows = rows.map((r) => r.id === args.id ? { id: r.id, value: args.value } : r); write(rows); return { id: args.id, value: args.value }; }
+  if (action === "records.delete") { write(rows.filter((r) => r.id !== args.id)); return { deleted: true }; }
   throw new Error("Azione non supportata");
 }
 var stripId = (o) => {
@@ -2290,7 +2310,7 @@ function Campo({ label, children, normale }) {
   return /* @__PURE__ */ React.createElement("label", {
     className: "block min-w-0"
   }, /* @__PURE__ */ React.createElement("span", {
-    className: normale ? "mb-1.5 flex min-h-[3.4rem] flex-wrap content-start items-center gap-x-2 gap-y-1 text-sm font-medium text-slate-600 [overflow-wrap:anywhere]" : labelCls
+    className: normale ? "campo-label mb-1.5 flex flex-wrap items-center gap-1.5 text-[13px] font-medium leading-tight text-slate-600" : labelCls
   }, label), children);
 }
 function Modale({ titolo, sottotitolo, chiudiLabel, onClose, children, larga, footer }) {
@@ -2551,7 +2571,7 @@ function App() {
   const [provenienza, setProvenienza] = useState({});
   const ICONE_PROV = { "Dal file": "📄", "Stimato": "≈", "Scelta da te": "👤", "Predefinito": "⚙", "Modificato a mano": "✏️", "Mancante": "✕" };
   const CLS_PROV = { "Dal file": "bg-[#dff5e9] text-[#0b5c3f]", "Stimato": "bg-amber-100 text-amber-900", "Scelta da te": "bg-slate-200 text-slate-700", "Predefinito": "bg-slate-200 text-slate-700", "Automatico": "bg-slate-200 text-slate-700", "Modificato a mano": "bg-sky-100 text-sky-900", "Mancante": "bg-rose-100 text-rose-800" };
-  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", provenienza[nome]) : null;
+  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-px text-[10px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", provenienza[nome]) : null;
   const [campiImportati, setCampiImportati] = useState([]);
   const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
@@ -2565,9 +2585,14 @@ function App() {
   const [importTesto, setImportTesto] = useState("");
   const [menuAperto, setMenuAperto] = useState(null);
   const [pannello, setPannello] = useState(null);
-  const [anteprimaRegistrato, setAnteprimaRegistrato] = useState(false);
+  const [utente, setUtente] = useState(() => sbSessione()?.user || null);
   const [dataAccesso, setDataAccesso] = useState(null);
-  const registrato = anteprimaRegistrato;
+  const [authForm, setAuthForm] = useState({ nome: "", email: "", password: "" });
+  const [authMsg, setAuthMsg] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
+  const registrato = !!utente;
+  const emailUtente = utente?.email || "";
+  const nomeUtente = utente?.user_metadata?.full_name || utente?.user_metadata?.name || (emailUtente ? emailUtente.split("@")[0] : "");
   const apriAccesso = () => {
     setMenuAperto(null);
     setFormImp(null);
@@ -2582,18 +2607,60 @@ function App() {
     setErroreImpostazioni(null);
     setFormImp({ ...impRef.current, lingua: langRef.current, mostraPrezzoConsigliato: impRef.current.mostraPrezzoConsigliato !== false, ivaAttiva: impRef.current.ivaAttiva ?? impRef.current.mostraIvaConsigliati !== false });
   };
-  const cambiaAnteprimaRegistrato = (v) => {
-    setAnteprimaRegistrato(v);
-    if (v)
-      setDataAccesso(new Date);
-    if (!v) {
-      if (vista === "commesse")
-        setVista("costi");
-      setFormComm(null);
-      setFormMat(null);
-      setFormStamp(null);
-    }
+  const applicaSessione = (sess) => {
+    sbSalvaSessione(sess);
+    setUtente(sess?.user || null);
+    if (sess?.user) setDataAccesso(new Date);
   };
+  const logout = async () => {
+    try { await sbFetch("/auth/v1/logout", { method: "POST" }); } catch {}
+    applicaSessione(null);
+    setVista("costi"); setFormComm(null); setFormMat(null); setFormStamp(null);
+  };
+  const cambiaAnteprimaRegistrato = (v) => { if (!v) logout(); };
+  const redirectUrl = () => window.location.origin + window.location.pathname;
+  const accedi = async () => {
+    setAuthBusy(true); setAuthMsg("");
+    try {
+      const sess = await sbFetch("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email: authForm.email.trim(), password: authForm.password }) });
+      applicaSessione(sess); setPannello(null); toast("Accesso effettuato");
+    } catch (e) { setAuthMsg(e.message === "Invalid login credentials" ? "Email o password non corretti. Se non hai un account, premi Registrati." : e.message); }
+    setAuthBusy(false);
+  };
+  const registrati = async () => {
+    setAuthBusy(true); setAuthMsg("");
+    try {
+      const sess = await sbFetch("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email: authForm.email.trim(), password: authForm.password, data: { full_name: authForm.nome.trim() }, options: { emailRedirectTo: redirectUrl() } }) });
+      if (sess?.access_token) { applicaSessione(sess); setPannello(null); toast("Account creato, benvenuto"); }
+      else setAuthMsg("Account creato: controlla la tua email e premi il link di conferma, poi torna qui e accedi.");
+    } catch (e) { setAuthMsg(e.message); }
+    setAuthBusy(false);
+  };
+  const accediGoogle = () => { window.location.href = SB_URL + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(redirectUrl()); };
+  useEffect(() => {
+    (async () => {
+      try {
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        if (hash.get("access_token")) {
+          const sess = { access_token: hash.get("access_token"), refresh_token: hash.get("refresh_token"), expires_at: Math.floor(Date.now() / 1000) + Number(hash.get("expires_in") || 3600) };
+          sbSalvaSessione(sess);
+          sess.user = await sbFetch("/auth/v1/user");
+          applicaSessione(sess);
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          toast("Accesso effettuato");
+          return;
+        }
+        let sess = sbSessione();
+        if (!sess?.access_token) return;
+        if (sess.expires_at && sess.expires_at * 1000 < Date.now() && sess.refresh_token) {
+          sess = await sbFetch("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: sess.refresh_token }) });
+          sbSalvaSessione(sess);
+        }
+        sess.user = await sbFetch("/auth/v1/user");
+        applicaSessione(sess);
+      } catch { applicaSessione(null); }
+    })();
+  }, []);
   const toastSeq = useRef(0);
   const toast = (testo, tipo = "ok") => {
     const id = ++toastSeq.current;
@@ -2620,6 +2687,7 @@ function App() {
   }, [registrato, vista]);
   useEffect(() => {
     const caricamento = (async () => {
+      if (!utente) { setMateriali(demoMateriali); setStampanti(demoStampanti); setCommesse(demoCommesse); impIdRef.current = null; }
       try {
         const [m, p, j, s] = await Promise.all([
           api("records.list", { collection: "materiali" }),
@@ -2654,7 +2722,7 @@ function App() {
       } catch {}
     })();
     caricamentoRef.current = caricamento;
-  }, []);
+  }, [utente?.id]);
   async function persisti(collection, item) {
     try {
       if (isLocal(item.id)) {
@@ -2985,7 +3053,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.18):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.19):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3447,9 +3515,9 @@ function App() {
     className: "border-b border-[var(--line)] px-4 py-3.5"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "truncate text-base font-extrabold leading-tight"
-  }, "download"), /* @__PURE__ */ React.createElement("p", {
+  }, nomeUtente), /* @__PURE__ */ React.createElement("p", {
     className: "truncate text-sm text-[var(--muted)]"
-  }, "download@gg.com")), /* @__PURE__ */ React.createElement("div", {
+  }, emailUtente)), /* @__PURE__ */ React.createElement("div", {
     className: "p-1.5"
   }, registrato ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("button", {
     type: "button",
@@ -5269,26 +5337,16 @@ function App() {
     className: "shrink-0 text-[var(--accent-dark)]"
   }), " ", t("registeredTitle")), /* @__PURE__ */ React.createElement("p", {
     className: "mt-1 text-sm leading-relaxed text-slate-700"
-  }, t("registeredDesc"))), /* @__PURE__ */ React.createElement("p", {
-    className: "rounded-xl bg-[var(--surface-2)] p-3 text-sm leading-relaxed text-slate-700"
-  }, t("futureAccess")), /* @__PURE__ */ React.createElement("div", {
-    className: "rounded-xl border border-dashed border-[var(--accent-dark)] p-3"
-  }, /* @__PURE__ */ React.createElement("div", {
-    className: "flex items-center gap-3"
-  }, /* @__PURE__ */ React.createElement("p", {
-    className: "min-w-0 flex-1 text-sm font-extrabold [overflow-wrap:anywhere]"
-  }, t("previewRegistered")), /* @__PURE__ */ React.createElement("button", {
-    type: "button",
-    role: "switch",
-    "aria-checked": anteprimaRegistrato,
-    "aria-label": t("previewRegistered"),
-    onClick: () => cambiaAnteprimaRegistrato(!anteprimaRegistrato),
-    className: `relative h-8 w-14 shrink-0 rounded-full transition ${anteprimaRegistrato ? "bg-[var(--accent)]" : "bg-slate-300"}`
-  }, /* @__PURE__ */ React.createElement("span", {
-    className: `absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all ${anteprimaRegistrato ? "left-7" : "left-1"}`
-  }))), /* @__PURE__ */ React.createElement("p", {
-    className: "mt-2 text-sm leading-relaxed text-slate-700"
-  }, t("previewRegisteredDesc"))), /* @__PURE__ */ React.createElement("div", {
+  }, t("registeredDesc"))), /* @__PURE__ */ React.createElement("div", { className: "grid gap-3 rounded-2xl border border-[var(--line)] p-4" },
+    /* @__PURE__ */ React.createElement("label", { className: "block" }, /* @__PURE__ */ React.createElement("span", { className: labelCls }, "Nome (solo per la registrazione)"), /* @__PURE__ */ React.createElement("input", { className: inputCls, value: authForm.nome, autoComplete: "name", onChange: (e) => setAuthForm({ ...authForm, nome: e.target.value }) })),
+    /* @__PURE__ */ React.createElement("label", { className: "block" }, /* @__PURE__ */ React.createElement("span", { className: labelCls }, "Email"), /* @__PURE__ */ React.createElement("input", { className: inputCls, type: "email", value: authForm.email, autoComplete: "email", onChange: (e) => setAuthForm({ ...authForm, email: e.target.value }) })),
+    /* @__PURE__ */ React.createElement("label", { className: "block" }, /* @__PURE__ */ React.createElement("span", { className: labelCls }, "Password"), /* @__PURE__ */ React.createElement("input", { className: inputCls, type: "password", value: authForm.password, autoComplete: "current-password", onChange: (e) => setAuthForm({ ...authForm, password: e.target.value }), onKeyDown: (e) => { if (e.key === "Enter") accedi(); } })),
+    authMsg && /* @__PURE__ */ React.createElement("p", { className: "rounded-xl bg-amber-50 border border-amber-200 p-3 text-sm font-semibold text-amber-900" }, authMsg),
+    /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-2" },
+      /* @__PURE__ */ React.createElement("button", { type: "button", disabled: authBusy || !authForm.email || !authForm.password, className: "rounded-xl bg-[var(--primary)] px-4 py-3 text-sm font-extrabold text-white disabled:opacity-40", onClick: accedi }, "Accedi"),
+      /* @__PURE__ */ React.createElement("button", { type: "button", disabled: authBusy || !authForm.email || authForm.password.length < 6, className: "rounded-xl bg-[var(--accent)] px-4 py-3 text-sm font-extrabold text-[var(--primary)] disabled:opacity-40", onClick: registrati }, "Registrati")),
+    /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl border-2 border-[var(--line)] bg-white px-4 py-3 text-sm font-extrabold text-[var(--primary)] hover:border-[var(--accent-dark)]", onClick: accediGoogle }, "Continua con Google"),
+    /* @__PURE__ */ React.createElement("p", { className: "text-xs leading-relaxed text-[var(--muted)]" }, "Da ospite puoi usare il calcolatore, ma Commesse e salvataggi personali sono riservati agli utenti registrati.")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
   }, /* @__PURE__ */ React.createElement("button", {
     type: "button",
@@ -5305,13 +5363,13 @@ function App() {
   }, /* @__PURE__ */ React.createElement("span", {
     "aria-hidden": true,
     className: "grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-[var(--primary-soft)] text-2xl font-extrabold text-[var(--accent-dark)] ring-1 ring-[var(--accent)]"
-  }, "D"), /* @__PURE__ */ React.createElement("div", {
+  }, (nomeUtente || "?").slice(0, 1).toUpperCase()), /* @__PURE__ */ React.createElement("div", {
     className: "min-w-0"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "truncate text-xl font-extrabold leading-tight"
-  }, "download"), /* @__PURE__ */ React.createElement("p", {
+  }, nomeUtente), /* @__PURE__ */ React.createElement("p", {
     className: "truncate text-sm text-[var(--muted)]"
-  }, "download@gg.com"))), /* @__PURE__ */ React.createElement("dl", {
+  }, emailUtente))), /* @__PURE__ */ React.createElement("dl", {
     className: "grid gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/60 p-4 text-[15px]"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "flex items-baseline justify-between gap-3"
@@ -5376,7 +5434,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.18")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.19")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5408,7 +5466,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.18"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.19"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
