@@ -2324,7 +2324,7 @@ function Campo({ label, children, normale }) {
   return /* @__PURE__ */ React.createElement("label", {
     className: "block min-w-0"
   }, /* @__PURE__ */ React.createElement("span", {
-    className: normale ? "mb-1.5 flex min-h-[3.4rem] flex-wrap content-start items-center gap-x-2 gap-y-1 text-sm font-medium text-slate-600 [overflow-wrap:anywhere]" : labelCls
+    className: normale ? "mb-1.5 flex min-h-[1.75rem] flex-nowrap items-center gap-x-2 text-sm font-medium text-slate-600" : labelCls
   }, label), children);
 }
 function Modale({ titolo, sottotitolo, chiudiLabel, onClose, children, larga, footer }) {
@@ -2748,7 +2748,7 @@ function App() {
     document.documentElement.lang = lang;
   }, [lang]);
   useEffect(() => {
-    if (!registrato && vista === "commesse")
+    if (!registrato && (vista === "commesse" || vista === "dashboard"))
       setVista("costi");
   }, [registrato, vista]);
   useEffect(() => {
@@ -3119,7 +3119,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.27):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.30):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3361,6 +3361,9 @@ function App() {
     toast(t("demoRestored"));
   }
   const nav = [
+    { id: "dashboard", label: "Dashboard", icon: /* @__PURE__ */ React.createElement(BarChart3, {
+      size: 17
+    }) },
     { id: "costi", label: t("navCosts"), icon: /* @__PURE__ */ React.createElement(Calculator, {
       size: 17
     }) },
@@ -3374,7 +3377,7 @@ function App() {
       size: 17
     }) }
   ];
-  const titoli = { costi: t("titleCosts"), materiali: t("titleMaterials"), stampanti: t("titlePrinters"), commesse: t("titleJobs") };
+  const titoli = { dashboard: "Dashboard", costi: t("titleCosts"), materiali: t("titleMaterials"), stampanti: t("titlePrinters"), commesse: t("titleJobs") };
   const materialiFiltrati = materiali.filter((m) => `${m.nome} ${m.tipo} ${m.colore}`.toLowerCase().includes(cercaMat.toLowerCase()));
   const commesseFiltrate = commesse.filter((c) => filtroStato === "Tutte" || c.stato === filtroStato);
   const num = (v) => {
@@ -3505,8 +3508,8 @@ function App() {
     className: "whitespace-nowrap text-xs text-[var(--muted)]"
   }, t("tagline")))), /* @__PURE__ */ React.createElement("nav", {
     "aria-label": "QOTA",
-    className: `col-span-2 row-start-2 mt-2 grid ${registrato ? "grid-cols-4" : "grid-cols-3"} gap-1 justify-self-stretch rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:flex lg:justify-self-center`
-  }, nav.filter((n) => registrato || n.id !== "commesse").map((n) => /* @__PURE__ */ React.createElement("button", {
+    className: `col-span-2 row-start-2 mt-2 grid ${registrato ? "grid-cols-5" : "grid-cols-3"} gap-1 justify-self-stretch rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:flex lg:justify-self-center`
+  }, nav.filter((n) => registrato || (n.id !== "commesse" && n.id !== "dashboard")).map((n) => /* @__PURE__ */ React.createElement("button", {
     key: n.id,
     type: "button",
     onClick: () => setVista(n.id),
@@ -3636,8 +3639,8 @@ function App() {
     className: "[overflow-wrap:anywhere]"
   }, t("settings"))), sonoAdmin && /* @__PURE__ */ React.createElement("button", {
     type: "button", role: "menuitem", className: menuItemCls,
-    onClick: () => void apriAdmin()
-  }, /* @__PURE__ */ React.createElement(Users, { size: 18, className: "shrink-0 text-[var(--muted)]" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, "Admin utenti")), /* @__PURE__ */ React.createElement("button", {
+    onClick: () => { setMenuAperto(null); window.location.href = window.location.pathname.replace(/\/?$/, "/") + "admin/"; }
+  }, /* @__PURE__ */ React.createElement(Users, { size: 18, className: "shrink-0 text-[var(--muted)]" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, "Pannello admin")), /* @__PURE__ */ React.createElement("button", {
     type: "button",
     role: "menuitem",
     className: menuItemCls,
@@ -4593,7 +4596,62 @@ function App() {
     className: "shrink-0 text-[var(--accent)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("saveInJobs"))))))), vista === "materiali" && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("div", {
+  }, t("saveInJobs"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid gap-5" },
+  /* @__PURE__ */ React.createElement("div", { className: "overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
+    /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4" },
+      /* @__PURE__ */ React.createElement(AvatarUtente, { classe: "h-16 w-16 text-2xl" }),
+      /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" },
+        /* @__PURE__ */ React.createElement("p", { className: "text-sm font-bold text-[var(--accent)]" }, imp.nomeLab || "QOTA"),
+        /* @__PURE__ */ React.createElement("h2", { className: "truncate text-2xl font-extrabold leading-tight" }, "Ciao, " + nomeUtente),
+        /* @__PURE__ */ React.createElement("p", { className: "truncate text-sm text-white/75" }, emailUtente)),
+      /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" },
+        /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-white/10 px-4 py-2.5 text-sm font-extrabold text-white ring-1 ring-white/25 hover:bg-white/20", onClick: () => setPannello("account") }, t("myAccount")),
+        /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-[var(--accent)] px-4 py-2.5 text-sm font-extrabold text-[var(--primary)] hover:brightness-105", onClick: () => setVista("costi") }, t("navCosts")),
+        sonoAdmin && /* @__PURE__ */ React.createElement("button", { type: "button", className: "rounded-xl bg-white px-4 py-2.5 text-sm font-extrabold text-[var(--primary)] hover:bg-[var(--primary-soft)]", onClick: () => { window.location.href = window.location.pathname.replace(/\/?$/, "/") + "admin/"; } }, "Pannello admin")))),
+  /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3 lg:grid-cols-4" },
+    [
+      { label: "Filamenti", valore: materiali.length.toLocaleString(locale), sotto: (materiali.reduce((a, m) => a + (Number(m.giacenza) || 0), 0) / 1000).toLocaleString(locale, { maximumFractionDigits: 2 }) + " kg in magazzino", icon: Layers, vista: "materiali" },
+      { label: "Stampanti", valore: stampanti.length.toLocaleString(locale), sotto: stampanti.filter((p) => p.stato === "Attiva").length + " attive", icon: Printer, vista: "stampanti" },
+      { label: "Commesse attive", valore: stats.attive.toLocaleString(locale), sotto: stats.totale + " totali · " + stats.completate + " completate", icon: ClipboardList, vista: "commesse" },
+      { label: t("revenue"), valore: fmt(stats.fatturato), sotto: "media " + fmt(stats.medio), icon: TrendingUp, vista: "commesse" }
+    ].map((k) => /* @__PURE__ */ React.createElement("button", { key: k.label, type: "button", onClick: () => setVista(k.vista), className: "rounded-3xl border border-[var(--line)] bg-white p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md" },
+      /* @__PURE__ */ React.createElement("span", { className: "grid h-10 w-10 place-items-center rounded-xl bg-[var(--primary-soft)] text-[var(--accent-dark)]" }, /* @__PURE__ */ React.createElement(k.icon, { size: 19 })),
+      /* @__PURE__ */ React.createElement("span", { className: "mt-3 block text-2xl font-extrabold leading-none" }, k.valore),
+      /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-sm font-bold" }, k.label),
+      /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-[var(--muted)]" }, k.sotto)))),
+  /* @__PURE__ */ React.createElement("div", { className: "grid items-start gap-5 lg:grid-cols-3" },
+    /* @__PURE__ */ React.createElement("div", { className: "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm" },
+      /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-center justify-between gap-2" },
+        /* @__PURE__ */ React.createElement("h3", { className: "flex items-center gap-2 font-extrabold" }, /* @__PURE__ */ React.createElement(Layers, { size: 18, className: "text-[var(--accent-dark)]" }), "Filamenti"),
+        /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-sm font-extrabold text-[var(--accent-dark)] hover:underline", onClick: () => setVista("materiali") }, "Vedi tutti")),
+      materiali.length ? materiali.slice(0, 6).map((m) => /* @__PURE__ */ React.createElement("div", { key: m.id, className: "flex items-center gap-3 border-t border-[var(--line)] py-2.5 first:border-0" },
+        /* @__PURE__ */ React.createElement("span", { className: "h-8 w-8 shrink-0 rounded-[28%] ring-1 ring-black/10", style: { background: m.coloreHex || "#63d6a4" } }),
+        /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" },
+          /* @__PURE__ */ React.createElement("p", { className: "truncate text-sm font-extrabold" }, m.nome),
+          /* @__PURE__ */ React.createElement("p", { className: "truncate text-xs text-[var(--muted)]" }, [m.tipo, m.colore].filter(Boolean).join(" · ") + " · " + fmt(Number(m.prezzoKg) || 0) + "/kg")),
+        /* @__PURE__ */ React.createElement("span", { className: `shrink-0 rounded-full px-2 py-1 text-xs font-extrabold ${(Number(m.giacenza) || 0) < 300 ? "bg-rose-50 text-rose-700" : "bg-[var(--primary-soft)] text-[var(--accent-dark)]"}` }, (Number(m.giacenza) || 0).toLocaleString(locale) + " g")))
+      : /* @__PURE__ */ React.createElement("p", { className: "text-sm text-[var(--muted)]" }, "Nessun filamento ancora.")),
+    /* @__PURE__ */ React.createElement("div", { className: "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm" },
+      /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-center justify-between gap-2" },
+        /* @__PURE__ */ React.createElement("h3", { className: "flex items-center gap-2 font-extrabold" }, /* @__PURE__ */ React.createElement(Printer, { size: 18, className: "text-[var(--accent-dark)]" }), "Stampanti"),
+        /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-sm font-extrabold text-[var(--accent-dark)] hover:underline", onClick: () => setVista("stampanti") }, "Vedi tutte")),
+      stampanti.length ? stampanti.slice(0, 6).map((p) => /* @__PURE__ */ React.createElement("div", { key: p.id, className: "flex items-center gap-3 border-t border-[var(--line)] py-2.5 first:border-0" },
+        /* @__PURE__ */ React.createElement("span", { className: "grid h-8 w-8 shrink-0 place-items-center rounded-[28%] bg-[var(--primary-soft)] text-[var(--accent-dark)]" }, /* @__PURE__ */ React.createElement(Printer, { size: 16 })),
+        /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" },
+          /* @__PURE__ */ React.createElement("p", { className: "truncate text-sm font-extrabold" }, p.nome || p.modello),
+          /* @__PURE__ */ React.createElement("p", { className: "truncate text-xs text-[var(--muted)]" }, [p.modello, p.volume].filter(Boolean).join(" · "))),
+        /* @__PURE__ */ React.createElement("span", { className: `shrink-0 rounded-full px-2 py-1 text-xs font-extrabold ${p.stato === "Attiva" ? "bg-[var(--primary-soft)] text-[var(--accent-dark)]" : "bg-amber-50 text-amber-700"}` }, printerStatoLabel(p.stato || "Attiva"))))
+      : /* @__PURE__ */ React.createElement("p", { className: "text-sm text-[var(--muted)]" }, "Nessuna stampante ancora.")),
+    /* @__PURE__ */ React.createElement("div", { className: "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm" },
+      /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-center justify-between gap-2" },
+        /* @__PURE__ */ React.createElement("h3", { className: "flex items-center gap-2 font-extrabold" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 18, className: "text-[var(--accent-dark)]" }), "Commesse"),
+        /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-sm font-extrabold text-[var(--accent-dark)] hover:underline", onClick: () => setVista("commesse") }, "Vedi tutte")),
+      commesse.length ? [...commesse].slice(-6).reverse().map((c) => /* @__PURE__ */ React.createElement("div", { key: c.id, className: "flex items-center gap-3 border-t border-[var(--line)] py-2.5 first:border-0" },
+        /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" },
+          /* @__PURE__ */ React.createElement("p", { className: "truncate text-sm font-extrabold" }, c.pezzo || c.cliente),
+          /* @__PURE__ */ React.createElement("p", { className: "truncate text-xs text-[var(--muted)]" }, [c.cliente, statoLabel(c.stato || "")].filter(Boolean).join(" · "))),
+        /* @__PURE__ */ React.createElement("span", { className: "mono shrink-0 text-sm font-extrabold" }, fmt(Number(c.prezzo) || 0))))
+      : /* @__PURE__ */ React.createElement("p", { className: "text-sm text-[var(--muted)]" }, "Nessuna commessa ancora.")))), vista === "materiali" && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("div", {
     className: "mb-4 flex flex-wrap items-center gap-2"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "relative min-w-0 flex-1 sm:max-w-xs"
@@ -5514,7 +5572,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.27")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.30")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5546,7 +5604,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.27"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.30"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
