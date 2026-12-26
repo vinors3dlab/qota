@@ -27,7 +27,9 @@ body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-
 *{box-sizing:border-box}
 input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
-::selection{background:#b9ecd4}</style></head><body>
+::selection{background:#b9ecd4}
+.campo-importato{border-color:var(--accent-dark)!important;background:#e9fbf2!important;box-shadow:0 0 0 3px rgba(99,214,164,.55);animation:qotaImport 1s ease-in-out 3}
+@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
 // ../../mnt/data/work/app_3.tsx
@@ -2538,6 +2540,8 @@ function App() {
   const [slicerTesto, setSlicerTesto] = useState("");
   const [slicerDati, setSlicerDati] = useState(null);
   const [slicerErrore, setSlicerErrore] = useState(false);
+  const [campiImportati, setCampiImportati] = useState([]);
+  const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
   const [filtroStato, setFiltroStato] = useState("Tutte");
   const [formMat, setFormMat] = useState(null);
@@ -2717,6 +2721,7 @@ function App() {
     }
     setSlicerErrore(false);
     setSlicerDati(dati);
+    applicaSlicer(dati);
   }
   async function caricaFileSlicer(file) {
     try {
@@ -2805,7 +2810,7 @@ function App() {
         /* se abbiamo estratto qualcosa, analizziamo solo quello: il G-code
            interno intero e' pesante e puo' confondere il riconoscimento */
         testo = normalizzati ? normalizzati + "\n" + testi.filter((t) => t.length < 200000).join("\n") : testi.join("\n");
-        riepilogo = `\nDati estratti dal 3MF (fix4):` +
+        riepilogo = `\nDati estratti dal 3MF (fix5):` +
           `\n- Tempo: ${secondi > 0 ? Math.floor(secondi / 3600) + "h " + Math.round(secondi % 3600 / 60) + "m" : "non trovato"}` +
           `\n- Peso: ${grammi > 0 ? grammi.toFixed(1).replace(".", ",") + " g" : "non trovato"}` +
           (metri > 0 ? `\n- Filamento: ${metri.toFixed(2).replace(".", ",")} m` : "") +
@@ -2822,27 +2827,32 @@ function App() {
       setSlicerErrore(true);
     }
   }
-  function applicaSlicer() {
-    if (!slicerDati)
+  function applicaSlicer(datiArg) {
+    const d = datiArg || slicerDati;
+    if (!d)
       return;
     const arrotonda = (n) => Math.round(n * 10) / 10;
-    if (slicerDati.grammi !== undefined)
-      setPeso(arrotonda(slicerDati.grammi));
-    if (slicerDati.spurgo !== undefined)
-      setSpurgo(arrotonda(slicerDati.spurgo));
-    if (slicerDati.ore !== undefined) {
-      setOre(slicerDati.ore);
-      setMinuti(slicerDati.minuti ?? 0);
+    const toccati = [];
+    if (d.grammi !== undefined) { setPeso(arrotonda(d.grammi)); toccati.push("peso"); }
+    if (d.spurgo !== undefined) { setSpurgo(arrotonda(d.spurgo)); toccati.push("spurgo"); }
+    if (d.ore !== undefined) {
+      setOre(d.ore);
+      setMinuti(d.minuti ?? 0);
+      toccati.push("ore", "minuti");
     }
-    if (slicerDati.materialeId)
-      setMatId(slicerDati.materialeId);
-    if (slicerDati.stampanteId)
-      setStampId(slicerDati.stampanteId);
-    if (slicerDati.nomePezzo)
-      setPezzo(slicerDati.nomePezzo);
+    if (d.materialeId) { setMatId(d.materialeId); toccati.push("materiale"); }
+    if (d.stampanteId) { setStampId(d.stampanteId); toccati.push("stampante"); }
+    if (d.nomePezzo) { setPezzo(d.nomePezzo); toccati.push("pezzo"); }
+    setCampiImportati(toccati);
     setSlicerDati(null);
-    setSlicerAperto(false);
     toast(t("slicerApplied"));
+    /* focus sul primo campo importato, con scorrimento morbido */
+    setTimeout(() => {
+      const el = document.querySelector('[data-importato="' + (toccati[0] || "peso") + '"]');
+      if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true }); }
+    }, 80);
+    /* l'evidenziazione resta qualche secondo, poi sparisce da sola */
+    setTimeout(() => setCampiImportati([]), 9000);
   }
   const materiale = materiali.find((m) => m.id === matId) ?? materiali[0];
   const stampante = stampanti.find((s) => s.id === stampId) ?? stampanti[0];
@@ -3561,7 +3571,8 @@ function App() {
     normale: true,
     label: t("pieceProject")
   }, /* @__PURE__ */ React.createElement("input", {
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("pezzo")}`,
+    "data-importato": "pezzo",
     value: pezzo,
     onChange: (e) => setPezzo(e.target.value)
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3579,7 +3590,8 @@ function App() {
     normale: true,
     label: t("printer")
   }, /* @__PURE__ */ React.createElement("select", {
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("stampante")}`,
+    "data-importato": "stampante",
     value: stampante?.id ?? "",
     onChange: (e) => setStampId(e.target.value)
   }, stampanti.map((s) => /* @__PURE__ */ React.createElement("option", {
@@ -3589,7 +3601,8 @@ function App() {
     normale: true,
     label: t("mainMaterial")
   }, /* @__PURE__ */ React.createElement("select", {
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("materiale")}`,
+    "data-importato": "materiale",
     value: materiale?.id ?? "",
     onChange: (e) => setMatId(e.target.value)
   }, materiali.map((m) => /* @__PURE__ */ React.createElement("option", {
@@ -3614,7 +3627,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("peso")}`,
+    "data-importato": "peso",
     value: peso,
     onChange: (e) => setPeso(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3623,7 +3637,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("spurgo")}`,
+    "data-importato": "spurgo",
     value: spurgo,
     onChange: (e) => setSpurgo(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3632,7 +3647,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("ore")}`,
+    "data-importato": "ore",
     value: ore,
     onChange: (e) => setOre(num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
@@ -3642,7 +3658,8 @@ function App() {
     type: "number",
     min: "0",
     max: "59",
-    className: `${inputCls} py-2.5`,
+    className: `${inputCls} py-2.5${clsImportato("minuti")}`,
+    "data-importato": "minuti",
     value: minuti,
     onChange: (e) => setMinuti(num(e.target.value))
   }))), /* @__PURE__ */ React.createElement("div", {
