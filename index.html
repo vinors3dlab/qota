@@ -4,6 +4,7 @@
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
 :root{
   --bg:#f2f4f2;
@@ -383,7 +384,7 @@ var it = {
   margineRisultante: "Margine risultante",
   prezzoUnitarioRisultante: "Prezzo unitario risultante",
   importSlicer: "Importa dati slicer",
-  importSlicerDesc: "Il caricamento di file non è ancora disponibile: apri il file .gcode, .gco o .g dello slicer (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura), copia i commenti di testa e coda e incollali qui. Per i .3mf esporta il G-code dallo slicer e incolla i suoi commenti.",
+  importSlicerDesc: "Carica il file .gcode, .gco o .3mf dello slicer (OrcaSlicer, Bambu Studio, PrusaSlicer, Cura): peso, tempo e materiale vengono letti in automatico. In alternativa puoi incollare i commenti qui sotto.",
   slicerPlaceholder: `; filament used [g] = 42.5
 ; estimated printing time (normal mode) = 2h 15m 30s
 ; filament_type = PLA`,
@@ -2700,8 +2701,8 @@ function App() {
       toast(t("settingsSaveError"), "err");
     }
   }
-  function analizzaSlicer() {
-    const dati = analizzaTestoSlicer(slicerTesto, materiali, stampanti, matId, stampId);
+  function analizzaSlicer(testoInput) {
+    const dati = analizzaTestoSlicer(testoInput ?? slicerTesto, materiali, stampanti, matId, stampId);
     const nomiGenerici = Object.values(STR).flatMap((s) => [s.defaultPiece, s.printedPiece]);
     if (pezzo.trim() && !nomiGenerici.includes(pezzo.trim()))
       dati.nomePezzo = undefined;
@@ -2713,6 +2714,39 @@ function App() {
     }
     setSlicerErrore(false);
     setSlicerDati(dati);
+  }
+  async function caricaFileSlicer(file) {
+    try {
+      let testo = "";
+      if (/\.3mf$/i.test(file.name)) {
+        const zip = await window.JSZip.loadAsync(file);
+        for (const path of Object.keys(zip.files)) {
+          if (/slice_info|project_settings|plate_.*\.json|Metadata.*\.(config|json)$/i.test(path)) {
+            testo += `
+` + await zip.files[path].async("string");
+          }
+        }
+        const peso2 = testo.match(/weight[^0-9]{0,20}([\d.]+)/i);
+        const tempo = testo.match(/prediction[^0-9]{0,20}([\d.]+)/i);
+        if (peso2)
+          testo += `
+; filament used [g] = ${peso2[1]}`;
+        if (tempo) {
+          const sec = parseFloat(tempo[1]);
+          testo += `
+; estimated printing time = ${Math.floor(sec / 3600)}h ${Math.round(sec % 3600 / 60)}m`;
+        }
+      } else {
+        const tutto = await file.text();
+        testo = tutto.slice(0, 300000) + `
+` + tutto.slice(-300000);
+      }
+      setSlicerTesto(testo);
+      setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, ""));
+      analizzaSlicer(testo);
+    } catch {
+      setSlicerErrore(true);
+    }
   }
   function applicaSlicer() {
     if (!slicerDati)
@@ -3281,7 +3315,33 @@ function App() {
     className: "mt-4 grid gap-3"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere]"
-  }, t("importSlicerDesc")), /* @__PURE__ */ React.createElement("textarea", {
+  }, t("importSlicerDesc")), /* @__PURE__ */ React.createElement("label", {
+    onDragOver: (e) => e.preventDefault(),
+    onDrop: (e) => {
+      e.preventDefault();
+      const f = e.dataTransfer.files?.[0];
+      if (f)
+        caricaFileSlicer(f);
+    },
+    className: "grid cursor-pointer place-items-center gap-1 rounded-2xl border-2 border-dashed border-[#63d6a4] bg-white/80 px-4 py-7 text-center transition hover:bg-white"
+  }, /* @__PURE__ */ React.createElement(FileText, {
+    size: 28,
+    className: "text-[var(--accent-dark)]"
+  }), /* @__PURE__ */ React.createElement("span", {
+    className: "font-extrabold"
+  }, "Carica file slicer"), /* @__PURE__ */ React.createElement("span", {
+    className: "text-sm text-slate-600"
+  }, "Trascina qui un file .gcode, .gco o .3mf, oppure clicca per sceglierlo"), /* @__PURE__ */ React.createElement("input", {
+    type: "file",
+    accept: ".gcode,.gco,.g,.3mf",
+    className: "hidden",
+    onChange: (e) => {
+      const f = e.target.files?.[0];
+      if (f)
+        caricaFileSlicer(f);
+      e.target.value = "";
+    }
+  })), /* @__PURE__ */ React.createElement("textarea", {
     "aria-label": t("importSlicer"),
     rows: 5,
     value: slicerTesto,
@@ -3296,7 +3356,7 @@ function App() {
   }, /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: btnAccent,
-    onClick: analizzaSlicer
+    onClick: () => analizzaSlicer()
   }, /* @__PURE__ */ React.createElement(Search, {
     size: 16,
     className: "shrink-0"
