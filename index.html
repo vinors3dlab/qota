@@ -396,6 +396,15 @@ var it = {
   prepareQuote: "Prepara preventivo",
   downloadPdf: "Scarica PDF",
   backLabel: "Indietro",
+  marginHighWarning: "Attenzione: margine {n}% significa ricarico di circa {r}% sul costo. Se volevi un ricarico, usa le fasce qui sotto.",
+  completeLabel: "Completa",
+  toComplete: "Da completare",
+  unsavedChanges: "Hai modifiche non salvate. Uscire senza salvare?",
+  yourBusiness: "La tua attività",
+  defaultConditions: "Condizioni predefinite",
+  uploadLogo: "Carica logo",
+  editPreviewHint: "Tocca il testo nell'anteprima per modificarlo direttamente, poi salva.",
+  resetTemplate: "Ripristina modello",
   quoteHeader: "Intestazione preventivi",
   headerName: "Nome o ragione sociale",
   address: "Indirizzo",
@@ -873,6 +882,15 @@ var en = {
   prepareQuote: "Prepare quote",
   downloadPdf: "Download PDF",
   backLabel: "Back",
+  marginHighWarning: "Warning: a {n}% margin means about {r}% markup on cost. If you meant a markup, use the tiers below.",
+  completeLabel: "Complete",
+  toComplete: "To complete",
+  unsavedChanges: "You have unsaved changes. Leave without saving?",
+  yourBusiness: "Your business",
+  defaultConditions: "Default conditions",
+  uploadLogo: "Upload logo",
+  editPreviewHint: "Tap the text in the preview to edit it directly, then save.",
+  resetTemplate: "Reset template",
   quoteHeader: "Quote header",
   headerName: "Name or company name",
   address: "Address",
@@ -1350,6 +1368,15 @@ var es = {
   prepareQuote: "Preparar presupuesto",
   downloadPdf: "Descargar PDF",
   backLabel: "Atrás",
+  marginHighWarning: "Atención: un margen del {n}% es un recargo de ~{r}% sobre el coste. Si querías recargo, usa las franjas.",
+  completeLabel: "Completo",
+  toComplete: "Por completar",
+  unsavedChanges: "Tienes cambios sin guardar. ¿Salir sin guardar?",
+  yourBusiness: "Tu actividad",
+  defaultConditions: "Condiciones predeterminadas",
+  uploadLogo: "Subir logo",
+  editPreviewHint: "Toca el texto de la vista previa para editarlo directamente y guarda.",
+  resetTemplate: "Restablecer plantilla",
   quoteHeader: "Encabezado de presupuestos",
   headerName: "Nombre o razón social",
   address: "Dirección",
@@ -1827,6 +1854,15 @@ var fr = {
   prepareQuote: "Préparer le devis",
   downloadPdf: "Télécharger le PDF",
   backLabel: "Retour",
+  marginHighWarning: "Attention : une marge de {n} % = environ {r} % de majoration sur le coût. Pour une majoration, utilise les paliers.",
+  completeLabel: "Complet",
+  toComplete: "À compléter",
+  unsavedChanges: "Modifications non enregistrées. Quitter sans enregistrer ?",
+  yourBusiness: "Ton activité",
+  defaultConditions: "Conditions par défaut",
+  uploadLogo: "Charger le logo",
+  editPreviewHint: "Touche le texte de l'aperçu pour le modifier directement, puis enregistre.",
+  resetTemplate: "Réinitialiser le modèle",
   quoteHeader: "En-tête des devis",
   headerName: "Nom ou raison sociale",
   address: "Adresse",
@@ -2304,6 +2340,15 @@ var de = {
   prepareQuote: "Angebot vorbereiten",
   downloadPdf: "PDF herunterladen",
   backLabel: "Zurück",
+  marginHighWarning: "Achtung: {n} % Marge = ca. {r} % Aufschlag auf die Kosten. Für Aufschlag die Stufen unten nutzen.",
+  completeLabel: "Vollständig",
+  toComplete: "Zu vervollständigen",
+  unsavedChanges: "Ungespeicherte Änderungen. Ohne Speichern verlassen?",
+  yourBusiness: "Deine Firma",
+  defaultConditions: "Standardbedingungen",
+  uploadLogo: "Logo hochladen",
+  editPreviewHint: "Tippe auf den Text in der Vorschau, um ihn direkt zu bearbeiten, dann speichern.",
+  resetTemplate: "Vorlage zurücksetzen",
   quoteHeader: "Angebotskopf",
   headerName: "Name oder Firma",
   address: "Adresse",
@@ -2781,6 +2826,15 @@ var pt = {
   prepareQuote: "Preparar orçamento",
   downloadPdf: "Descarregar PDF",
   backLabel: "Voltar",
+  marginHighWarning: "Atenção: margem de {n}% = cerca de {r}% de acréscimo sobre o custo. Para acréscimo, usa os escalões.",
+  completeLabel: "Completo",
+  toComplete: "Por completar",
+  unsavedChanges: "Tens alterações não guardadas. Sair sem guardar?",
+  yourBusiness: "A tua atividade",
+  defaultConditions: "Condições predefinidas",
+  uploadLogo: "Carregar logótipo",
+  editPreviewHint: "Toca no texto da pré-visualização para o editar diretamente e guarda.",
+  resetTemplate: "Repor modelo",
   quoteHeader: "Cabeçalho de orçamentos",
   headerName: "Nome ou empresa",
   address: "Morada",
@@ -3665,6 +3719,8 @@ function App() {
   const [formDett, setFormDett] = useState(null);
   const [formIntestazione, setFormIntestazione] = useState(null);
   const [editorForm, setEditorForm] = useState(null);
+  const [intestazioneIniziale, setIntestazioneIniziale] = useState("");
+  const [intestazioneSalvata, setIntestazioneSalvata] = useState(false);
   const [trascinaId, setTrascinaId] = useState(null);
   const [modificaCalcoloId, setModificaCalcoloId] = useState(null);
   const [formMat, setFormMat] = useState(null);
@@ -4333,7 +4389,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.71):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.73):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -4684,9 +4740,10 @@ function App() {
     setDettaglioId(null); setVista("costi");
   }
   const escHtml = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  function htmlPreventivo(c, edOverride) {
+  function htmlPreventivo(c, edOverride, itOverride) {
     const p = prevDi(c); const imp2 = imponibileDi(p); const iva = (Number(p.prezzo) || 0) - imp2;
-    const it = intestazioneDi(); const ed = edOverride || p.pdfEditor || {};
+    const it = itOverride || intestazioneDi(); const ed = edOverride || p.pdfEditor || {};
+    if (ed.html) return ed.html;
     const nome = String(it.nome || "").trim();
     const riga = (a, b) => `<tr><td style="padding:6px 0;color:#555">${escHtml(a)}</td><td style="padding:6px 0;text-align:right;font-weight:600">${b}</td></tr>`;
     const righeInt = [
@@ -4756,7 +4813,8 @@ function App() {
   }
   function apriIntestazione() {
     setMenuAperto(null);
-    setFormIntestazione({ logo: "", nome: "", indirizzo: "", cap: "", citta: "", piva: "", cf: "", email: "", telefono: "", sito: "", pagamento: "", validitaGiorni: "", notePie: "", ...intestazioneDi() });
+    const iniziale = { logo: "", nome: "", indirizzo: "", cap: "", citta: "", piva: "", cf: "", email: "", telefono: "", sito: "", pagamento: "", validitaGiorni: "", notePie: "", ...intestazioneDi() };
+    setFormIntestazione(iniziale); setIntestazioneIniziale(JSON.stringify(iniziale)); setIntestazioneSalvata(false);
     setPannello("intestazione");
   }
   async function salvaIntestazione() {
@@ -4767,35 +4825,51 @@ function App() {
     const salvato = await salvaImpostazioniRecord(valori);
     setBusy(false);
     if (!salvato) { toast(t("settingsSaveError"), "err"); return; }
-    setImp(valori); setPannello(null); toast(t("headerSaved"));
+    setImp(valori); setIntestazioneIniziale(JSON.stringify(formIntestazione)); setIntestazioneSalvata(true); toast(t("headerSaved"));
   }
   function paginaIntestazione() {
     if (pannello !== "intestazione" || !formIntestazione) return null;
-    const f = formIntestazione; const set = (k, v) => setFormIntestazione({ ...f, [k]: v });
+    const f = formIntestazione;
+    const set = (k, v) => { setFormIntestazione({ ...f, [k]: v }); setIntestazioneSalvata(false); };
     const campo = (label, k, props) => campoComm(label, inputComm(f[k], (v) => set(k, v), props));
-    return h(Modale, { titolo: t("quoteHeader"), chiudiLabel: t("close"), larga: true, onClose: () => setPannello(null) },
-      h("div", { className: "grid gap-4" },
-        h("div", { className: "flex flex-wrap items-center gap-4" },
-          f.logo ? h("img", { src: f.logo, alt: "", className: "max-h-20 max-w-44 rounded-xl border border-[var(--line)] object-contain p-1" }) : null,
-          h("label", { className: btnGhost + " cursor-pointer" }, t("logoLabel"),
-            h("input", { type: "file", accept: "image/png,image/jpeg", className: "hidden", onChange: (e) => leggiImmagine(e.target.files[0], (d) => set("logo", d)) })),
-          f.logo ? h("button", { type: "button", className: btnGhost + " text-rose-600", onClick: () => set("logo", "") }, t("remove")) : null),
-        h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" },
-          campo(t("headerName") + " *", "nome"),
-          campo(t("address"), "indirizzo"),
-          campo(t("zip"), "cap"),
-          campo(t("city"), "citta"),
-          campo(t("vatNumber"), "piva"),
-          campo(t("taxCode"), "cf"),
-          campo(t("emailLabel"), "email", { type: "email" }),
-          campo(t("phone"), "telefono", { type: "tel" }),
-          campo(t("website"), "sito"),
-          campo(t("paymentTerms"), "pagamento"),
-          campo(t("defaultValidityDays"), "validitaGiorni", { type: "number", min: "0" })),
-        campoComm(t("footerNotes"), h("textarea", { className: inputCls, rows: 2, value: f.notePie ?? "", onChange: (e) => set("notePie", e.target.value) })),
-        h("div", { className: "flex flex-wrap justify-end gap-2" },
-          h("button", { type: "button", className: btnGhost, onClick: () => setPannello(null) }, t("cancel")),
-          h("button", { type: "button", className: btnAccent, disabled: busy, onClick: salvaIntestazione }, h(Save, { size: 15 }), " ", t("saveHeader")))));
+    const sporca = JSON.stringify(f) !== intestazioneIniziale;
+    const esci = () => { if (!sporca || window.confirm(t("unsavedChanges"))) setPannello(null); };
+    const esempio = commesse[0] || { id: "esempio", preventivo: { numero: "2026-001", data: oggiIso(), cliente: "Pippo", pezzo: "PLA-SupPCAsusV2", materiale: "PLA Nero Opaco", quantita: 1, prezzo: 16.24, aliquotaIva: imp.iva, ivaAttiva: true, colori: [{ nome: "[colore]", campione: "" }], finitura: "[finitura]" } };
+    const card = "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm";
+    return h("div", { className: "fixed inset-0 z-50 overflow-y-auto bg-[var(--bg)]", role: "dialog", "aria-modal": "true", "aria-label": t("quoteHeader") },
+      h("div", { className: "mx-auto max-w-[1600px] px-4 py-5 pb-16" },
+        h("div", { className: "mb-5 flex flex-wrap items-center gap-3" },
+          h("button", { type: "button", className: btnGhost, onClick: esci }, "← ", t("backLabel")),
+          h("h1", { className: "text-2xl font-extrabold" }, t("quoteHeader"))),
+        intestazioneSalvata ? h("p", { className: "mb-4 rounded-2xl bg-[var(--primary-soft)] px-4 py-3 font-bold text-[var(--accent-dark)]" }, "✓ ", t("headerSaved")) : null,
+        h("div", { className: "grid items-start gap-5 min-[900px]:grid-cols-2" },
+          h("div", { className: "grid gap-5" },
+            h("section", { className: card },
+              h("h2", { className: "mb-4 font-extrabold" }, "1. ", t("yourBusiness")),
+              h("div", { className: "mb-4 flex flex-wrap items-center gap-3" },
+                f.logo ? h("img", { src: f.logo, alt: "", className: "max-h-16 max-w-36 rounded-xl border border-[var(--line)] object-contain p-1" })
+                  : h("div", { className: "flex h-16 w-16 items-center justify-center rounded-xl border-2 border-dashed border-[var(--accent)] text-sm text-[var(--muted)]" }, "Logo"),
+                h("label", { className: btnGhost + " cursor-pointer" }, t("uploadLogo"),
+                  h("input", { type: "file", accept: "image/png,image/jpeg", className: "hidden", onChange: (e) => leggiImmagine(e.target.files[0], (d) => set("logo", d)) })),
+                h("span", { className: "text-sm text-[var(--muted)]" }, "PNG o JPG, max 2 MB"),
+                f.logo ? h("button", { type: "button", className: btnGhost + " text-rose-600", onClick: () => set("logo", "") }, t("remove")) : null),
+              h("div", { className: "grid gap-3" },
+                campo(t("headerName") + " *", "nome"),
+                campo(t("address"), "indirizzo"),
+                h("div", { className: "grid grid-cols-[110px_1fr] gap-3" }, campo(t("zip"), "cap"), campo(t("city"), "citta")),
+                h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" }, campo(t("vatNumber"), "piva"), campo(t("taxCode"), "cf")),
+                h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" }, campo(t("emailLabel"), "email", { type: "email" }), campo(t("phone"), "telefono", { type: "tel" })),
+                campo(t("website"), "sito"))),
+            h("section", { className: card },
+              h("h2", { className: "mb-4 font-extrabold" }, "2. ", t("defaultConditions")),
+              h("div", { className: "grid gap-3" },
+                campo(t("defaultValidityDays"), "validitaGiorni", { type: "number", min: "0" }),
+                campo(t("paymentTerms"), "pagamento"),
+                campoComm(t("footerNotes"), h("textarea", { className: inputCls, rows: 3, value: f.notePie ?? "", onChange: (e) => set("notePie", e.target.value) })))),
+            h("button", { type: "button", className: "w-full rounded-full bg-[var(--accent)] px-6 py-3.5 font-extrabold text-[var(--primary)] hover:brightness-95 disabled:opacity-50", disabled: busy, onClick: salvaIntestazione }, t("saveHeader"))),
+          h("div", { className: "min-[900px]:sticky min-[900px]:top-5" },
+            h("p", { className: "mb-2 text-sm font-bold text-[var(--muted)]" }, t("pdfPreview")),
+            h("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm", dangerouslySetInnerHTML: { __html: htmlPreventivo(esempio, null, f) } })))));
   }
   function campiColoreFoto(f, set) {
     const colori = Array.isArray(f.colori) && f.colori.length ? f.colori : [{ nome: "", campione: "" }];
@@ -4933,7 +5007,7 @@ function App() {
           h("button", { type: "button", className: btnAccent, disabled: busy, onClick: () => salvaDett(false, f) }, h(Save, { size: 15 }), " ", t("saveJob"))));
     } else {
       const ed = (editorForm && editorForm.id === c.id) ? editorForm : { id: c.id, titolo: "", intro: "", noteFinali: "", mostraFoto: true, mostraColore: true, mostraPagamento: true, ...(p.pdfEditor || {}) };
-      const setEd = (k2, v) => setEditorForm({ ...ed, [k2]: v });
+      const setEd = (k2, v) => setEditorForm({ ...ed, [k2]: v, html: k2 === "html" ? v : "" });
       const nomeManca = !String(intestazioneDi().nome || "").trim();
       const check = (label, k2) => h("label", { className: "flex items-center gap-2 text-sm font-medium" },
         h("input", { type: "checkbox", className: "h-4 w-4 accent-emerald-600", checked: ed[k2] !== false, onChange: (e) => setEd(k2, e.target.checked) }), label);
@@ -4941,7 +5015,11 @@ function App() {
         h("div", { className: "flex flex-wrap items-center gap-3" },
           h("button", { type: "button", className: "text-sm font-bold text-[var(--accent-dark)] underline", onClick: apriIntestazione }, nomeManca ? t("completeHeader") : t("editHeader")),
           nomeManca ? h("span", { className: "text-sm text-amber-700" }, t("nameRequired")) : null),
-        h("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white", dangerouslySetInnerHTML: { __html: htmlPreventivo(c, ed) } }),
+        h("p", { className: "text-sm text-[var(--muted)]" }, t("editPreviewHint")),
+        h("div", { id: "qota-pdf-preview", contentEditable: true, suppressContentEditableWarning: true, spellCheck: false,
+          className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white outline-none focus:ring-2 focus:ring-[var(--accent)]",
+          onBlur: (e) => setEd("html", e.currentTarget.innerHTML),
+          dangerouslySetInnerHTML: { __html: htmlPreventivo(c, ed) } }),
         h("details", { className: "rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/50 p-4" },
           h("summary", { className: "cursor-pointer font-extrabold" }, t("pdfEditor")),
           h("div", { className: "mt-3 grid gap-3" },
@@ -4949,8 +5027,10 @@ function App() {
             campoComm(t("pdfIntro"), h("textarea", { className: inputCls, rows: 2, value: ed.intro ?? "", onChange: (e) => setEd("intro", e.target.value) })),
             campoComm(t("pdfFinalNotes"), h("textarea", { className: inputCls, rows: 2, value: ed.noteFinali ?? "", onChange: (e) => setEd("noteFinali", e.target.value) })),
             h("div", { className: "flex flex-wrap gap-4" }, check(t("showPhoto"), "mostraFoto"), check(t("showColorFinish"), "mostraColore"), check(t("showPayment"), "mostraPagamento")),
-            h("div", null, h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => salvaEditorPdf(c, ed) }, h(Save, { size: 15 }), " ", t("saveHeader"))))),
-        h("div", null, h("button", { type: "button", className: btnAccent, disabled: nomeManca, onClick: () => stampaPdf(c) }, h(Download, { size: 15 }), " ", t("downloadPdf"))));
+            h("div", { className: "flex flex-wrap gap-2" },
+              h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => { const el = document.getElementById("qota-pdf-preview"); salvaEditorPdf(c, { ...ed, html: el ? el.innerHTML : ed.html }); } }, h(Save, { size: 15 }), " ", t("saveJob")),
+              ed.html ? h("button", { type: "button", className: btnGhost, onClick: () => setEd("html", "") }, t("resetTemplate")) : null))),
+        h("div", null, h("button", { type: "button", className: btnAccent, disabled: nomeManca, onClick: () => { const el = document.getElementById("qota-pdf-preview"); stampaPdf({ ...c, preventivo: { ...prevDi(c), pdfEditor: { ...ed, html: el ? el.innerHTML : ed.html } } }); } }, h(Download, { size: 15 }), " ", t("downloadPdf"))));
     }
     return h("article", { className: "rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       mobile && h("button", { type: "button", className: btnGhost + " mb-3", onClick: () => { setDettaglioMobile(false); setMenuDett(false); } }, "← ", t("backLabel")),
@@ -5041,17 +5121,9 @@ function App() {
   const prezzoManualeLottoMostrato = importoMostrato(prezzoManualeLottoNetto ?? calc.lottoFinale);
   const prezzoConsigliatoNetto = (perc) => Math.round(calc.costoProd * (1 + Math.max(0, perc) / 100) / (1 - Math.min(90, Math.max(0, commissione)) / 100) * 100) / 100;
   const applicaPrezzoConsigliato = (id, prezzo, perc) => {
-    if (modalitaPrezzo === "margine" && modoPrezzoLotto !== "manuale") {
-      const target = Math.min(95, Math.max(0, perc));
-      setMargineTarget(target);
-      setMargineSel(id);
-      const baseNetto = calc.breakEvenNetto / (1 - target / 100);
-      const unitarioMostrato2 = importoMostrato(baseNetto * (modoPrezzoLotto === "sconto" ? 1 - calc.scontoPerc / 100 : 1));
-      const suffissoSconto2 = modoPrezzoLotto === "sconto" ? ` · ${t("scontoIndicazione", { n: scontoPercLabel })}` : "";
-      toast(`${t("margineTarget")}: ${target.toLocaleString(locale, { maximumFractionDigits: 2 })}% · ` + (calc.q > 1 ? `${t("recommendedApplied", { p: fmt(unitarioMostrato2) })} · ${t("lottoRiga", { n: calc.q })}: ${fmt(unitarioMostrato2 * calc.q)}` : t("recommendedApplied", { p: fmt(unitarioMostrato2) })) + suffissoSconto2);
-      return;
-    }
-    const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLotto;
+    if (modalitaPrezzo === "margine")
+      setModalitaPrezzo("prezzo");
+const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLotto;
     if (modoPrezzoLotto === "manuale")
       setModoPrezzoLotto(modoPreManuale);
     setMargineSel(id);
@@ -5092,7 +5164,7 @@ function App() {
     className: "fixed inset-0 z-30 cursor-default",
     onClick: () => setMenuAperto(null)
   }), /* @__PURE__ */ React.createElement("div", {
-    className: "relative z-40 mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 lg:grid-cols-[1fr_auto_1fr]"
+    className: "relative z-40 mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 lg:grid-cols-[1fr_auto_1fr]"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "col-start-1 row-start-1 flex min-w-0 items-center gap-3 justify-self-start"
   }, /* @__PURE__ */ React.createElement("div", {
@@ -5294,7 +5366,7 @@ function App() {
     type: "button", role: "menuitem", className: menuItemCls + " text-rose-700",
     onClick: () => { setMenuAperto(null); void logout(); }
   }, /* @__PURE__ */ React.createElement(LogOut, { size: 18, className: "shrink-0 text-rose-600" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, t("logout"))))))))), /* @__PURE__ */ React.createElement("main", {
-    className: "mx-auto max-w-7xl px-4 py-5 pb-24"
+    className: "mx-auto max-w-[1600px] px-4 py-5 pb-24"
   }, bannerEsempi && /* @__PURE__ */ React.createElement("section", { className: "mb-5 rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm" },
     /* @__PURE__ */ React.createElement("h2", { className: "text-lg font-extrabold" }, t("examplesTitle")),
     /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-slate-700" }, t("examplesText")),
@@ -5725,7 +5797,9 @@ function App() {
       setMargineTarget(Math.min(95, Math.max(-500, num(e.target.value))));
       setMargineSel(null);
     }
-  })) : /* @__PURE__ */ React.createElement(Campo, {
+  }), margineTarget >= 80 ? /* @__PURE__ */ React.createElement("p", {
+    className: "rounded-xl bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-800"
+  }, t("marginHighWarning", { n: fmtNum(margineTarget, 0), r: fmtNum(margineTarget / Math.max(1, 100 - margineTarget) * 100, 0) })) : null) : /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("salePriceField", { c: imp.valuta }), " ", /* @__PURE__ */ React.createElement(IvaNota, {
       label: notaIva
@@ -6609,7 +6683,7 @@ function App() {
   commesseFiltrate.length === 0 && h("div", { className: "flex flex-wrap items-center gap-3 rounded-3xl border border-dashed border-[var(--line)] bg-white px-5 py-4" },
     h("p", { className: "text-sm text-[var(--muted)]" }, commesse.length === 0 ? t("noJobs") : t("noResults")),
     commesse.length > 0 && h("button", { type: "button", className: btnGhost, onClick: () => { setCercaComm(""); setFiltroStato("Tutte"); } }, t("resetFilters"))),
-  commesseFiltrate.length > 0 && h("div", { className: "grid items-start gap-4 min-[1000px]:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]" },
+  commesseFiltrate.length > 0 && h("div", { className: "grid items-start gap-4 min-[1000px]:grid-cols-[380px_minmax(0,1fr)]" },
     h("div", { className: "grid gap-3" }, commesseFiltrate.map((c) => {
       const p = prevDi(c);
       const selId = (commesseFiltrate.find((x) => x.id === dettaglioId) || commesseFiltrate[0] || {}).id;
@@ -7089,7 +7163,17 @@ function App() {
     className: "truncate text-xl font-extrabold leading-tight"
   }, nomeUtente), /* @__PURE__ */ React.createElement("p", {
     className: "truncate text-sm text-[var(--muted)]"
-  }, emailUtente))), /* @__PURE__ */ React.createElement("dl", {
+  }, emailUtente))), /* @__PURE__ */ React.createElement("button", {
+    type: "button",
+    className: "flex w-full items-center gap-4 rounded-2xl border-2 border-[var(--accent)] bg-white p-4 text-left hover:bg-[var(--primary-soft)]",
+    onClick: () => apriIntestazione()
+  }, intestazioneDi().logo ? /* @__PURE__ */ React.createElement("img", { src: intestazioneDi().logo, alt: "", className: "h-14 w-14 shrink-0 rounded-xl object-contain" })
+    : /* @__PURE__ */ React.createElement("span", { className: "flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--primary-soft)] text-sm text-[var(--muted)]" }, "Logo"),
+  /* @__PURE__ */ React.createElement("span", { className: "min-w-0 flex-1" },
+    /* @__PURE__ */ React.createElement("span", { className: "block truncate text-lg font-extrabold" }, t("quoteHeader")),
+    /* @__PURE__ */ React.createElement("span", { className: String(intestazioneDi().nome || "").trim() ? "block text-sm font-semibold text-[var(--accent-dark)]" : "block text-sm font-semibold text-amber-700" },
+      String(intestazioneDi().nome || "").trim() ? t("completeLabel") : t("toComplete"))),
+  /* @__PURE__ */ React.createElement("span", { className: "shrink-0 text-xl text-[var(--muted)]" }, "›")), /* @__PURE__ */ React.createElement("dl", {
     className: "grid gap-2.5 rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/60 p-4 text-[15px]"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "flex items-baseline justify-between gap-3"
@@ -7165,7 +7249,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.71")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.73")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -7194,10 +7278,10 @@ function App() {
       a();
     }
   }, conferma.confermaLabel || t("confirm")))), /* @__PURE__ */ React.createElement("footer", {
-    className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
+    className: "mx-auto max-w-[1600px] px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.71"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.73"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
