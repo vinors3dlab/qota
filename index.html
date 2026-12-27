@@ -4178,7 +4178,7 @@ function App() {
     try { localStorage.removeItem("qota-preventivo-in-attesa"); } catch {}
     (async () => {
       await caricamentoRef.current?.catch(() => { return; });
-      const { salvato } = await salvaPreventivoOra(preventivo);
+      const salvato = await salvaPreventivoOra(preventivo);
       if (salvato) { setVista("commesse"); toast(t("quoteSaved")); }
       else {
         try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
@@ -4533,7 +4533,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.77):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.78):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -6807,21 +6807,19 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     h("label", { className: "flex min-w-52 flex-1 items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3.5 py-2" },
       h(Search, { size: 16, className: "shrink-0 text-[var(--muted)]" }),
       h("input", { className: "w-full bg-transparent text-sm outline-none", value: cercaComm, placeholder: t("searchJobs"), onChange: (e) => setCercaComm(e.target.value) })),
-    h("button", { type: "button", className: btnGhost, "aria-expanded": mostraFiltri, onClick: () => setMostraFiltri(!mostraFiltri) }, t("filtersAndMore")),
-    h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
-      h(Plus, { size: 16 }), " ", t("newJob"))),
-  mostraFiltri && h("div", { className: "mb-3 flex flex-wrap items-center gap-2" },
     h("label", { className: "flex items-center gap-2 text-sm font-medium text-[var(--muted)]" }, t("sortBy"),
       h("select", { className: "rounded-full border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold text-[var(--ink)]", value: ordineComm, onChange: (e) => setOrdineComm(e.target.value) },
         [["manuale", t("sortManual")], ["creazione", t("sortCreated")], ["scadenza", t("sortDeadline")], ["cliente", t("sortClient")], ["prezzo", t("sortPrice")], ["stato", t("sortStatus")]]
           .map(([v, l]) => h("option", { key: v, value: v }, l))))),
-  mostraFiltri && h("div", { className: "mb-4 flex flex-wrap items-center gap-2" },
+  h("div", { className: "mb-4 flex flex-wrap items-center gap-2" },
     h("div", { className: "flex flex-wrap gap-1.5" }, ["Tutte", ...STATI].map((x) => h("button", {
       key: x, type: "button", onClick: () => setFiltroStato(x),
       className: `rounded-full px-3 py-1.5 text-xs font-bold ${filtroStato === x ? "bg-[var(--primary)] text-[var(--accent)]" : "border border-[var(--line)] bg-white text-slate-600 hover:bg-[var(--primary-soft)]"}`
     }, x === "Tutte" ? t("all") : statoLabel(x)))),
     h("div", { className: "ml-auto flex gap-2" },
-      h("button", { type: "button", className: btnGhost, onClick: exportCsv }, h(Download, { size: 15 }), " ", t("exportCsv"))),
+      h("button", { type: "button", className: btnGhost, onClick: exportCsv }, h(Download, { size: 15 }), " ", t("exportCsv")),
+      h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
+        h(Plus, { size: 16 }), " ", t("newJob"))),
   commesseFiltrate.length === 0 && h("div", { className: "flex flex-wrap items-center gap-3 rounded-3xl border border-dashed border-[var(--line)] bg-white px-5 py-4" },
     h("p", { className: "text-sm text-[var(--muted)]" }, commesse.length === 0 ? t("noJobs") : t("noResults")),
     commesse.length > 0 && h("button", { type: "button", className: btnGhost, onClick: () => { setCercaComm(""); setFiltroStato("Tutte"); } }, t("resetFilters"))),
@@ -7391,7 +7389,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.77")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.78")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -7423,7 +7421,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.77"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.78"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
