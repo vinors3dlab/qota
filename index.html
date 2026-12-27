@@ -3561,6 +3561,7 @@ function App() {
     { nome: "Bambu Lab P1P", alias: ["p1p"], potenza: 110, volume: "256 × 256 × 256 mm", prezzo: 449 },
     { nome: "Bambu Lab P1S", alias: ["p1s","n2s"], potenza: 110, volume: "256 × 256 × 256 mm", prezzo: 549 },
     { nome: "Bambu Lab X1 Carbon", alias: ["x1 carbon","x1c","x1-carbon"], potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 1099 },
+    { nome: "Bambu Lab X1", alias: ["bambu lab x1","x1"], potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 999 },
     { nome: "Bambu Lab X1E", alias: ["x1e"], potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 1999 },
     { nome: "Bambu Lab X2D", alias: ["x2d"], potenza: 250, volume: "256 × 256 × 260 mm", prezzo: 629 },
     { nome: "Bambu Lab P2S", alias: ["p2s"], potenza: 140, volume: "256 × 256 × 256 mm", prezzo: 519 },
@@ -3630,7 +3631,14 @@ function App() {
             stampanteSceltaId = item.id;
             notifiche.push({ tipo: "ok", testo: "Stampante creata in automatico: " + scheda.nome + " (" + scheda.potenza + " W, " + scheda.volume + "). La trovi nella sezione Stampanti." });
             notaStampante = `\nStampante creata in automatico: ${scheda.nome} (${scheda.potenza} W, ${scheda.volume}). La trovi nella sezione Stampanti, puoi modificare potenza e prezzo.`;
-          } else { notifiche.push({ tipo: "warn", testo: "Stampante letta dal file (" + dati.stampante + ") non presente nel database: non l'ho creata, aggiungila nella sezione Stampanti." }); notaStampante = `\nStampante letta dal file (${dati.stampante}) non presente nel database integrato: non l'ho creata, aggiungila tu nella sezione Stampanti.`; }
+          } else {
+            const nuova = { id: uid(), nome: dati.stampante, modello: dati.stampante, potenza: 150, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" };
+            const { item } = await persisti("stampanti", nuova);
+            setStampanti((l) => l.some((x) => x.id === item.id) ? l : [...l, item]);
+            stampanteSceltaId = item.id;
+            notifiche.push({ tipo: "warn", testo: "Stampante creata in automatico: " + dati.stampante + " (150 W stimati, correggili nella sezione Stampanti)." });
+            notaStampante = `\nStampante creata in automatico: ${dati.stampante} (150 W stimati). La trovi nella sezione Stampanti, correggi potenza e prezzo.`;
+          }
         }
       }
       if (dati.totale.tempo_secondi > 0) notifiche.push({ tipo: "ok", testo: "Tempo di stampa: " + Math.floor(dati.totale.tempo_secondi / 3600) + "h " + Math.round(dati.totale.tempo_secondi % 3600 / 60) + "m" });
@@ -3649,7 +3657,15 @@ function App() {
           "\nPer avere tutti i dati fai così:\n1) Apri il modello in Bambu Studio / OrcaSlicer\n2) Premi \"Slice\" (Prepara / Affetta) e aspetta la fine\n3) Esporta la piastra slicata (.gcode.3mf) oppure il G-code (.gcode)\n4) Carica qui quel file esportato, NON il salvataggio del progetto (.3mf)" });
       }
       const stimato = dati.piatti.some((p) => p.peso_stimato);
-      const matFile = tipo ? materiali.find((m) => (m.nome + " " + (m.tipo || "")).toUpperCase().includes(tipo.toUpperCase())) : null;
+      let matFile = tipo ? materiali.find((m) => (m.nome + " " + (m.tipo || "")).toUpperCase().includes(tipo.toUpperCase())) : null;
+      if (tipo && !matFile) {
+        const prezziTipo = { PLA: 19.99, PETG: 22.99, ABS: 21.99, ASA: 24.99, TPU: 32.99, PA: 39.99, PC: 34.99 };
+        const nuovoMat = { id: uid(), nome: tipo, tipo, colore: "", coloreHex: "#63d6a4", prezzoKg: prezziTipo[tipo.toUpperCase()] ?? 24.99, giacenza: 1000, fornitore: "" };
+        const { item } = await persisti("materiali", nuovoMat);
+        setMateriali((l) => l.some((x) => x.id === item.id) ? l : [...l, item]);
+        matFile = item;
+        notifiche.push({ tipo: "warn", testo: "Materiale creato in automatico: " + tipo + " (" + nuovoMat.prezzoKg + " €/kg stimati, correggili nella sezione Materiali)." });
+      }
       const prov = {
         tempo: dati.totale.tempo_secondi > 0 ? "Dal file" : "Mancante",
         peso: dati.totale.grammi > 0 ? (stimato ? "Stimato" : "Dal file") : "Mancante",
@@ -3678,10 +3694,16 @@ function App() {
       setSlicerNotifiche([{ tipo: incompleto ? "err" : daControllare ? "warn" : "ok", testo: messaggio }]);
       setEsitoImport({ nome: file.name, slicer: dati.slicer || t("slicerUnknown"), formato: incompleto && nonProcessato ? t("unslicedProject") : (dati.slicer || t("slicerUnknown")) + " · " + (dati.formato || (file.name.split(".").pop() || "").toUpperCase()), incompleto, righe, json: JSON.stringify(dati, null, 2) });
       const chiedi = [];
-      if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
-      if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
+      if (matFile && matFile.id !== matId) {
+        if (!materiali.some((m) => m.id === matId)) setMatId(matFile.id);
+        else chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
+      }
+      if (stampanteSceltaId && stampanteSceltaId !== stampId) {
+        if (!stampanti.some((x) => x.id === stampId)) setStampId(stampanteSceltaId);
+        else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
+      }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.61):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.62):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -6224,7 +6246,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.61")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.62")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -6256,7 +6278,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.61"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.62"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
