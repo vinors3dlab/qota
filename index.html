@@ -6,6 +6,14 @@
 <script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
+details>summary{list-style:none;display:flex;align-items:center;gap:.5rem}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"›";margin-left:auto;font-size:1.35rem;line-height:1;font-weight:800;color:var(--muted);transition:transform .25s ease;flex-shrink:0}
+details[open]>summary::after{transform:rotate(90deg)}
+details[open]>*:not(summary){animation:qotaAcc .25s ease}
+@keyframes qotaAcc{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .85rem center;padding-right:2.4rem !important}
+
 .colore-tondo{-webkit-appearance:none;appearance:none;background:none;border:none;padding:0}
 .colore-tondo::-webkit-color-swatch-wrapper{padding:0}
 .colore-tondo::-webkit-color-swatch{border:none;border-radius:9999px}
@@ -4983,7 +4991,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.82.6):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.82.7):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -8114,7 +8122,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.82.6")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.82.7")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -8146,7 +8154,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.82.6"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.82.7"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
