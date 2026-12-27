@@ -242,6 +242,8 @@ var it = {
   type: "Tipo",
   colour: "Colore",
   pricePerKg: "Prezzo al kg",
+  customType: "Tipo di materiale",
+  exCustomType: "Es. PLA-CF, PETG-CF, TPU 98A",
   stockG: "Giacenza (g)",
   supplier: "Fornitore",
   colourSwatch: "Colore campione",
@@ -591,6 +593,8 @@ var en = {
   type: "Type",
   colour: "Colour",
   pricePerKg: "Price per kg",
+  customType: "Material type",
+  exCustomType: "Es. PLA-CF, PETG-CF, TPU 98A",
   stockG: "Stock (g)",
   supplier: "Supplier",
   colourSwatch: "Colour swatch",
@@ -940,6 +944,8 @@ var es = {
   type: "Tipo",
   colour: "Color",
   pricePerKg: "Precio por kg",
+  customType: "Tipo de material",
+  exCustomType: "Es. PLA-CF, PETG-CF, TPU 98A",
   stockG: "Existencias (g)",
   supplier: "Proveedor",
   colourSwatch: "Muestra de color",
@@ -1289,6 +1295,8 @@ var fr = {
   type: "Type",
   colour: "Couleur",
   pricePerKg: "Prix au kg",
+  customType: "Type de matériau",
+  exCustomType: "Es. PLA-CF, PETG-CF, TPU 98A",
   stockG: "Stock (g)",
   supplier: "Fournisseur",
   colourSwatch: "Échantillon de couleur",
@@ -1638,6 +1646,8 @@ var de = {
   type: "Typ",
   colour: "Farbe",
   pricePerKg: "Preis pro kg",
+  customType: "Materialtyp",
+  exCustomType: "Es. PLA-CF, PETG-CF, TPU 98A",
   stockG: "Lagerbestand (g)",
   supplier: "Lieferant",
   colourSwatch: "Farbmuster",
@@ -1987,6 +1997,8 @@ var pt = {
   type: "Tipo",
   colour: "Cor",
   pricePerKg: "Preço por kg",
+  customType: "Tipo de material",
+  exCustomType: "Es. PLA-CF, PETG-CF, TPU 98A",
   stockG: "Stock (g)",
   supplier: "Fornecedor",
   colourSwatch: "Amostra de cor",
@@ -2202,7 +2214,22 @@ var STATI_KEY = { "In attesa": "stWaiting", "In stampa": "stPrinting", Completat
 var PRINTER_STATI = ["Attiva", "Manutenzione", "Offline"];
 var PRINTER_KEY = { Attiva: "prActive", Manutenzione: "prMaintenance", Offline: "prOffline" };
 var TIPI_MATERIALE = ["PLA", "PETG", "ABS", "ASA", "TPU", "Nylon", "Resina", "Altro"];
-var VALUTE = { "€": "EUR", $: "USD", "£": "GBP", CHF: "CHF" };
+var VALUTE_LISTA = [
+  { id: "EUR", simbolo: "€", label: "Euro" }, { id: "USD", simbolo: "$", label: "US Dollar" },
+  { id: "GBP", simbolo: "£", label: "British Pound" }, { id: "CHF", simbolo: "CHF", label: "Swiss Franc" },
+  { id: "JPY", simbolo: "¥", label: "Japanese Yen" }, { id: "CAD", simbolo: "CA$", label: "Canadian Dollar" },
+  { id: "AUD", simbolo: "A$", label: "Australian Dollar" }, { id: "NZD", simbolo: "NZ$", label: "New Zealand Dollar" },
+  { id: "BRL", simbolo: "R$", label: "Brazilian Real" }, { id: "MXN", simbolo: "MX$", label: "Mexican Peso" },
+  { id: "PLN", simbolo: "zł", label: "Polish Złoty" }, { id: "SEK", simbolo: "kr", label: "Swedish Krona" },
+  { id: "NOK", simbolo: "kr", label: "Norwegian Krone" }, { id: "DKK", simbolo: "kr", label: "Danish Krone" },
+  { id: "CZK", simbolo: "Kč", label: "Czech Koruna" }, { id: "HUF", simbolo: "Ft", label: "Hungarian Forint" },
+  { id: "RON", simbolo: "lei", label: "Romanian Leu" }, { id: "TRY", simbolo: "₺", label: "Turkish Lira" },
+  { id: "ZAR", simbolo: "R", label: "South African Rand" }, { id: "INR", simbolo: "₹", label: "Indian Rupee" },
+  { id: "CNY", simbolo: "¥", label: "Chinese Yuan" }, { id: "KRW", simbolo: "₩", label: "South Korean Won" },
+  { id: "AED", simbolo: "د.إ", label: "UAE Dirham" }
+];
+var VALUTE = { "€": "EUR", $: "USD", "£": "GBP", ...Object.fromEntries(VALUTE_LISTA.map((v) => [v.id, v.id])) };
+var simboloValuta = (v) => VALUTE_LISTA.find((x) => x.id === (VALUTE[v] ?? v))?.simbolo ?? v ?? "€";
 var demoMateriali = [
   { id: "demo-m1", nome: "PLA Nero Opaco", tipo: "PLA", colore: "Nero", coloreHex: "#272a30", prezzoKg: 22.9, giacenza: 850, fornitore: "FilamentStore" },
   { id: "demo-m2", nome: "PLA Basic Bianco", tipo: "PLA", colore: "Bianco", coloreHex: "#f8fafc", prezzoKg: 18.99, giacenza: 1200, fornitore: "FilamentStore" },
@@ -2224,7 +2251,7 @@ var demoCommesse = [
 ];
 var demoImpostazioni = {
   nomeLab: "MakerLab 3D",
-  valuta: "€",
+  valuta: "EUR",
   prezzoKwh: 0.27,
   costoManodopera: 18,
   percFallimenti: 5,
@@ -2249,7 +2276,7 @@ function normalizzaImpostazioni(raw) {
   const mostraPrezzoConsigliato = !(r.mostraPrezzoConsigliato === false || r.mostraPrezzoConsigliato === "false" || r.mostraPrezzoConsigliato === 0 || r.mostraPrezzoConsigliato === "0");
   return {
     nomeLab: testo(r.nomeLab, demoImpostazioni.nomeLab),
-    valuta: testo(r.valuta, demoImpostazioni.valuta),
+    valuta: VALUTE[testo(r.valuta, demoImpostazioni.valuta)] ?? "EUR",
     prezzoKwh: numero(r.prezzoKwh, demoImpostazioni.prezzoKwh),
     costoManodopera: numero(r.costoManodopera, demoImpostazioni.costoManodopera),
     percFallimenti: numero(r.percFallimenti, demoImpostazioni.percFallimenti),
@@ -2780,18 +2807,18 @@ function App() {
   };
   const [toasts, setToasts] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [pezzo, setPezzo] = useState(() => STR[detectLang()].defaultPiece);
+  const [pezzo, setPezzo] = useState("");
   const [matId, setMatId] = useState(demoMateriali[1].id);
   const [stampId, setStampId] = useState(demoStampanti[0].id);
-  const [peso, setPeso] = useState(85);
-  const [spurgo, setSpurgo] = useState(12);
-  const [ore, setOre] = useState(3);
-  const [minuti, setMinuti] = useState(25);
-  const [manodoperaMin, setManodoperaMin] = useState(10);
-  const [costiExtra, setCostiExtra] = useState(1.5);
-  const [quantita, setQuantita] = useState(1);
-  const [prezzoVendita, setPrezzoVendita] = useState(18);
-  const [commissione, setCommissione] = useState(10);
+  const [peso, setPeso] = useState("");
+  const [spurgo, setSpurgo] = useState("");
+  const [ore, setOre] = useState("");
+  const [minuti, setMinuti] = useState("");
+  const [manodoperaMin, setManodoperaMin] = useState("");
+  const [costiExtra, setCostiExtra] = useState("");
+  const [quantita, setQuantita] = useState("");
+  const [prezzoVendita, setPrezzoVendita] = useState("");
+  const [commissione, setCommissione] = useState("");
   const [margineSel, setMargineSel] = useState(null);
   const [modalitaPrezzo, setModalitaPrezzo] = useState("prezzo");
   const [margineTarget, setMargineTarget] = useState(0);
@@ -2801,15 +2828,15 @@ function App() {
   const [prezzoManualeLottoNetto, setPrezzoManualeLottoNetto] = useState(null);
   const azzeraCampi = () => {
     setPezzo("");
-    setPeso(0);
-    setSpurgo(0);
-    setOre(0);
-    setMinuti(0);
-    setManodoperaMin(0);
-    setCostiExtra(0);
-    setQuantita(1);
-    setPrezzoVendita(0);
-    setCommissione(0);
+    setPeso("");
+    setSpurgo("");
+    setOre("");
+    setMinuti("");
+    setManodoperaMin("");
+    setCostiExtra("");
+    setQuantita("");
+    setPrezzoVendita("");
+    setCommissione("");
     setMargineSel(null);
     setModoPrezzoLotto("nessuno");
     setModoPreManuale("nessuno");
@@ -3122,6 +3149,16 @@ function App() {
       toast(STR[precedente].settingsSaveError, "err");
     }
   }
+  async function cambiaValuta(v) {
+    const precedente = impRef.current.valuta;
+    modificaImpLocale({ valuta: v });
+    if (!utente) return;
+    const salvato = await salvaImpostazioniParziali({ valuta: v });
+    if (!salvato) {
+      modificaImpLocale({ valuta: precedente });
+      toast(t("settingsSaveError"), "err");
+    }
+  }
   async function salvaCampoImp(campo) {
     const valore = impRef.current[campo];
     const precedente = valorePreFocusRef.current[campo];
@@ -3396,7 +3433,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.44):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.48):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3464,7 +3501,7 @@ function App() {
   const prezzoConsigliatoAttivo = imp.mostraPrezzoConsigliato !== false;
   const fattoreIva = ivaAttiva ? 1 + Math.max(0, imp.iva) / 100 : 1;
   const importoMostrato = (netto) => Math.round(netto * fattoreIva * 100) / 100;
-  const prezzoVenditaMostrato = importoMostrato(prezzoVendita);
+  const prezzoVenditaMostrato = prezzoVendita === "" ? "" : importoMostrato(prezzoVendita);
   const prezzoBaseMostrato = importoMostrato(calc.prezzoUnitarioBase);
   const prezzoUnitarioMostrato = importoMostrato(calc.prezzoUnitario);
   const lottoMostrato = modoPrezzoLotto === "manuale" ? importoMostrato(calc.lottoFinale) : prezzoUnitarioMostrato * calc.q;
@@ -3496,8 +3533,10 @@ function App() {
       return;
     }
     setBusy(true);
-    const { item, salvato } = await persisti("materiali", formMat);
-    setMateriali((l) => l.some((x) => x.id === formMat.id) ? l.map((x) => x.id === formMat.id ? item : x) : [...l, item]);
+    const datiMat = { ...formMat, tipo: formMat.tipo === "Altro" ? (formMat.tipoCustom ?? "").trim() || "Altro" : formMat.tipo };
+    delete datiMat.tipoCustom;
+    const { item, salvato } = await persisti("materiali", datiMat);
+    setMateriali((l) => l.some((x) => x.id === datiMat.id) ? l.map((x) => x.id === datiMat.id ? item : x) : [...l, item]);
     setFormMat(null);
     setBusy(false);
     esito(salvato, t("materialSaved"));
@@ -3778,11 +3817,11 @@ function App() {
     className: "absolute max-w-none",
     style: { width: "122%", left: "-11%", top: "-55%" }
   })), /* @__PURE__ */ React.createElement("div", {
-    className: "hidden min-w-0 border-l border-[var(--line)] pl-3 xl:block"
+    className: "hidden min-w-0 max-w-[190px] border-l border-[var(--line)] pl-3 xl:block"
   }, /* @__PURE__ */ React.createElement("p", {
     className: "truncate text-sm font-extrabold leading-tight [overflow-wrap:anywhere]"
   }, imp.nomeLab), /* @__PURE__ */ React.createElement("p", {
-    className: "whitespace-nowrap text-xs text-[var(--muted)]"
+    className: "hidden truncate text-xs text-[var(--muted)] min-[1500px]:block"
   }, t("tagline")))), /* @__PURE__ */ React.createElement("nav", {
     "aria-label": "QOTA",
     className: `col-span-2 row-start-2 mt-2 grid ${registrato ? "grid-cols-5" : "grid-cols-3"} gap-1 justify-self-stretch rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:flex lg:justify-self-center`
@@ -3797,6 +3836,38 @@ function App() {
   }, n.label)))), /* @__PURE__ */ React.createElement("div", {
     className: "col-start-2 row-start-1 flex items-center gap-2 justify-self-end lg:col-start-3"
   }, /* @__PURE__ */ React.createElement("div", {
+    className: "relative"
+  }, /* @__PURE__ */ React.createElement("button", {
+    type: "button",
+    "aria-haspopup": "menu",
+    "aria-expanded": menuAperto === "valuta",
+    "aria-label": `${t("currency")}: ${VALUTE[imp.valuta] ?? imp.valuta}`,
+    className: "flex h-10 shrink-0 items-center gap-1 rounded-[10px] border border-[var(--line)] bg-white px-2.5 text-sm font-extrabold text-[var(--primary)] hover:bg-[var(--primary-soft)]",
+    onClick: () => setMenuAperto(menuAperto === "valuta" ? null : "valuta")
+  }, simboloValuta(imp.valuta), /* @__PURE__ */ React.createElement(ChevronDown, {
+    size: 14,
+    className: "shrink-0 text-slate-500"
+  })), menuAperto === "valuta" && /* @__PURE__ */ React.createElement("div", {
+    role: "menu",
+    "aria-label": t("currency"),
+    className: "absolute right-0 top-full z-50 mt-2 max-h-80 w-64 overflow-y-auto rounded-xl border border-[var(--line)] bg-white p-1.5 shadow-xl"
+  }, VALUTE_LISTA.map((v) => /* @__PURE__ */ React.createElement("button", {
+    key: v.id,
+    type: "button",
+    role: "menuitem",
+    className: menuItemCls,
+    onClick: () => {
+      setMenuAperto(null);
+      cambiaValuta(v.id);
+    }
+  }, /* @__PURE__ */ React.createElement("span", {
+    className: "w-10 shrink-0 text-center font-extrabold"
+  }, v.simbolo), /* @__PURE__ */ React.createElement("span", {
+    className: "flex-1"
+  }, `${v.id} · ${v.label}`), (VALUTE[imp.valuta] ?? imp.valuta) === v.id && /* @__PURE__ */ React.createElement(Check, {
+    size: 16,
+    className: "shrink-0 text-[var(--accent-dark)]"
+  }))))), /* @__PURE__ */ React.createElement("div", {
     className: "relative"
   }, /* @__PURE__ */ React.createElement("button", {
     type: "button",
@@ -4186,7 +4257,7 @@ function App() {
     min: "1",
     className: `${inputCls} py-2.5`,
     value: quantita,
-    onChange: (e) => setQuantita(Math.max(1, Math.round(num(e.target.value)) || 1))
+    onChange: (e) => setQuantita(e.target.value === "" ? "" : Math.max(1, Math.round(num(e.target.value)) || 1))
   }))), /* @__PURE__ */ React.createElement("div", {
     className: "grid gap-4 sm:grid-cols-2"
   }, /* @__PURE__ */ React.createElement(Campo, {
@@ -4244,7 +4315,7 @@ function App() {
     className: `${inputCls} py-2.5${clsImportato("spurgo")}`,
     "data-importato": "spurgo",
     value: spurgo,
-    onChange: (e) => { setSpurgo(num(e.target.value)); setProvenienza((p) => ({ ...p, spurgo: "Modificato a mano" })); }
+    onChange: (e) => { setSpurgo(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, spurgo: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("printHoursShort"), tagProv("tempo"))
@@ -4277,7 +4348,7 @@ function App() {
     min: "0",
     className: `${inputCls} py-2.5`,
     value: manodoperaMin,
-    onChange: (e) => setManodoperaMin(num(e.target.value))
+    onChange: (e) => setManodoperaMin(e.target.value === "" ? "" : num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: t("extraCostsField", { c: imp.valuta })
@@ -4287,7 +4358,7 @@ function App() {
     step: "0.01",
     className: `${inputCls} py-2.5`,
     value: costiExtra,
-    onChange: (e) => setCostiExtra(num(e.target.value))
+    onChange: (e) => setCostiExtra(e.target.value === "" ? "" : num(e.target.value))
   }))))), /* @__PURE__ */ React.createElement("section", {
     className: "rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-6"
   }, /* @__PURE__ */ React.createElement("h2", {
@@ -4346,7 +4417,7 @@ function App() {
     className: `${inputCls} py-2.5`,
     value: margineSel && modoPrezzoLotto !== "manuale" ? prezzoBaseMostrato : prezzoVenditaMostrato,
     onChange: (e) => {
-      setPrezzoVendita(num(e.target.value) / fattoreIva);
+      setPrezzoVendita(e.target.value === "" ? "" : num(e.target.value) / fattoreIva);
       setMargineSel(null);
       if (modoPrezzoLotto === "manuale")
         setModoPrezzoLotto(modoPreManuale);
@@ -4381,7 +4452,7 @@ function App() {
     step: "0.1",
     className: `${inputCls} py-2.5`,
     value: commissione,
-    onChange: (e) => setCommissione(num(e.target.value))
+    onChange: (e) => setCommissione(e.target.value === "" ? "" : num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: t("scrapRisk")
@@ -4939,12 +5010,13 @@ function App() {
       : /* @__PURE__ */ React.createElement("p", { className: "text-sm text-[var(--muted)]" }, "Nessuna commessa ancora.")))), vista === "materiali" && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("div", {
     className: "mb-4 flex flex-wrap items-center gap-2"
   }, /* @__PURE__ */ React.createElement("div", {
-    className: "relative min-w-0 flex-1 sm:max-w-xs"
+    className: "relative h-11 min-w-0 flex-1 sm:max-w-xs"
   }, /* @__PURE__ */ React.createElement(Search, {
     size: 16,
-    className: "pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+    className: "pointer-events-none absolute left-3.5 text-slate-400",
+    style: { top: "50%", transform: "translateY(-50%)" }
   }), /* @__PURE__ */ React.createElement("input", {
-    className: `${inputCls} rounded-full pl-9`,
+    className: `${inputCls} h-11 rounded-full py-0 pl-10 leading-[2.75rem]`,
     placeholder: t("searchMaterial"),
     value: cercaMat,
     onChange: (e) => setCercaMat(e.target.value),
@@ -4952,7 +5024,7 @@ function App() {
   })), registrato ? /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: `${btnAccent} ml-auto`,
-    onClick: () => setFormMat({ id: uid(), nome: "", tipo: "PLA", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" })
+    onClick: () => setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" })
   }, /* @__PURE__ */ React.createElement(Plus, {
     size: 16
   }), " ", t("newMaterial")) : /* @__PURE__ */ React.createElement("button", {
@@ -5021,7 +5093,7 @@ function App() {
     type: "button",
     className: `${btnGhost} ml-auto`,
     "aria-label": `${t("edit")} ${m.nome}`,
-    onClick: () => setFormMat({ ...m })
+    onClick: () => setFormMat(TIPI_MATERIALE.includes(m.tipo) ? { ...m } : { ...m, tipo: "Altro", tipoCustom: m.tipo })
   }, /* @__PURE__ */ React.createElement(Pencil, {
     size: 15
   })), /* @__PURE__ */ React.createElement("button", {
@@ -5287,8 +5359,16 @@ function App() {
     className: inputCls,
     value: formMat.colore,
     onChange: (e) => setFormMat({ ...formMat, colore: e.target.value })
+  })), formMat.tipo === "Altro" && /* @__PURE__ */ React.createElement(Campo, {
+    label: t("customType")
+  }, /* @__PURE__ */ React.createElement("input", {
+    className: inputCls,
+    value: formMat.tipoCustom ?? "",
+    autoFocus: true,
+    placeholder: t("exCustomType"),
+    onChange: (e) => setFormMat({ ...formMat, tipoCustom: e.target.value })
   })), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("pricePerKg")
+    label: `${t("pricePerKg")} (${simboloValuta(imp.valuta)}/kg)`
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -5462,7 +5542,7 @@ function App() {
     value: formComm.quantita,
     onChange: (e) => setFormComm({ ...formComm, quantita: Math.max(1, Math.round(num(e.target.value)) || 1) })
   })), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("totalPrice", { c: imp.valuta })
+    label: t("totalPrice", { c: simboloValuta(imp.valuta) })
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -5556,10 +5636,10 @@ function App() {
     className: `${inputCls} py-2.5`,
     value: formImp.valuta,
     onChange: (e) => setFormImp({ ...formImp, valuta: e.target.value })
-  }, [["€", "EUR (€)"], ["$", "USD ($)"], ["£", "GBP (£)"], ["CHF", "CHF (CHF)"]].map(([v, label]) => /* @__PURE__ */ React.createElement("option", {
-    key: v,
-    value: v
-  }, label)))))), /* @__PURE__ */ React.createElement("section", {
+  }, VALUTE_LISTA.map((v) => /* @__PURE__ */ React.createElement("option", {
+    key: v.id,
+    value: v.id
+  }, `${v.id} (${v.simbolo}) · ${v.label}`)))))), /* @__PURE__ */ React.createElement("section", {
     className: "border-t border-[var(--line)] pt-5"
   }, /* @__PURE__ */ React.createElement("h3", {
     className: "mb-3 text-[13px] font-extrabold uppercase tracking-[0.08em] text-slate-500"
@@ -5857,7 +5937,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.44")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.48")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5889,7 +5969,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.44"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.48"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
