@@ -29,7 +29,8 @@ input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 ::selection{background:#b9ecd4}
 .campo-importato{border-color:var(--accent-dark)!important;background:#e9fbf2!important;box-shadow:0 0 0 3px rgba(99,214,164,.55);animation:qotaImport 1s ease-in-out 3}
-@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}</style></head><body>
+@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;background-size:16px;padding-right:2.6rem!important}
+</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
 // ../../mnt/data/work/app_3.tsx
@@ -3727,7 +3728,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.65):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.66):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -4566,6 +4567,7 @@ function App() {
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("stampante")}`,
     "data-importato": "stampante",
+    onMouseDown: (e) => { if (stampanti.length === 0) { e.preventDefault(); if (registrato) setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }); else apriAccesso(); } },
     value: stampante?.id ?? "__nuova__",
     onChange: (e) => {
       if (e.target.value === "__nuova__") { if (registrato) setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }); else apriAccesso(); return; }
@@ -4582,7 +4584,7 @@ function App() {
     onClick: () => registrato ? setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }) : apriAccesso()
   }, /* @__PURE__ */ React.createElement(Plus, {
     size: 18
-  }))))), /* @__PURE__ */ React.createElement(Campo, {
+  })))), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("mainMaterial"), tagProv("materiale"))
   }, /* @__PURE__ */ React.createElement("div", {
@@ -4590,6 +4592,7 @@ function App() {
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("materiale")}`,
     "data-importato": "materiale",
+    onMouseDown: (e) => { if (materiali.length === 0) { e.preventDefault(); if (registrato) setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }); else apriAccesso(); } },
     value: materiale?.id ?? "__nuovo__",
     onChange: (e) => {
       if (e.target.value === "__nuovo__") { if (registrato) setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }); else apriAccesso(); return; }
@@ -4606,7 +4609,7 @@ function App() {
     onClick: () => registrato ? setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }) : apriAccesso()
   }, /* @__PURE__ */ React.createElement(Plus, {
     size: 18
-  })))))), /* @__PURE__ */ React.createElement("section", {
+  }))))))), /* @__PURE__ */ React.createElement("section", {
     className: "rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-6"
   }, /* @__PURE__ */ React.createElement("h2", {
     className: "mb-4 flex items-center gap-2 text-[17px] font-extrabold"
@@ -6280,7 +6283,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.65")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.66")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -6312,7 +6315,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.65"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.66"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
