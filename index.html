@@ -2284,6 +2284,7 @@ function normalizzaImpostazioni(raw) {
     margineStandard: numero(r.margineStandard, demoImpostazioni.margineStandard),
     marginePremium: numero(r.marginePremium, demoImpostazioni.marginePremium),
     lingua: typeof r.lingua === "string" ? r.lingua : undefined,
+    esempiDecisione: typeof r.esempiDecisione === "string" ? r.esempiDecisione : undefined,
     mostraPrezzoConsigliato,
     mostraIvaConsigliati: ivaAttiva,
     ivaInclusaConsigliati: ivaAttiva,
@@ -2785,9 +2786,9 @@ function App() {
   const printerStatoLabel = (s) => PRINTER_KEY[s] ? t(PRINTER_KEY[s]) : s;
   const [vista, setVista] = useState(() => sbSessione()?.user ? "dashboard" : "costi");
   const [bannerEsempi, setBannerEsempi] = useState(false);
-  const [materiali, setMateriali] = useState(demoMateriali);
-  const [stampanti, setStampanti] = useState(demoStampanti);
-  const [commesse, setCommesse] = useState(demoCommesse);
+  const [materiali, setMateriali] = useState(() => sbSessione()?.user ? [] : demoMateriali);
+  const [stampanti, setStampanti] = useState(() => sbSessione()?.user ? [] : demoStampanti);
+  const [commesse, setCommesse] = useState(() => sbSessione()?.user ? [] : demoCommesse);
   const [imp, setImpState] = useState(demoImpostazioni);
   const impRef = useRef(demoImpostazioni);
   const impIdRef = useRef(null);
@@ -2806,21 +2807,24 @@ function App() {
   };
   const [toasts, setToasts] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [pezzo, setPezzo] = useState("");
-  const [matId, setMatId] = useState(demoMateriali[1].id);
-  const [stampId, setStampId] = useState(demoStampanti[0].id);
-  const [peso, setPeso] = useState("");
-  const [spurgo, setSpurgo] = useState("");
-  const [ore, setOre] = useState("");
-  const [minuti, setMinuti] = useState("");
-  const [manodoperaMin, setManodoperaMin] = useState("");
-  const [costiExtra, setCostiExtra] = useState("");
-  const [quantita, setQuantita] = useState("");
-  const [prezzoVendita, setPrezzoVendita] = useState("");
-  const [commissione, setCommissione] = useState("");
-  const [margineSel, setMargineSel] = useState(null);
-  const [modalitaPrezzo, setModalitaPrezzo] = useState("prezzo");
-  const [margineTarget, setMargineTarget] = useState(0);
+  const [bozzaCosti] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("qota-costi-bozza") || "{}"); } catch { return {}; }
+  });
+  const [pezzo, setPezzo] = useState(bozzaCosti.pezzo ?? "");
+  const [matId, setMatId] = useState(bozzaCosti.matId ?? demoMateriali[1].id);
+  const [stampId, setStampId] = useState(bozzaCosti.stampId ?? demoStampanti[0].id);
+  const [peso, setPeso] = useState(bozzaCosti.peso ?? "");
+  const [spurgo, setSpurgo] = useState(bozzaCosti.spurgo ?? "");
+  const [ore, setOre] = useState(bozzaCosti.ore ?? "");
+  const [minuti, setMinuti] = useState(bozzaCosti.minuti ?? "");
+  const [manodoperaMin, setManodoperaMin] = useState(bozzaCosti.manodoperaMin ?? "");
+  const [costiExtra, setCostiExtra] = useState(bozzaCosti.costiExtra ?? "");
+  const [quantita, setQuantita] = useState(bozzaCosti.quantita ?? "");
+  const [prezzoVendita, setPrezzoVendita] = useState(bozzaCosti.prezzoVendita ?? "");
+  const [commissione, setCommissione] = useState(bozzaCosti.commissione ?? "");
+  const [margineSel, setMargineSel] = useState(bozzaCosti.margineSel ?? null);
+  const [modalitaPrezzo, setModalitaPrezzo] = useState(bozzaCosti.modalitaPrezzo ?? "prezzo");
+  const [margineTarget, setMargineTarget] = useState(bozzaCosti.margineTarget ?? 0);
   const [modoPrezzoLotto, setModoPrezzoLotto] = useState("nessuno");
   const [modoPreManuale, setModoPreManuale] = useState("nessuno");
   const [scontoLottoPerc, setScontoLottoPerc] = useState(0);
@@ -2844,13 +2848,18 @@ function App() {
     setModalitaPrezzo("prezzo");
     setMargineTarget(0);
   };
+  useEffect(() => {
+    try {
+      localStorage.setItem("qota-costi-bozza", JSON.stringify({ pezzo, matId, stampId, peso, spurgo, ore, minuti, manodoperaMin, costiExtra, quantita, prezzoVendita, commissione, margineSel, modalitaPrezzo, margineTarget, provenienza }));
+    } catch {}
+  }, [pezzo, matId, stampId, peso, spurgo, ore, minuti, manodoperaMin, costiExtra, quantita, prezzoVendita, commissione, margineSel, modalitaPrezzo, margineTarget, provenienza]);
   const [slicerAperto, setSlicerAperto] = useState(true);
   const [slicerTesto, setSlicerTesto] = useState("");
   const [slicerDati, setSlicerDati] = useState(null);
   const [slicerErrore, setSlicerErrore] = useState(false);
   const [slicerNotifiche, setSlicerNotifiche] = useState([]);
   const [esitoImport, setEsitoImport] = useState(null);
-  const [provenienza, setProvenienza] = useState({});
+  const [provenienza, setProvenienza] = useState(bozzaCosti.provenienza ?? {});
   const ICONE_PROV = { "Dal file": "📄", "Stimato": "≈", "Scelta da te": "👤", "Predefinito": "⚙", "Modificato a mano": "✏️", "Mancante": "✕" };
   const CLS_PROV = { "Dal file": "bg-[#dff5e9] text-[#0b5c3f]", "Stimato": "bg-amber-100 text-amber-900", "Scelta da te": "bg-slate-200 text-slate-700", "Predefinito": "bg-slate-200 text-slate-700", "Automatico": "bg-slate-200 text-slate-700", "Modificato a mano": "bg-sky-100 text-sky-900", "Mancante": "bg-rose-100 text-rose-800" };
   const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", t({ "Dal file": "provFile", "Stimato": "provEstimated", "Scelta da te": "provChosen", "Predefinito": "provDefault", "Automatico": "provAuto", "Modificato a mano": "provManual", "Mancante": "provMissing" }[provenienza[nome]] || "provFile")) : null;
@@ -3041,11 +3050,11 @@ function App() {
         const decisioneEsempi = utente ? localStorage.getItem("qota-esempi-" + utente.id) : null;
         if (m.records?.length)
           setMateriali(m.records.map((r) => ({ ...r.value, id: r.id })));
-        else if (utente && decisioneEsempi === "zero")
+        else if (utente)
           setMateriali([]);
         if (p.records?.length)
           setStampanti(p.records.map((r) => ({ ...r.value, id: r.id })));
-        else if (utente && decisioneEsempi === "zero")
+        else if (utente)
           setStampanti([]);
         setBannerEsempi(!!utente && !m.records?.length && !p.records?.length && !decisioneEsempi);
         if (j.records?.length)
@@ -3057,6 +3066,10 @@ function App() {
           const ultimo = ordinati[0];
           impIdRef.current = ultimo.id;
           const salvate = normalizzaImpostazioni(ultimo.value);
+          if (utente && salvate.esempiDecisione) {
+            localStorage.setItem("qota-esempi-" + utente.id, salvate.esempiDecisione);
+            setBannerEsempi(false);
+          }
           if (campiImpModificatiRef.current.size === 0) {
             setImp(salvate);
             if (isLang(salvate.lingua))
@@ -3070,7 +3083,9 @@ function App() {
               setLang(salvate.lingua);
           }
         }
-      } catch {}
+      } catch {
+        if (utente) { setMateriali([]); setStampanti([]); setCommesse([]); setBannerEsempi(false); }
+      }
     })();
     caricamentoRef.current = caricamento;
   }, [utente?.id]);
@@ -3082,12 +3097,14 @@ function App() {
     if (creati.length) setMateriali(creati);
     if (create.length) setStampanti(create);
     localStorage.setItem("qota-esempi-" + utente.id, "esempi");
+    void salvaImpostazioniParziali({ esempiDecisione: "esempi" });
     setBannerEsempi(false);
     toast(t("examplesSaved"));
   }
   function partiDaZero() {
     if (!utente) return;
     localStorage.setItem("qota-esempi-" + utente.id, "zero");
+    void salvaImpostazioniParziali({ esempiDecisione: "zero" });
     setMateriali([]); setStampanti([]); setBannerEsempi(false);
     setVista("materiali");
     toast(t("startZero"));
@@ -3432,7 +3449,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.51):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.55):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3818,11 +3835,9 @@ function App() {
     className: "absolute max-w-none",
     style: { width: "122%", left: "-11%", top: "-55%" }
   })), /* @__PURE__ */ React.createElement("div", {
-    className: "hidden min-w-0 max-w-[190px] border-l border-[var(--line)] pl-3 xl:block"
+    className: "hidden min-w-0 max-w-[230px] border-l border-[var(--line)] pl-3 xl:block"
   }, /* @__PURE__ */ React.createElement("p", {
-    className: "truncate text-sm font-extrabold leading-tight [overflow-wrap:anywhere]"
-  }, imp.nomeLab), /* @__PURE__ */ React.createElement("p", {
-    className: "hidden truncate text-xs text-[var(--muted)] min-[1500px]:block"
+    className: "text-[13px] font-extrabold leading-snug text-[var(--primary)] [overflow-wrap:anywhere]"
   }, t("tagline")))), /* @__PURE__ */ React.createElement("nav", {
     "aria-label": "QOTA",
     className: `col-span-2 row-start-2 mt-2 grid ${registrato ? "grid-cols-5" : "grid-cols-3"} gap-1 justify-self-stretch rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-1 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0 lg:flex lg:justify-self-center`
@@ -4282,7 +4297,7 @@ function App() {
     onClick: () => registrato ? setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }) : apriAccesso()
   }, /* @__PURE__ */ React.createElement(Plus, {
     size: 18
-  })))), /* @__PURE__ */ React.createElement(Campo, {
+  }))))), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("mainMaterial"), tagProv("materiale"))
   }, /* @__PURE__ */ React.createElement("div", {
@@ -4303,7 +4318,7 @@ function App() {
     onClick: () => registrato ? setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }) : apriAccesso()
   }, /* @__PURE__ */ React.createElement(Plus, {
     size: 18
-  }))))))), /* @__PURE__ */ React.createElement("section", {
+  })))))), /* @__PURE__ */ React.createElement("section", {
     className: "rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-6"
   }, /* @__PURE__ */ React.createElement("h2", {
     className: "mb-4 flex items-center gap-2 text-[17px] font-extrabold"
@@ -4350,7 +4365,7 @@ function App() {
     onChange: (e) => { setOre(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, tempo: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("printMinutesShort")
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("printMinutesShort"), tagProv("tempo"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -5958,7 +5973,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.51")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.55")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5990,7 +6005,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.51"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.55"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
