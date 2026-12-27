@@ -126,6 +126,7 @@ var it = {
   provDefault: "Predefinito",
   provAuto: "Automatico",
   provManual: "Modificato a mano",
+  provManualShort: "A mano",
   provMissing: "Mancante",
   loadSliced: "Carica il file slicato",
   fileLoaded: "File caricato: ",
@@ -403,6 +404,11 @@ var it = {
   vatAndRecommended: "IVA e prezzi consigliati",
   vatRate: "Aliquota IVA (%)",
   saveInJobs: "Salva in Commesse",
+  saveQuoteHint: "Registrati per salvare questo preventivo",
+  saveQuoteTitle: "Salva questo preventivo",
+  benefitJobs: "Ritrovi le tue commesse quando vuoi",
+  benefitPrinters: "Salvi le tue stampanti e i tuoi filamenti",
+  quoteSaved: "Preventivo salvato in Commesse",
   recommendedByProgram: "Prezzo consigliato dal programma",
   recommendedSubtitle: "Include commissioni, costi reali e rischio scarti",
   breakEven: "Break-even",
@@ -491,6 +497,7 @@ var en = {
   provDefault: "Default",
   provAuto: "Automatic",
   provManual: "Edited manually",
+  provManualShort: "Manual",
   provMissing: "Missing",
   loadSliced: "Upload the sliced file",
   fileLoaded: "File loaded: ",
@@ -773,6 +780,11 @@ var en = {
   vatAndRecommended: "VAT & recommended prices",
   vatRate: "VAT rate (%)",
   saveInJobs: "Save to Jobs",
+  saveQuoteHint: "Sign up to save this quote",
+  saveQuoteTitle: "Save this quote",
+  benefitJobs: "Find your jobs whenever you want",
+  benefitPrinters: "Save your printers and filaments",
+  quoteSaved: "Quote saved in Jobs",
   recommendedByProgram: "Recommended price from the program",
   recommendedSubtitle: "Includes fees, real costs and scrap risk",
   breakEven: "Break-even",
@@ -861,6 +873,7 @@ var es = {
   provDefault: "Predeterminado",
   provAuto: "Automático",
   provManual: "Editado a mano",
+  provManualShort: "Manual",
   provMissing: "Falta",
   loadSliced: "Sube el archivo laminado",
   fileLoaded: "Archivo cargado: ",
@@ -1143,6 +1156,11 @@ var es = {
   vatAndRecommended: "IVA y precios recomendados",
   vatRate: "Tipo de IVA (%)",
   saveInJobs: "Guardar en Encargos",
+  saveQuoteHint: "Regístrate para guardar este presupuesto",
+  saveQuoteTitle: "Guarda este presupuesto",
+  benefitJobs: "Encuentra tus trabajos cuando quieras",
+  benefitPrinters: "Guardas tus impresoras y filamentos",
+  quoteSaved: "Presupuesto guardado en Trabajos",
   recommendedByProgram: "Precio recomendado por el programa",
   recommendedSubtitle: "Incluye comisiones, costes reales y riesgo de desechos",
   breakEven: "Break-even",
@@ -1231,6 +1249,7 @@ var fr = {
   provDefault: "Par défaut",
   provAuto: "Automatique",
   provManual: "Modifié à la main",
+  provManualShort: "Manuel",
   provMissing: "Manquant",
   loadSliced: "Charge le fichier tranché",
   fileLoaded: "Fichier chargé : ",
@@ -1513,6 +1532,11 @@ var fr = {
   vatAndRecommended: "TVA et prix conseillés",
   vatRate: "Taux de TVA (%)",
   saveInJobs: "Enregistrer dans Commandes",
+  saveQuoteHint: "Inscris-toi pour enregistrer ce devis",
+  saveQuoteTitle: "Enregistre ce devis",
+  benefitJobs: "Retrouve tes commandes quand tu veux",
+  benefitPrinters: "Enregistre tes imprimantes et filaments",
+  quoteSaved: "Devis enregistré dans Commandes",
   recommendedByProgram: "Prix conseillé par le programme",
   recommendedSubtitle: "Inclut commissions, coûts réels et risque de rebuts",
   breakEven: "Break-even",
@@ -1601,6 +1625,7 @@ var de = {
   provDefault: "Standard",
   provAuto: "Automatisch",
   provManual: "Manuell geändert",
+  provManualShort: "Manuell",
   provMissing: "Fehlt",
   loadSliced: "Geslicte Datei hochladen",
   fileLoaded: "Datei geladen: ",
@@ -1883,6 +1908,11 @@ var de = {
   vatAndRecommended: "MwSt. & empfohlene Preise",
   vatRate: "MwSt.-Satz (%)",
   saveInJobs: "In Aufträgen speichern",
+  saveQuoteHint: "Registriere dich, um dieses Angebot zu speichern",
+  saveQuoteTitle: "Dieses Angebot speichern",
+  benefitJobs: "Finde deine Aufträge jederzeit wieder",
+  benefitPrinters: "Speichere deine Drucker und Filamente",
+  quoteSaved: "Angebot in Aufträgen gespeichert",
   recommendedByProgram: "Vom Programm empfohlener Preis",
   recommendedSubtitle: "Enthält Gebühren, echte Kosten und Ausschussrisiko",
   breakEven: "Break-even",
@@ -1971,6 +2001,7 @@ var pt = {
   provDefault: "Predefinido",
   provAuto: "Automático",
   provManual: "Editado à mão",
+  provManualShort: "Manual",
   provMissing: "Em falta",
   loadSliced: "Carrega o ficheiro fatiado",
   fileLoaded: "Ficheiro carregado: ",
@@ -2253,6 +2284,11 @@ var pt = {
   vatAndRecommended: "IVA e preços recomendados",
   vatRate: "Taxa de IVA (%)",
   saveInJobs: "Guardar em Encomendas",
+  saveQuoteHint: "Regista-te para guardar este orçamento",
+  saveQuoteTitle: "Guarda este orçamento",
+  benefitJobs: "Encontras os teus trabalhos quando quiseres",
+  benefitPrinters: "Guardas as tuas impressoras e filamentos",
+  quoteSaved: "Orçamento guardado em Trabalhos",
   recommendedByProgram: "Preço recomendado pelo programa",
   recommendedSubtitle: "Inclui comissões, custos reais e risco de refugos",
   breakEven: "Break-even",
@@ -2706,7 +2742,7 @@ function Campo({ label, children, normale }) {
   return /* @__PURE__ */ React.createElement("label", {
     className: "block min-w-0"
   }, /* @__PURE__ */ React.createElement("span", {
-    className: normale ? "mb-1.5 flex min-h-[1.75rem] flex-nowrap items-center gap-x-2 text-sm font-medium text-slate-600" : labelCls
+    className: normale ? "mb-1.5 flex min-h-[1.75rem] flex-nowrap items-center gap-x-1.5 overflow-hidden text-sm font-medium text-slate-600 sm:gap-x-2" : labelCls
   }, label), children);
 }
 function Modale({ titolo, sottotitolo, chiudiLabel, onClose, children, larga, footer }) {
@@ -2996,7 +3032,7 @@ function App() {
   const [esitoImport, setEsitoImport] = useState(null);
   const ICONE_PROV = { "Dal file": "📄", "Stimato": "≈", "Scelta da te": "👤", "Predefinito": "⚙", "Modificato a mano": "✏️", "Mancante": "✕" };
   const CLS_PROV = { "Dal file": "bg-[#dff5e9] text-[#0b5c3f]", "Stimato": "bg-amber-100 text-amber-900", "Scelta da te": "bg-slate-200 text-slate-700", "Predefinito": "bg-slate-200 text-slate-700", "Automatico": "bg-slate-200 text-slate-700", "Modificato a mano": "bg-sky-100 text-sky-900", "Mancante": "bg-rose-100 text-rose-800" };
-  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", t({ "Dal file": "provFile", "Stimato": "provEstimated", "Scelta da te": "provChosen", "Predefinito": "provDefault", "Automatico": "provAuto", "Modificato a mano": "provManual", "Mancante": "provMissing" }[provenienza[nome]] || "provFile")) : null;
+  const tagProv = (nome) => provenienza[nome] ? React.createElement("span", { className: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold sm:px-2.5 sm:text-[11px] " + (CLS_PROV[provenienza[nome]] || "bg-[var(--surface-2)] text-slate-600") }, provenienza[nome] === "Dal file" ? "✓ " : provenienza[nome] === "Stimato" ? "≈ " : "", provenienza[nome] === "Modificato a mano" ? React.createElement(React.Fragment, null, React.createElement("span", { className: "sm:hidden" }, t("provManualShort")), React.createElement("span", { className: "hidden sm:inline" }, t("provManual"))) : t({ "Dal file": "provFile", "Stimato": "provEstimated", "Scelta da te": "provChosen", "Predefinito": "provDefault", "Automatico": "provAuto", "Mancante": "provMissing" }[provenienza[nome]] || "provFile")) : null;
   const [campiImportati, setCampiImportati] = useState([]);
   const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
@@ -3017,6 +3053,7 @@ function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authTab, setAuthTab] = useState("accedi");
   const [authErrori, setAuthErrori] = useState({});
+  const [authMotivo, setAuthMotivo] = useState(null);
   const [sonoAdmin, setSonoAdmin] = useState(false);
   const [profiliAdmin, setProfiliAdmin] = useState([]);
   const [adminMsg, setAdminMsg] = useState("");
@@ -3040,7 +3077,8 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "absolute -right-1 -top-2 opacity-30", style: { fontSize: "1.15em" } }, r.simbolo),
       /* @__PURE__ */ React.createElement("span", { className: "relative" }, (nome || chiave || "?").slice(0, 1).toUpperCase()));
   };
-  const apriAccesso = (scheda = "accedi") => {
+  const apriAccesso = (scheda = "accedi", motivo = null) => {
+    setAuthMotivo(motivo);
     setMenuAperto(null);
     setFormImp(null);
     setErroreImpostazioni(null);
@@ -3276,7 +3314,7 @@ function App() {
     localStorage.setItem("qota-esempi-" + utente.id, "zero");
     void salvaImpostazioniParziali({ esempiDecisione: "zero" });
     setMateriali([]); setStampanti([]); setBannerEsempi(false);
-    setVista("materiali");
+    setVista("costi");
     toast(t("startZero"));
   }
   async function persisti(collection, item) {
@@ -3302,6 +3340,30 @@ function App() {
     }
   }
   const esito = (salvato, okMsg) => salvato ? toast(okMsg) : toast(`${okMsg} (${t("sessionOnly")})`, "err");
+  const preventivoInAttesaRef = useRef(false);
+  async function salvaPreventivoOra(preventivo) {
+    const { item, salvato } = await persisti("commesse", preventivo);
+    if (salvato) setCommesse((l) => l.some((x) => x.id === item.id) ? l : [item, ...l]);
+    return salvato;
+  }
+  useEffect(() => {
+    if (!utente || preventivoInAttesaRef.current) return;
+    let preventivo = null;
+    try { preventivo = JSON.parse(localStorage.getItem("qota-preventivo-in-attesa") || "null"); } catch {}
+    if (!preventivo) return;
+    preventivoInAttesaRef.current = true;
+    try { localStorage.removeItem("qota-preventivo-in-attesa"); } catch {}
+    (async () => {
+      await caricamentoRef.current?.catch(() => { return; });
+      const salvato = await salvaPreventivoOra(preventivo);
+      if (salvato) { setVista("commesse"); toast(t("quoteSaved")); }
+      else {
+        try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
+        preventivoInAttesaRef.current = false;
+        toast(t("errGeneric"), "err");
+      }
+    })();
+  }, [utente?.id]);
   function persistiImpostazioni(ottieniValori) {
     const operazione = codaSalvataggiRef.current.then(async () => {
       await caricamentoRef.current?.catch(() => {
@@ -3619,7 +3681,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.59):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.61):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5125,7 +5187,8 @@ function App() {
     type: "button",
     className: "mt-5 flex min-h-[62px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--primary)] px-5 py-3.5 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(39,42,48,0.65)] transition hover:bg-[var(--primary-dark)] disabled:cursor-not-allowed disabled:opacity-40",
     disabled: datiIncompleti(),
-    onClick: () => registrato ? setFormComm({
+    onClick: () => {
+      const preventivo = {
       id: uid(),
       cliente: "",
       pezzo: pezzo || t("printedPiece"),
@@ -5146,7 +5209,16 @@ function App() {
       aliquotaIva: imp.iva,
       modalitaPrezzo,
       margineTargetPerc: modalitaPrezzo === "margine" ? margineTarget : undefined
-    }) : apriAccesso("registrati")
+      };
+      if (registrato) {
+        if (busy) return;
+        setBusy(true);
+        void salvaPreventivoOra(preventivo).then((salvato) => { setBusy(false); if (salvato) toast(t("quoteSaved")); else toast(t("errGeneric"), "err"); });
+      } else {
+        try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
+        apriAccesso("registrati", "salva");
+      }
+    }
   }, registrato ? /* @__PURE__ */ React.createElement(Bookmark, {
     size: 23,
     className: "shrink-0 text-[var(--accent)]"
@@ -5155,7 +5227,9 @@ function App() {
     className: "shrink-0 text-[var(--accent)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("saveInJobs"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid min-w-0 gap-5" },
+  }, t("saveInJobs")), !registrato && /* @__PURE__ */ React.createElement("p", {
+    className: "mt-2 text-center text-[13px] font-semibold text-[var(--muted)]"
+  }, t("saveQuoteHint"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid min-w-0 gap-5" },
   /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
     /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4" },
       /* @__PURE__ */ React.createElement(AvatarUtente, { classe: "h-16 w-16 text-2xl" }),
@@ -6011,7 +6085,7 @@ function App() {
   }) : /* @__PURE__ */ React.createElement(Lock, {
     size: 15
   }), " ", t("importJson")))))), pannello === "accesso" && /* @__PURE__ */ React.createElement(Modale, {
-    titolo: authTab === "registrati" ? t("authCreate") : t("authLogin"),
+    titolo: authMotivo === "salva" ? t("saveQuoteTitle") : authTab === "registrati" ? t("authCreate") : t("authLogin"),
     chiudiLabel: t("close"),
     onClose: () => { if (!authBusy) setPannello(null); }
   }, /* @__PURE__ */ React.createElement("div", { className: "grid gap-4" },
@@ -6029,7 +6103,10 @@ function App() {
       /* @__PURE__ */ React.createElement("span", { className: "h-px flex-1 bg-[var(--line)]" }),
       /* @__PURE__ */ React.createElement("span", { className: "text-xs font-bold uppercase tracking-wide text-[var(--muted)]" }, t("orEmail")),
       /* @__PURE__ */ React.createElement("span", { className: "h-px flex-1 bg-[var(--line)]" })),
-    authTab === "registrati" && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-slate-700" }, t("accountBenefit")),
+    authMotivo === "salva" ? /* @__PURE__ */ React.createElement("ul", { className: "grid gap-1.5 text-sm font-semibold text-slate-700" },
+      /* @__PURE__ */ React.createElement("li", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[11px] font-extrabold text-[var(--primary)]", "aria-hidden": true }, "✓"), t("benefitJobs")),
+      /* @__PURE__ */ React.createElement("li", { className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[11px] font-extrabold text-[var(--primary)]", "aria-hidden": true }, "✓"), t("benefitPrinters")))
+    : authTab === "registrati" && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-slate-700" }, t("accountBenefit")),
     /* @__PURE__ */ React.createElement("form", {
       className: "grid gap-3", noValidate: true,
       onSubmit: (e) => { e.preventDefault(); if (authTab === "registrati") void registrati(); else void accedi(); }
@@ -6147,7 +6224,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.59")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.61")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -6179,7 +6256,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.59"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.61"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
