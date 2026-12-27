@@ -242,6 +242,8 @@ var it = {
   newPrinter: "Nuova stampante",
   createNewPrinter: "＋ Crea nuova stampante",
   createNewMaterial: "＋ Crea nuovo materiale",
+  missingFieldsTitle: "⚠ Preventivo non calcolabile",
+  missingFieldsText: "Mancano: {fields}. Compila questi campi, altrimenti costi e prezzo restano a zero.",
   noPrinters: "Nessuna stampante.",
   power: "Potenza",
   hourlyCost: "Costo orario",
@@ -620,6 +622,8 @@ var en = {
   newPrinter: "New printer",
   createNewPrinter: "＋ Create new printer",
   createNewMaterial: "＋ Create new material",
+  missingFieldsTitle: "⚠ Quote cannot be calculated",
+  missingFieldsText: "Missing: {fields}. Fill in these fields, otherwise costs and price stay at zero.",
   noPrinters: "No printers.",
   power: "Power",
   hourlyCost: "Hourly cost",
@@ -998,6 +1002,8 @@ var es = {
   newPrinter: "Nueva impresora",
   createNewPrinter: "＋ Crear nueva impresora",
   createNewMaterial: "＋ Crear nuevo material",
+  missingFieldsTitle: "⚠ Presupuesto no calculable",
+  missingFieldsText: "Faltan: {fields}. Completa estos campos, si no los costes y el precio quedan a cero.",
   noPrinters: "Sin impresoras.",
   power: "Potencia",
   hourlyCost: "Coste por hora",
@@ -1376,6 +1382,8 @@ var fr = {
   newPrinter: "Nouvelle imprimante",
   createNewPrinter: "＋ Créer une imprimante",
   createNewMaterial: "＋ Créer un matériau",
+  missingFieldsTitle: "⚠ Devis non calculable",
+  missingFieldsText: "Manquant : {fields}. Remplis ces champs, sinon les coûts et le prix restent à zéro.",
   noPrinters: "Aucune imprimante.",
   power: "Puissance",
   hourlyCost: "Coût horaire",
@@ -1754,6 +1762,8 @@ var de = {
   newPrinter: "Neuer Drucker",
   createNewPrinter: "＋ Neuen Drucker erstellen",
   createNewMaterial: "＋ Neues Material erstellen",
+  missingFieldsTitle: "⚠ Angebot nicht berechenbar",
+  missingFieldsText: "Fehlt: {fields}. Fülle diese Felder aus, sonst bleiben Kosten und Preis bei null.",
   noPrinters: "Keine Drucker.",
   power: "Leistung",
   hourlyCost: "Kosten pro Stunde",
@@ -2132,6 +2142,8 @@ var pt = {
   newPrinter: "Nova impressora",
   createNewPrinter: "＋ Criar nova impressora",
   createNewMaterial: "＋ Criar novo material",
+  missingFieldsTitle: "⚠ Orçamento não calculável",
+  missingFieldsText: "Falta: {fields}. Preenche estes campos, senão os custos e o preço ficam a zero.",
   noPrinters: "Sem impressoras.",
   power: "Potência",
   hourlyCost: "Custo por hora",
@@ -3715,7 +3727,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.63):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.65):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3748,6 +3760,7 @@ function App() {
   }
   const materiale = materiali.find((m) => m.id === matId) ?? materiali[0];
   const stampante = stampanti.find((s) => s.id === stampId) ?? stampanti[0];
+  const campiMancanti = [!stampante ? t("printer") : "", !materiale ? t("mainMaterial") : "", !(Number(peso) > 0) ? t("rowWeight") : "", !((Number(ore) || 0) * 60 + (Number(minuti) || 0) > 0) ? t("printTime") : "", !(Number(quantita) > 0) ? t("quantity") : ""].filter(Boolean);
   const calc = (() => {
     const oreTot = Math.max(0, ore) + Math.max(0, minuti) / 60;
     const costoMat = materiale ? (Math.max(0, peso) + Math.max(0, spurgo)) / 1000 * materiale.prezzoKg : 0;
@@ -4374,7 +4387,10 @@ function App() {
         caricaFileSlicer(f);
       e.target.value = "";
     }
-  })), slicerNotifiche.length > 0 && /* @__PURE__ */ React.createElement("div", {
+  })), campiMancanti.length > 0 && /* @__PURE__ */ React.createElement("div", {
+    role: "alert",
+    className: "rounded-2xl border-2 border-rose-400 bg-rose-50 px-4 py-3 text-rose-950 shadow-sm"
+  }, /* @__PURE__ */ React.createElement("p", { className: "text-[15px] font-extrabold" }, t("missingFieldsTitle")), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5 text-sm font-semibold" }, t("missingFieldsText", { fields: campiMancanti.join(", ") }))), slicerNotifiche.length > 0 && /* @__PURE__ */ React.createElement("div", {
     className: "grid gap-2"
   }, slicerNotifiche.map((n, i) => /* @__PURE__ */ React.createElement("div", {
     key: i,
@@ -5267,8 +5283,8 @@ function App() {
     className: "shrink-0 text-[var(--accent)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("saveInJobs")), !registrato && /* @__PURE__ */ React.createElement("p", {
-    className: "mt-2 text-center text-[13px] font-semibold text-[var(--muted)]"
+  }, t("saveInJobs")), !registrato && /* @__PURE__ */ React.createElement("span", {
+    className: "ml-2 border-l border-white/30 pl-4 text-left text-[13px] font-semibold leading-snug text-slate-100"
   }, t("saveQuoteHint"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid min-w-0 gap-5" },
   /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
     /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4" },
@@ -6264,7 +6280,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.63")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.65")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -6296,7 +6312,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.63"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.65"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
