@@ -3459,16 +3459,45 @@ var SB_URL = "https://vbawpdsxtdbgnkcporgy.supabase.co";
 var SB_KEY = "sb_publishable_6iZ3aNC59E7LJ3TtyqRCAQ_jtbiQj72";
 function sbSessione() { try { return JSON.parse(localStorage.getItem("qota-session") || "null"); } catch { return null; } }
 function sbSalvaSessione(sess) { if (sess && sess.access_token) localStorage.setItem("qota-session", JSON.stringify(sess)); else localStorage.removeItem("qota-session"); }
-async function sbFetch(path, opts = {}) {
+let sbRinnovoInCorso = null;
+async function sbRinnovaSessione() {
   const sess = sbSessione();
+  if (!sess?.refresh_token) return null;
+  if (!sbRinnovoInCorso) sbRinnovoInCorso = (async () => {
+    try {
+      const r = await fetch(SB_URL + "/auth/v1/token?grant_type=refresh_token", { method: "POST",
+        headers: { apikey: SB_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: sess.refresh_token }) });
+      const data = await r.json().catch(() => null);
+      if (!r.ok || !data?.access_token) return null;
+      const nuova = { ...sess, ...data, user: data.user || sess.user };
+      sbSalvaSessione(nuova);
+      return nuova;
+    } catch { return null; } finally { sbRinnovoInCorso = null; }
+  })();
+  return sbRinnovoInCorso;
+}
+async function sbSessioneValida() {
+  let sess = sbSessione();
+  if (sess?.access_token && sess.expires_at && sess.expires_at * 1000 < Date.now() + 60000 && sess.refresh_token)
+    sess = (await sbRinnovaSessione()) || sess;
+  return sess;
+}
+async function sbFetch(path, opts = {}, riprovato = false) {
+  const sess = path.startsWith("/auth/") ? sbSessione() : await sbSessioneValida();
   const r = await fetch(SB_URL + path, { ...opts, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(sess?.access_token ? { Authorization: "Bearer " + sess.access_token } : {}), ...(opts.headers || {}) } });
   const txt = await r.text();
   let data = null; try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
-  if (!r.ok) throw new Error(data?.msg || data?.message || data?.error_description || ("Errore " + r.status));
+  if (!r.ok) {
+    if (r.status === 401 && !ripovatoSafe(ripovato) && sess?.refresh_token && await sbRinnovaSessione())
+      return sbFetch(path, opts, true);
+    throw new Error(data?.msg || data?.message || data?.error_description || ("Errore " + r.status));
+  }
   return data;
 }
+function ripovatoSafe(v) { return !!v; }
 async function api(action, args) {
-  const sess = sbSessione();
+  const sess = await sbSessioneValida();
   const tabella = "qota_" + String(args.collection || "items");
   if (sess?.access_token && sess?.user?.id) {
     if (action === "records.list") {
@@ -4042,25 +4071,26 @@ function App() {
     const caricamento = (async () => {
       if (!utente) { setMateriali(demoMateriali); setStampanti(demoStampanti); setCommesse(demoCommesse); impIdRef.current = null; }
       try {
-        const [m, p, j, s] = await Promise.all([
+        const esiti = await Promise.allSettled([
           api("records.list", { collection: "materiali" }),
           api("records.list", { collection: "stampanti" }),
           api("records.list", { collection: "commesse" }),
           api("records.list", { collection: "impostazioni" })
         ]);
+        const [m, p, j, s] = esiti.map((e) => e.status === "fulfilled" ? e.value : { records: null });
         const decisioneEsempi = utente ? localStorage.getItem("qota-esempi-" + utente.id) : null;
         if (m.records?.length)
           setMateriali(m.records.map((r) => ({ ...r.value, id: r.id })));
-        else if (utente)
+        else if (utente && m.records)
           setMateriali([]);
         if (p.records?.length)
           setStampanti(p.records.map((r) => ({ ...r.value, id: r.id })));
-        else if (utente)
+        else if (utente && p.records)
           setStampanti([]);
         setBannerEsempi(!!utente && !m.records?.length && !p.records?.length && !decisioneEsempi);
         if (j.records?.length)
           setCommesse(j.records.map((r) => ({ ...r.value, id: r.id })));
-        else if (utente)
+        else if (utente && j.records)
           setCommesse([]);
         if (s.records?.length) {
           const ordinati = [...s.records].sort((a, b) => String(b.updated_at || b.created_at || "").localeCompare(String(a.updated_at || a.created_at || "")));
@@ -4118,8 +4148,8 @@ function App() {
       }
       await api("records.replace", { collection, id: item.id, value: stripId(item) });
       return { item, salvato: true };
-    } catch {
-      return { item: isLocal(item.id) && item.id.startsWith("demo-") ? { ...item, id: uid() } : item, salvato: false };
+    } catch (e) {
+      return { item: isLocal(item.id) && item.id.startsWith("demo-") ? { ...item, id: uid() } : item, salvato: false, errore: e?.message || "" };
     }
   }
   async function eliminaRemoto(collection, id) {
@@ -4135,9 +4165,9 @@ function App() {
   const esito = (salvato, okMsg) => salvato ? toast(okMsg) : toast(`${okMsg} (${t("sessionOnly")})`, "err");
   const preventivoInAttesaRef = useRef(false);
   async function salvaPreventivoOra(preventivo) {
-    const { item, salvato } = await persisti("commesse", preventivo);
-    if (salvato) setCommesse((l) => l.some((x) => x.id === item.id) ? l : [item, ...l]);
-    return salvato;
+    const { item, salvato, errore } = await persisti("commesse", preventivo);
+    if (salvato) { setCommesse((l) => l.some((x) => x.id === item.id) ? l : [item, ...l]); setDettaglioId(item.id); }
+    return { salvato, errore };
   }
   useEffect(() => {
     if (!utente || preventivoInAttesaRef.current) return;
@@ -4148,7 +4178,7 @@ function App() {
     try { localStorage.removeItem("qota-preventivo-in-attesa"); } catch {}
     (async () => {
       await caricamentoRef.current?.catch(() => { return; });
-      const salvato = await salvaPreventivoOra(preventivo);
+      const { salvato } = await salvaPreventivoOra(preventivo);
       if (salvato) { setVista("commesse"); toast(t("quoteSaved")); }
       else {
         try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
@@ -4503,7 +4533,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.76):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.77):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -6485,7 +6515,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       } else if (registrato) {
         if (busy) return;
         setBusy(true);
-        void salvaPreventivoOra(preventivo).then((salvato) => { setBusy(false); if (salvato) toast(t("quoteSaved")); else toast(t("errGeneric"), "err"); });
+        void salvaPreventivoOra(preventivo).then(({ salvato, errore }) => { setBusy(false); if (salvato) { toast(t("quoteSaved")); setVista("commesse"); } else toast(t("errGeneric") + (errore ? ": " + errore : ""), "err"); });
       } else {
         try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
         apriAccesso("registrati", "salva");
@@ -7361,7 +7391,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.76")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.77")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -7393,7 +7423,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.76"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.77"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
