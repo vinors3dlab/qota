@@ -4289,6 +4289,7 @@ function App() {
   const [mostraFiltri, setMostraFiltri] = useState(false);
   const [dettaglioMobile, setDettaglioMobile] = useState(false);
   const [menuDett, setMenuDett] = useState(false);
+  const [menuStato, setMenuStato] = useState(false);
   const [formDett, setFormDett] = useState(null);
   const [formIntestazione, setFormIntestazione] = useState(null);
   const [editorForm, setEditorForm] = useState(null);
@@ -4970,7 +4971,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.82.0):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.82.1):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5871,12 +5872,21 @@ function App() {
         h("div", { className: "min-w-0 flex-1 basis-48" },
           h("h2", { className: "text-lg font-extrabold leading-snug [overflow-wrap:anywhere]" }, nonInd(p.pezzo)),
           p.numero ? h("p", { className: "mt-0.5 text-sm text-[var(--muted)]" }, "N. " + p.numero) : null),
-        h("label", { className: "relative flex items-center", title: t("changeStatus") },
-          h("select", { className: `cursor-pointer appearance-none rounded-full border-0 py-2 pl-4 pr-9 text-sm font-extrabold ${statoCls(p.stato)}`, value: p.stato,
-            onChange: (e) => cambiaStato(conPreventivo(c, { ...p, stato: e.target.value }), e.target.value),
-            "aria-label": `${t("changeStatus")}: ${p.pezzo}` },
-            STATI.map((x) => h("option", { key: x, value: x }, statoLabel(x)))),
-          h("span", { className: "pointer-events-none absolute right-3 text-sm font-extrabold", "aria-hidden": "true" }, "▾")),
+        h("div", { className: "relative" },
+          h("button", { type: "button", title: t("changeStatus"), "aria-haspopup": "listbox", "aria-expanded": menuStato,
+            "aria-label": `${t("changeStatus")}: ${p.pezzo}`,
+            className: `flex cursor-pointer items-center gap-2 rounded-full py-2 pl-4 pr-3 text-sm font-extrabold transition hover:brightness-95 ${statoCls(p.stato)}`,
+            onClick: () => { setMenuStato(!menuStato); setMenuDett(false); } },
+            statoLabel(p.stato),
+            h("span", { className: "text-xs", "aria-hidden": "true" }, menuStato ? "▴" : "▾")),
+          menuStato ? h("div", { className: "fixed inset-0 z-20", onClick: () => setMenuStato(false) }) : null,
+          menuStato ? h("div", { role: "listbox", className: "absolute right-0 z-30 mt-2 min-w-48 rounded-2xl border border-[var(--line)] bg-white p-1.5 shadow-xl" },
+            STATI.map((x) => h("button", { key: x, type: "button", role: "option", "aria-selected": x === p.stato,
+              className: "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-slate-50 " + (x === p.stato ? "bg-[var(--primary-soft)] font-extrabold" : "font-medium"),
+              onClick: () => { setMenuStato(false); if (x !== p.stato) cambiaStato(conPreventivo(c, { ...p, stato: x }), x); } },
+              h("span", { className: "h-2.5 w-2.5 shrink-0 rounded-full", style: { background: { "In attesa": "#fbbf24", Confermata: "#d97706", "In stampa": "#0ea5e9", Completata: "#10b981", Consegnata: "#63d6a4", Annullata: "#f43f5e" }[x] } }),
+              h("span", { className: "flex-1" }, statoLabel(x)),
+              x === p.stato ? h("span", { "aria-hidden": "true" }, "✓") : null))) : null),
         h("div", { className: "relative" },
           h("button", { type: "button", className: btnGhost, "aria-label": t("details"), "aria-expanded": menuDett, onClick: () => setMenuDett(!menuDett) }, "⋯"),
           menuDett && h("div", { className: "absolute right-0 top-full z-50 mt-2 w-52 rounded-2xl border border-[var(--line)] bg-white p-1.5 shadow-xl" },
@@ -8086,7 +8096,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.82.0")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.82.1")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -8118,7 +8128,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.82.0"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.82.1"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
