@@ -23,6 +23,10 @@
   --ok:#24966b;
 }
 html{background:var(--bg)}
+.qota-commesse-grid{display:grid;gap:1rem;width:100%}
+@media(min-width:1000px){.qota-commesse-grid{grid-template-columns:380px minmax(0,1fr)}}
+.qota-dettaglio{width:100%;min-width:0}
+@media(min-width:1000px){.qota-dettaglio{position:sticky;top:6rem}}
 html,body{overflow-x:hidden;max-width:100%}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}
 input,select,textarea,button{font:inherit}
@@ -4389,7 +4393,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.73):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.74):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -4753,7 +4757,7 @@ function App() {
     const colori = (Array.isArray(p.colori) ? p.colori : []).filter((x) => String(x.nome || "").trim());
     const coloreHtml = colori.map((x) => `${x.campione ? `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #ccc;background:${escHtml(x.campione)};vertical-align:-1px;margin-right:5px"></span>` : ""}${escHtml(x.nome)}`).join(" · ");
     const validita = p.validita || (Number(it.validitaGiorni) > 0 && p.data ? new Date(new Date(String(p.data).slice(0, 10) + "T00:00").getTime() + Number(it.validitaGiorni) * 86400000).toISOString().slice(0, 10) : "");
-    return `<div style="font-family:Arial,sans-serif;color:#272a30;max-width:720px;margin:0 auto;padding:24px">
+    return `<div style="font-family:Arial,sans-serif;color:#272a30;width:100%;box-sizing:border-box;padding:24px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:4px solid #63d6a4;padding-bottom:16px">
         <div>${it.logo ? `<img src="${it.logo}" alt="" style="max-height:64px;max-width:200px;object-fit:contain">` : ""}<div style="font-size:22px;font-weight:800;margin-top:6px">${escHtml(nome || imp.nomeLab || "QOTA")}</div>
         ${righeInt.length ? `<div style="color:#555;font-size:13px;line-height:1.5">${righeInt.map(escHtml).join("<br>")}</div>` : ""}</div>
@@ -4837,7 +4841,7 @@ function App() {
     const esempio = commesse[0] || { id: "esempio", preventivo: { numero: "2026-001", data: oggiIso(), cliente: "Pippo", pezzo: "PLA-SupPCAsusV2", materiale: "PLA Nero Opaco", quantita: 1, prezzo: 16.24, aliquotaIva: imp.iva, ivaAttiva: true, colori: [{ nome: "[colore]", campione: "" }], finitura: "[finitura]" } };
     const card = "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm";
     return h("div", { className: "fixed inset-0 z-50 overflow-y-auto bg-[var(--bg)]", role: "dialog", "aria-modal": "true", "aria-label": t("quoteHeader") },
-      h("div", { className: "mx-auto max-w-[1600px] px-4 py-5 pb-16" },
+      h("div", { className: "w-full px-4 py-5 pb-16" },
         h("div", { className: "mb-5 flex flex-wrap items-center gap-3" },
           h("button", { type: "button", className: btnGhost, onClick: esci }, "← ", t("backLabel")),
           h("h1", { className: "text-2xl font-extrabold" }, t("quoteHeader"))),
@@ -5164,7 +5168,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "fixed inset-0 z-30 cursor-default",
     onClick: () => setMenuAperto(null)
   }), /* @__PURE__ */ React.createElement("div", {
-    className: "relative z-40 mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 lg:grid-cols-[1fr_auto_1fr]"
+    className: "relative z-40 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-2 lg:grid-cols-[1fr_auto_1fr]"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "col-start-1 row-start-1 flex min-w-0 items-center gap-3 justify-self-start"
   }, /* @__PURE__ */ React.createElement("div", {
@@ -5366,7 +5370,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     type: "button", role: "menuitem", className: menuItemCls + " text-rose-700",
     onClick: () => { setMenuAperto(null); void logout(); }
   }, /* @__PURE__ */ React.createElement(LogOut, { size: 18, className: "shrink-0 text-rose-600" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, t("logout"))))))))), /* @__PURE__ */ React.createElement("main", {
-    className: "mx-auto max-w-[1600px] px-4 py-5 pb-24"
+    className: "w-full px-4 py-5 pb-24"
   }, bannerEsempi && /* @__PURE__ */ React.createElement("section", { className: "mb-5 rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm" },
     /* @__PURE__ */ React.createElement("h2", { className: "text-lg font-extrabold" }, t("examplesTitle")),
     /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-slate-700" }, t("examplesText")),
@@ -6683,7 +6687,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   commesseFiltrate.length === 0 && h("div", { className: "flex flex-wrap items-center gap-3 rounded-3xl border border-dashed border-[var(--line)] bg-white px-5 py-4" },
     h("p", { className: "text-sm text-[var(--muted)]" }, commesse.length === 0 ? t("noJobs") : t("noResults")),
     commesse.length > 0 && h("button", { type: "button", className: btnGhost, onClick: () => { setCercaComm(""); setFiltroStato("Tutte"); } }, t("resetFilters"))),
-  commesseFiltrate.length > 0 && h("div", { className: "grid items-start gap-4 min-[1000px]:grid-cols-[380px_minmax(0,1fr)]" },
+  commesseFiltrate.length > 0 && h("div", { className: "qota-commesse-grid items-start" },
     h("div", { className: "grid gap-3" }, commesseFiltrate.map((c) => {
       const p = prevDi(c);
       const selId = (commesseFiltrate.find((x) => x.id === dettaglioId) || commesseFiltrate[0] || {}).id;
@@ -6699,7 +6703,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
           h("p", { className: "mono shrink-0 font-extrabold" }, fmt(Number(p.prezzo) || 0))),
         p.scadenza ? h("p", { className: "mt-1 text-xs text-[var(--muted)]" }, t("deadline") + " " + fmtData(p.scadenza)) : null);
     })),
-    h("div", { className: "hidden min-[1000px]:sticky min-[1000px]:top-24 min-[1000px]:block" },
+    h("div", { className: "qota-dettaglio hidden min-[1000px]:block" },
       pannelloDettaglio(commesseFiltrate.find((x) => x.id === dettaglioId) || commesseFiltrate[0] || null, false)))))),
   formMat && registrato && /* @__PURE__ */ React.createElement(Modale, {
     titolo: materiali.some((m) => m.id === formMat.id) ? t("editMaterial") : t("newMaterial"),
@@ -7249,7 +7253,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.73")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.74")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -7278,10 +7282,10 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       a();
     }
   }, conferma.confermaLabel || t("confirm")))), /* @__PURE__ */ React.createElement("footer", {
-    className: "mx-auto max-w-[1600px] px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
+    className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.73"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.74"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
