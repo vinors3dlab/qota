@@ -4533,7 +4533,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.78):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.79):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -4895,7 +4895,7 @@ function App() {
       it.piva ? `${t("vatNumber")}: ${it.piva}` : "", it.cf ? `${t("taxCode")}: ${it.cf}` : "",
       it.email, it.telefono, it.sito].filter((x) => String(x || "").trim());
     const colori = (Array.isArray(p.colori) ? p.colori : []).filter((x) => String(x.nome || "").trim());
-    const coloreHtml = colori.map((x) => `${x.campione ? `<span style="display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #ccc;background:${escHtml(x.campione)};vertical-align:-1px;margin-right:5px"></span>` : ""}${escHtml(x.nome)}`).join(" · ");
+    const coloreHtml = colori.map((x) => escHtml(x.nome)).join(" · ");
     const validita = p.validita || (Number(it.validitaGiorni) > 0 && p.data ? new Date(new Date(String(p.data).slice(0, 10) + "T00:00").getTime() + Number(it.validitaGiorni) * 86400000).toISOString().slice(0, 10) : "");
     return `<div style="font-family:Arial,sans-serif;color:#272a30;width:100%;box-sizing:border-box;padding:24px">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:4px solid #63d6a4;padding-bottom:16px">
@@ -5130,15 +5130,14 @@ function App() {
           campoComm(t("client") + " *", inputComm(f.cliente, (v) => set("cliente", v))),
           campoComm(t("whatPrint") + " *", inputComm(f.pezzo, (v) => set("pezzo", v))),
           campoComm(t("quantity") + " *", inputComm(f.quantita, (v) => set("quantita", v), { type: "number", min: "1" })),
-          campoComm(t("totalVatIncl") + " *", inputComm(f.prezzo, (v) => set("prezzo", v), { type: "number", min: "0", step: "0.01" })),
-          campoComm(t("deliveryDate"), inputComm(f.scadenza, (v) => set("scadenza", v), { type: "date" }))),
-        h("div", { className: "grid gap-2" },
-          colori.map((x, i) => h("div", { key: i, className: "flex flex-wrap items-end gap-2" },
-            h("div", { className: "min-w-40 flex-1" }, campoComm(t("modelColor"), inputComm(x.nome, (v) => setColore(i, "nome", v)))),
-            h("label", { className: "flex items-center gap-2 text-sm font-medium text-[var(--muted)]" }, t("colorSample"),
-              h("input", { type: "color", className: "h-10 w-12 cursor-pointer rounded-lg border border-[var(--line)] bg-white p-1", value: x.campione || "#63d6a4", onChange: (e) => setColore(i, "campione", e.target.value) })),
-            colori.length > 1 ? h("button", { type: "button", className: btnGhost, "aria-label": t("remove"), onClick: () => set("colori", colori.filter((_, j) => j !== i)) }, h(Trash2, { size: 15 })) : null)),
-          h("div", null, h("button", { type: "button", className: btnGhost, onClick: () => set("colori", [...colori, { nome: "", campione: "" }]) }, h(Plus, { size: 15 }), " ", t("addColor")))),
+          campoComm(t("totalVatIncl") + " *", inputComm(f.prezzo, (v) => set("prezzo", v), { type: "number", min: "0", step: "0.01" }))),
+        h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" },
+          campoComm(t("deliveryDate"), inputComm(f.scadenza, (v) => set("scadenza", v), { type: "date" })),
+          h("div", { className: "grid content-start gap-2" },
+            colori.map((x, i) => h("div", { key: i, className: "flex items-end gap-2" },
+              h("div", { className: "min-w-0 flex-1" }, campoComm(i === 0 ? t("modelColor") : t("modelColor") + " " + (i + 1), inputComm(x.nome, (v) => setColore(i, "nome", v)))),
+              colori.length > 1 ? h("button", { type: "button", className: btnGhost, "aria-label": t("remove"), onClick: () => set("colori", colori.filter((_, j) => j !== i)) }, h(Trash2, { size: 15 })) : null)),
+            h("div", null, h("button", { type: "button", className: "text-sm font-semibold text-[var(--muted)] underline", onClick: () => set("colori", [...colori, { nome: "", campione: "" }]) }, "+ ", t("addColor"))))),
         h("details", { className: "rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/50 p-4" },
           h("summary", { className: "cursor-pointer font-extrabold" }, t("addMore")),
           h("div", { className: "mt-3 grid gap-3" },
@@ -5177,11 +5176,12 @@ function App() {
         h("div", { className: "min-w-0 flex-1 basis-48" },
           h("h2", { className: "text-lg font-extrabold leading-snug [overflow-wrap:anywhere]" }, nonInd(p.pezzo)),
           p.numero ? h("p", { className: "mt-0.5 text-sm text-[var(--muted)]" }, "N. " + p.numero) : null),
-        h("label", { className: "flex items-center", title: t("changeStatus") },
-          h("select", { className: `cursor-pointer appearance-none rounded-full border-0 px-4 py-2 text-sm font-extrabold ${statoCls(p.stato)}`, value: p.stato,
+        h("label", { className: "relative flex items-center", title: t("changeStatus") },
+          h("select", { className: `cursor-pointer appearance-none rounded-full border-0 py-2 pl-4 pr-9 text-sm font-extrabold ${statoCls(p.stato)}`, value: p.stato,
             onChange: (e) => cambiaStato(conPreventivo(c, { ...p, stato: e.target.value }), e.target.value),
             "aria-label": `${t("changeStatus")}: ${p.pezzo}` },
-            STATI.map((x) => h("option", { key: x, value: x }, statoLabel(x))))),
+            STATI.map((x) => h("option", { key: x, value: x }, statoLabel(x)))),
+          h("span", { className: "pointer-events-none absolute right-3 text-sm font-extrabold", "aria-hidden": "true" }, "▾")),
         h("div", { className: "relative" },
           h("button", { type: "button", className: btnGhost, "aria-label": t("details"), "aria-expanded": menuDett, onClick: () => setMenuDett(!menuDett) }, "⋯"),
           menuDett && h("div", { className: "absolute right-0 top-full z-50 mt-2 w-52 rounded-2xl border border-[var(--line)] bg-white p-1.5 shadow-xl" },
@@ -7389,7 +7389,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.78")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.79")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -7421,7 +7421,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.78"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.79"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
