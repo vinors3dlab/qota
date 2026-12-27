@@ -400,6 +400,14 @@ var it = {
   prepareQuote: "Prepara preventivo",
   downloadPdf: "Scarica PDF",
   backLabel: "Indietro",
+  quoteDescription: "Descrizione dettagliata",
+  clientAddress: "Indirizzo cliente",
+  referenceLabel: "Riferimento",
+  dimensionsLabel: "Dimensioni",
+  discountPerc: "Sconto (%)",
+  shippingCost: "Spedizione / consegna (€)",
+  unitPriceLabel: "Prezzo unitario (IVA incl.)",
+  vatRateLabel: "Aliquota IVA (%)",
   marginHighWarning: "Attenzione: margine {n}% significa ricarico di circa {r}% sul costo. Se volevi un ricarico, usa le fasce qui sotto.",
   completeLabel: "Completa",
   toComplete: "Da completare",
@@ -886,6 +894,14 @@ var en = {
   prepareQuote: "Prepare quote",
   downloadPdf: "Download PDF",
   backLabel: "Back",
+  quoteDescription: "Detailed description",
+  clientAddress: "Client address",
+  referenceLabel: "Reference",
+  dimensionsLabel: "Dimensions",
+  discountPerc: "Discount (%)",
+  shippingCost: "Shipping / delivery (€)",
+  unitPriceLabel: "Unit price (VAT incl.)",
+  vatRateLabel: "VAT rate (%)",
   marginHighWarning: "Warning: a {n}% margin means about {r}% markup on cost. If you meant a markup, use the tiers below.",
   completeLabel: "Complete",
   toComplete: "To complete",
@@ -1372,6 +1388,14 @@ var es = {
   prepareQuote: "Preparar presupuesto",
   downloadPdf: "Descargar PDF",
   backLabel: "Atrás",
+  quoteDescription: "Descripción detallada",
+  clientAddress: "Dirección del cliente",
+  referenceLabel: "Referencia",
+  dimensionsLabel: "Dimensiones",
+  discountPerc: "Descuento (%)",
+  shippingCost: "Envío / entrega (€)",
+  unitPriceLabel: "Precio unitario (IVA incl.)",
+  vatRateLabel: "Tipo de IVA (%)",
   marginHighWarning: "Atención: un margen del {n}% es un recargo de ~{r}% sobre el coste. Si querías recargo, usa las franjas.",
   completeLabel: "Completo",
   toComplete: "Por completar",
@@ -1858,6 +1882,14 @@ var fr = {
   prepareQuote: "Préparer le devis",
   downloadPdf: "Télécharger le PDF",
   backLabel: "Retour",
+  quoteDescription: "Description détaillée",
+  clientAddress: "Adresse du client",
+  referenceLabel: "Référence",
+  dimensionsLabel: "Dimensions",
+  discountPerc: "Remise (%)",
+  shippingCost: "Livraison (€)",
+  unitPriceLabel: "Prix unitaire (TVA incl.)",
+  vatRateLabel: "Taux de TVA (%)",
   marginHighWarning: "Attention : une marge de {n} % = environ {r} % de majoration sur le coût. Pour une majoration, utilise les paliers.",
   completeLabel: "Complet",
   toComplete: "À compléter",
@@ -2344,6 +2376,14 @@ var de = {
   prepareQuote: "Angebot vorbereiten",
   downloadPdf: "PDF herunterladen",
   backLabel: "Zurück",
+  quoteDescription: "Ausführliche Beschreibung",
+  clientAddress: "Kundenadresse",
+  referenceLabel: "Referenz",
+  dimensionsLabel: "Abmessungen",
+  discountPerc: "Rabatt (%)",
+  shippingCost: "Versand / Lieferung (€)",
+  unitPriceLabel: "Stückpreis (inkl. MwSt.)",
+  vatRateLabel: "MwSt.-Satz (%)",
   marginHighWarning: "Achtung: {n} % Marge = ca. {r} % Aufschlag auf die Kosten. Für Aufschlag die Stufen unten nutzen.",
   completeLabel: "Vollständig",
   toComplete: "Zu vervollständigen",
@@ -2830,6 +2870,14 @@ var pt = {
   prepareQuote: "Preparar orçamento",
   downloadPdf: "Descarregar PDF",
   backLabel: "Voltar",
+  quoteDescription: "Descrição detalhada",
+  clientAddress: "Morada do cliente",
+  referenceLabel: "Referência",
+  dimensionsLabel: "Dimensões",
+  discountPerc: "Desconto (%)",
+  shippingCost: "Envio / entrega (€)",
+  unitPriceLabel: "Preço unitário (IVA incl.)",
+  vatRateLabel: "Taxa de IVA (%)",
   marginHighWarning: "Atenção: margem de {n}% = cerca de {r}% de acréscimo sobre o custo. Para acréscimo, usa os escalões.",
   completeLabel: "Completo",
   toComplete: "Por completar",
@@ -4393,7 +4441,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.74):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.75):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -4676,7 +4724,8 @@ function App() {
     noteCliente: p.noteCliente ?? c.noteCliente ?? c.note ?? "", notePrivate: p.notePrivate ?? c.notePrivate ?? "",
     stato: p.stato ?? c.stato ?? "In attesa", prezzoManuale: !!(p.prezzoManuale ?? c.prezzoManuale),
     aliquotaIva: p.aliquotaIva ?? c.aliquotaIva ?? imp.iva, ivaAttiva: p.ivaAttiva ?? c.ivaAttiva ?? true,
-    colori: p.colori ?? c.colori ?? [], finitura: p.finitura ?? c.finitura ?? "", foto: p.foto ?? c.foto ?? "", pdfEditor: p.pdfEditor ?? c.pdfEditor ?? {} }; };
+    colori: p.colori ?? c.colori ?? [], finitura: p.finitura ?? c.finitura ?? "", foto: p.foto ?? c.foto ?? "", pdfEditor: p.pdfEditor ?? c.pdfEditor ?? {},
+    descrizione: p.descrizione ?? c.descrizione ?? "", clienteIndirizzo: p.clienteIndirizzo ?? c.clienteIndirizzo ?? "", riferimento: p.riferimento ?? c.riferimento ?? "", dimensioni: p.dimensioni ?? c.dimensioni ?? "", scontoPerc: p.scontoPerc ?? c.scontoPerc ?? "", spedizione: p.spedizione ?? c.spedizione ?? "" }; };
   const nonInd = (v) => v === "" || v === null || v === undefined ? t("notIndicated") : v;
   const fmtData = (v) => v ? new Date(String(v).slice(0, 10) + "T00:00").toLocaleDateString(locale) : t("notIndicated");
   const imponibileDi = (p) => p.ivaAttiva ? (Number(p.prezzo) || 0) / (1 + (Number(p.aliquotaIva) || 0) / 100) : (Number(p.prezzo) || 0);
@@ -4768,13 +4817,23 @@ function App() {
       <p style="margin:18px 0 4px;color:#555;font-size:13px">${escHtml(t("client"))}</p>
       <p style="margin:0;font-size:17px;font-weight:700">${escHtml(nonInd(p.cliente))}</p>
       ${p.contatto ? `<p style="margin:2px 0;color:#555">${escHtml(p.contatto)}</p>` : ""}
+      ${p.clienteIndirizzo ? `<p style="margin:2px 0;color:#555;white-space:pre-line">${escHtml(p.clienteIndirizzo)}</p>` : ""}
+      ${p.riferimento ? `<p style="margin:2px 0;color:#555">${escHtml(t("referenceLabel"))}: ${escHtml(p.riferimento)}</p>` : ""}
       ${ed.mostraFoto !== false && p.foto ? `<img src="${p.foto}" alt="" style="margin-top:14px;max-height:220px;max-width:100%;object-fit:contain;border-radius:12px">` : ""}
       <table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:14px">
         ${riga(t("descriptionLabel"), escHtml(nonInd(p.pezzo)))}
+        ${p.descrizione ? `<tr><td colspan="2" style="padding:2px 0 8px;color:#555;white-space:pre-line">${escHtml(p.descrizione)}</td></tr>` : ""}
+        ${p.dimensioni ? riga(t("dimensionsLabel"), escHtml(p.dimensioni)) : ""}
         ${ed.mostraColore !== false && coloreHtml ? riga(t("modelColor"), coloreHtml) : ""}
         ${ed.mostraColore !== false && p.finitura ? riga(t("finish"), escHtml(p.finitura)) : ""}
         ${riga(t("material"), escHtml(nonInd(p.materiale)))}
         ${riga(t("quantity"), escHtml(nonInd(p.quantita)))}
+        ${c.calcolo && c.calcolo.grammi ? riga(t("weightShort"), escHtml(c.calcolo.grammi + " g")) : ""}
+        ${c.calcolo && (c.calcolo.ore || c.calcolo.minuti) ? riga(t("timeShort"), escHtml((c.calcolo.ore ?? 0) + " h " + (c.calcolo.minuti ?? 0) + " min")) : ""}
+        ${c.calcolo && c.calcolo.stampante ? riga(t("printer"), escHtml(c.calcolo.stampante)) : ""}
+        ${Number(p.quantita) > 0 ? riga(t("unitPriceLabel"), escHtml(fmt((Number(p.prezzo) || 0) / Number(p.quantita)))) : ""}
+        ${Number(p.scontoPerc) > 0 ? riga(t("discountPerc"), escHtml(p.scontoPerc + "%")) : ""}
+        ${Number(p.spedizione) > 0 ? riga(t("shippingCost"), escHtml(fmt(Number(p.spedizione)))) : ""}
         ${riga(t("taxBase"), escHtml(fmt(imp2)))}
         ${riga(t("vatAmount") + (p.ivaAttiva ? " " + p.aliquotaIva + "%" : ""), escHtml(fmt(iva)))}
         <tr><td style="padding:10px 0;border-top:2px solid #272a30;font-weight:800">${escHtml(t("totalVatIncl"))}</td><td style="padding:10px 0;border-top:2px solid #272a30;text-align:right;font-weight:800;font-size:18px">${escHtml(fmt(Number(p.prezzo) || 0))}</td></tr>
@@ -4875,6 +4934,17 @@ function App() {
             h("p", { className: "mb-2 text-sm font-bold text-[var(--muted)]" }, t("pdfPreview")),
             h("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white shadow-sm", dangerouslySetInnerHTML: { __html: htmlPreventivo(esempio, null, f) } })))));
   }
+  function campiDettagliExtra(f, set) {
+    return h("div", { className: "grid gap-3" },
+      campoComm(t("quoteDescription"), h("textarea", { className: inputCls, rows: 3, value: f.descrizione ?? "", onChange: (e) => set("descrizione", e.target.value) })),
+      h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" },
+        campoComm(t("clientAddress"), inputComm(f.clienteIndirizzo, (v) => set("clienteIndirizzo", v))),
+        campoComm(t("referenceLabel"), inputComm(f.riferimento, (v) => set("riferimento", v))),
+        campoComm(t("dimensionsLabel"), inputComm(f.dimensioni, (v) => set("dimensioni", v))),
+        campoComm(t("vatRateLabel"), inputComm(f.aliquotaIva, (v) => set("aliquotaIva", v), { type: "number", min: "0", step: "0.5" })),
+        campoComm(t("discountPerc"), inputComm(f.scontoPerc, (v) => set("scontoPerc", v), { type: "number", min: "0", max: "100", step: "0.5" })),
+        campoComm(t("shippingCost"), inputComm(f.spedizione, (v) => set("spedizione", v), { type: "number", min: "0", step: "0.01" }))));
+  }
   function campiColoreFoto(f, set) {
     const colori = Array.isArray(f.colori) && f.colori.length ? f.colori : [{ nome: "", campione: "" }];
     const setColore = (i, k, v) => set("colori", colori.map((c, j) => j === i ? { ...c, [k]: v } : c));
@@ -4921,6 +4991,7 @@ function App() {
           campoComm(t("validity"), inputComm(f.validita, (v) => set("validita", v), { type: "date" })),
           campoComm(t("status"), h("select", { className: inputCls, value: f.stato, onChange: (e) => set("stato", e.target.value) },
             STATI.map((x) => h("option", { key: x, value: x }, statoLabel(x)))))),
+        campiDettagliExtra(f, set),
         campiColoreFoto(f, set),
         campoComm(t("clientNotes"), h("textarea", { className: inputCls, rows: 2, value: f.noteCliente ?? "", onChange: (e) => set("noteCliente", e.target.value) })),
         campoComm(t("privateNotes"), h("textarea", { className: inputCls, rows: 2, value: f.notePrivate ?? "", onChange: (e) => set("notePrivate", e.target.value) })),
@@ -4988,7 +5059,7 @@ function App() {
         h("p", { className: "mt-4 text-sm text-slate-500" }, t("onlyForYouNote")));
     } else if (schedaDett === "dati") {
       const f = (formDett && formDett.id === c.id) ? formDett : { ...c, ...p };
-      const set = (key, v) => setFormDett({ ...f, [key]: v });
+      const set = (key, v) => setFormDett({ ...f, [key]: v, pdfEditor: { ...(f.pdfEditor || {}), html: "" } });
       corpo = h("div", { className: "grid gap-4" },
         h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" },
           campoComm(t("quoteNumber"), inputComm(f.numero, (v) => set("numero", v))),
@@ -5002,6 +5073,7 @@ function App() {
           campoComm(t("totalVatIncl") + " *", inputComm(f.prezzo, (v) => set("prezzo", v), { type: "number", min: "0", step: "0.01" })),
           campoComm(t("deliveryDate"), inputComm(f.scadenza, (v) => set("scadenza", v), { type: "date" })),
           campoComm(t("validity"), inputComm(f.validita, (v) => set("validita", v), { type: "date" }))),
+        campiDettagliExtra(f, set),
         campiColoreFoto(f, set),
         campoComm(t("clientNotes"), h("textarea", { className: inputCls, rows: 2, value: f.noteCliente ?? "", onChange: (e) => set("noteCliente", e.target.value) })),
         campoComm(t("privateNotes"), h("textarea", { className: inputCls, rows: 2, value: f.notePrivate ?? "", onChange: (e) => set("notePrivate", e.target.value) })),
@@ -5010,7 +5082,11 @@ function App() {
           h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => salvaDett(true, f) }, h(FileText, { size: 15 }), " ", t("saveAndPdf")),
           h("button", { type: "button", className: btnAccent, disabled: busy, onClick: () => salvaDett(false, f) }, h(Save, { size: 15 }), " ", t("saveJob"))));
     } else {
-      const ed = (editorForm && editorForm.id === c.id) ? editorForm : { id: c.id, titolo: "", intro: "", noteFinali: "", mostraFoto: true, mostraColore: true, mostraPagamento: true, ...(p.pdfEditor || {}) };
+      const fLive = (formDett && formDett.id === c.id) ? formDett : null;
+      const pLive = fLive ? { ...p, ...fLive } : p;
+      const cLive = { ...c, preventivo: pLive };
+      const edBase = (editorForm && editorForm.id === c.id) ? editorForm : { id: c.id, titolo: "", intro: "", noteFinali: "", mostraFoto: true, mostraColore: true, mostraPagamento: true, ...(pLive.pdfEditor || {}) };
+      const ed = fLive && !(pLive.pdfEditor && pLive.pdfEditor.html) ? { ...edBase, html: "" } : edBase;
       const setEd = (k2, v) => setEditorForm({ ...ed, [k2]: v, html: k2 === "html" ? v : "" });
       const nomeManca = !String(intestazioneDi().nome || "").trim();
       const check = (label, k2) => h("label", { className: "flex items-center gap-2 text-sm font-medium" },
@@ -5023,7 +5099,7 @@ function App() {
         h("div", { id: "qota-pdf-preview", contentEditable: true, suppressContentEditableWarning: true, spellCheck: false,
           className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white outline-none focus:ring-2 focus:ring-[var(--accent)]",
           onBlur: (e) => setEd("html", e.currentTarget.innerHTML),
-          dangerouslySetInnerHTML: { __html: htmlPreventivo(c, ed) } }),
+          dangerouslySetInnerHTML: { __html: htmlPreventivo(cLive, ed) } }),
         h("details", { className: "rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/50 p-4" },
           h("summary", { className: "cursor-pointer font-extrabold" }, t("pdfEditor")),
           h("div", { className: "mt-3 grid gap-3" },
@@ -5032,9 +5108,9 @@ function App() {
             campoComm(t("pdfFinalNotes"), h("textarea", { className: inputCls, rows: 2, value: ed.noteFinali ?? "", onChange: (e) => setEd("noteFinali", e.target.value) })),
             h("div", { className: "flex flex-wrap gap-4" }, check(t("showPhoto"), "mostraFoto"), check(t("showColorFinish"), "mostraColore"), check(t("showPayment"), "mostraPagamento")),
             h("div", { className: "flex flex-wrap gap-2" },
-              h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => { const el = document.getElementById("qota-pdf-preview"); salvaEditorPdf(c, { ...ed, html: el ? el.innerHTML : ed.html }); } }, h(Save, { size: 15 }), " ", t("saveJob")),
+              h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => { const el = document.getElementById("qota-pdf-preview"); salvaEditorPdf(cLive, { ...ed, html: el ? el.innerHTML : ed.html }); } }, h(Save, { size: 15 }), " ", t("saveJob")),
               ed.html ? h("button", { type: "button", className: btnGhost, onClick: () => setEd("html", "") }, t("resetTemplate")) : null))),
-        h("div", null, h("button", { type: "button", className: btnAccent, disabled: nomeManca, onClick: () => { const el = document.getElementById("qota-pdf-preview"); stampaPdf({ ...c, preventivo: { ...prevDi(c), pdfEditor: { ...ed, html: el ? el.innerHTML : ed.html } } }); } }, h(Download, { size: 15 }), " ", t("downloadPdf"))));
+        h("div", null, h("button", { type: "button", className: btnAccent, disabled: nomeManca, onClick: () => { const el = document.getElementById("qota-pdf-preview"); stampaPdf({ ...cLive, preventivo: { ...pLive, pdfEditor: { ...ed, html: el ? el.innerHTML : ed.html } } }); } }, h(Download, { size: 15 }), " ", t("downloadPdf"))));
     }
     return h("article", { className: "rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       mobile && h("button", { type: "button", className: btnGhost + " mb-3", onClick: () => { setDettaglioMobile(false); setMenuDett(false); } }, "← ", t("backLabel")),
@@ -7253,7 +7329,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.74")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.75")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -7285,7 +7361,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.74"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.75"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
