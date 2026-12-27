@@ -400,6 +400,15 @@ var it = {
   prepareQuote: "Prepara preventivo",
   downloadPdf: "Scarica PDF",
   backLabel: "Indietro",
+  stepFill: "Compila",
+  stepCheck: "Controlla e scarica",
+  whatPrint: "Cosa stampi",
+  addMore: "Aggiungi altro",
+  saveAndContinue: "Salva e continua",
+  fixData: "Correggi i dati",
+  editCostCalc: "Modifica il calcolo dei costi",
+  filtersAndMore: "Filtri e altro",
+  quoteTitle: "PREVENTIVO",
   quoteDescription: "Descrizione dettagliata",
   clientAddress: "Indirizzo cliente",
   referenceLabel: "Riferimento",
@@ -894,6 +903,15 @@ var en = {
   prepareQuote: "Prepare quote",
   downloadPdf: "Download PDF",
   backLabel: "Back",
+  stepFill: "Fill in",
+  stepCheck: "Check and download",
+  whatPrint: "What you print",
+  addMore: "Add more",
+  saveAndContinue: "Save and continue",
+  fixData: "Fix the data",
+  editCostCalc: "Edit the cost calculation",
+  filtersAndMore: "Filters and more",
+  quoteTitle: "QUOTE",
   quoteDescription: "Detailed description",
   clientAddress: "Client address",
   referenceLabel: "Reference",
@@ -1388,6 +1406,15 @@ var es = {
   prepareQuote: "Preparar presupuesto",
   downloadPdf: "Descargar PDF",
   backLabel: "Atrás",
+  stepFill: "Completa",
+  stepCheck: "Revisa y descarga",
+  whatPrint: "Qué imprimes",
+  addMore: "Añadir más",
+  saveAndContinue: "Guardar y continuar",
+  fixData: "Corregir los datos",
+  editCostCalc: "Editar el cálculo de costes",
+  filtersAndMore: "Filtros y más",
+  quoteTitle: "PRESUPUESTO",
   quoteDescription: "Descripción detallada",
   clientAddress: "Dirección del cliente",
   referenceLabel: "Referencia",
@@ -1882,6 +1909,15 @@ var fr = {
   prepareQuote: "Préparer le devis",
   downloadPdf: "Télécharger le PDF",
   backLabel: "Retour",
+  stepFill: "Remplis",
+  stepCheck: "Vérifie et télécharge",
+  whatPrint: "Ce que tu imprimes",
+  addMore: "Ajouter autre chose",
+  saveAndContinue: "Enregistrer et continuer",
+  fixData: "Corriger les données",
+  editCostCalc: "Modifier le calcul des coûts",
+  filtersAndMore: "Filtres et plus",
+  quoteTitle: "DEVIS",
   quoteDescription: "Description détaillée",
   clientAddress: "Adresse du client",
   referenceLabel: "Référence",
@@ -2376,6 +2412,15 @@ var de = {
   prepareQuote: "Angebot vorbereiten",
   downloadPdf: "PDF herunterladen",
   backLabel: "Zurück",
+  stepFill: "Ausfüllen",
+  stepCheck: "Prüfen und herunterladen",
+  whatPrint: "Was du druckst",
+  addMore: "Mehr hinzufügen",
+  saveAndContinue: "Speichern und weiter",
+  fixData: "Daten korrigieren",
+  editCostCalc: "Kostenberechnung ändern",
+  filtersAndMore: "Filter und mehr",
+  quoteTitle: "ANGEBOT",
   quoteDescription: "Ausführliche Beschreibung",
   clientAddress: "Kundenadresse",
   referenceLabel: "Referenz",
@@ -2870,6 +2915,15 @@ var pt = {
   prepareQuote: "Preparar orçamento",
   downloadPdf: "Descarregar PDF",
   backLabel: "Voltar",
+  stepFill: "Preenche",
+  stepCheck: "Verifica e descarrega",
+  whatPrint: "O que imprimes",
+  addMore: "Adicionar mais",
+  saveAndContinue: "Guardar e continuar",
+  fixData: "Corrigir os dados",
+  editCostCalc: "Editar o cálculo de custos",
+  filtersAndMore: "Filtros e mais",
+  quoteTitle: "ORÇAMENTO",
   quoteDescription: "Descrição detalhada",
   clientAddress: "Morada do cliente",
   referenceLabel: "Referência",
@@ -3765,7 +3819,8 @@ function App() {
   const [cercaComm, setCercaComm] = useState("");
   const [ordineComm, setOrdineComm] = useState("manuale");
   const [dettaglioId, setDettaglioId] = useState(null);
-  const [schedaDett, setSchedaDett] = useState("riepilogo");
+  const [schedaDett, setSchedaDett] = useState("compila");
+  const [mostraFiltri, setMostraFiltri] = useState(false);
   const [dettaglioMobile, setDettaglioMobile] = useState(false);
   const [menuDett, setMenuDett] = useState(false);
   const [formDett, setFormDett] = useState(null);
@@ -4334,12 +4389,19 @@ function App() {
   const _normNome = (v) => String(v || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   function trovaStampanteDb(nomeLetto) {
     const n = " " + _normNome(nomeLetto) + " ";
+    const marche = [...new Set(DB_STAMPANTI.map((d) => _normNome(d.nome).split(" ")[0]))];
+    const marcaLetta = marche.find((m) => n.includes(" " + m + " "));
     let migliore = null, lunghezza = 0;
-    for (const d of DB_STAMPANTI)
+    for (const d of DB_STAMPANTI) {
+      const marca = _normNome(d.nome).split(" ")[0];
+      if (marcaLetta && marcaLetta !== marca) continue;
       for (const a of [d.nome, ...d.alias]) {
         const an = _normNome(a);
-        if (an && n.includes(" " + an + " ") && an.length > lunghezza) { migliore = d; lunghezza = an.length; }
+        if (!an || !n.includes(" " + an + " ")) continue;
+        if (an.length <= 3 && !marcaLetta) continue;
+        if (an.length > lunghezza) { migliore = d; lunghezza = an.length; }
       }
+    }
     return migliore;
   }
   async function caricaFileSlicer(file) {
@@ -4441,7 +4503,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.75):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.76):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -4583,7 +4645,7 @@ function App() {
     setCommesse((l) => l.some((x) => x.id === item.id) ? l.map((x) => x.id === item.id ? item : x) : [item, ...l]);
     setFormComm(null); setBusy(false);
     esito(salvato, t("jobSaved"));
-    if (vediPdf) { setDettaglioId(item.id); setSchedaDett("pdf"); }
+    if (vediPdf) { setDettaglioId(item.id); setSchedaDett("controlla"); }
   }
   async function cambiaStato(c, stato) {
     const aggiornata = { ...c, stato };
@@ -4777,7 +4839,7 @@ function App() {
     const { item, salvato } = await persisti("commesse", copia);
     setCommesse((l) => [item, ...l]); esito(salvato, t("jobDuplicated"));
   }
-  function apriDettaglio(c, scheda) { setDettaglioId(c.id); setSchedaDett(scheda || "riepilogo"); }
+  function apriDettaglio(c, scheda) { setDettaglioId(c.id); setSchedaDett(scheda === "pdf" ? "controlla" : "compila"); }
   function modificaCalcolo(c) {
     const p = prevDi(c); const k = c.calcolo || {};
     setModificaCalcoloId(c.id);
@@ -4796,7 +4858,6 @@ function App() {
   function htmlPreventivo(c, edOverride, itOverride) {
     const p = prevDi(c); const imp2 = imponibileDi(p); const iva = (Number(p.prezzo) || 0) - imp2;
     const it = itOverride || intestazioneDi(); const ed = edOverride || p.pdfEditor || {};
-    if (ed.html) return ed.html;
     const nome = String(it.nome || "").trim();
     const riga = (a, b) => `<tr><td style="padding:6px 0;color:#555">${escHtml(a)}</td><td style="padding:6px 0;text-align:right;font-weight:600">${b}</td></tr>`;
     const righeInt = [
@@ -4810,7 +4871,7 @@ function App() {
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:4px solid #63d6a4;padding-bottom:16px">
         <div>${it.logo ? `<img src="${it.logo}" alt="" style="max-height:64px;max-width:200px;object-fit:contain">` : ""}<div style="font-size:22px;font-weight:800;margin-top:6px">${escHtml(nome || imp.nomeLab || "QOTA")}</div>
         ${righeInt.length ? `<div style="color:#555;font-size:13px;line-height:1.5">${righeInt.map(escHtml).join("<br>")}</div>` : ""}</div>
-        <div style="text-align:right;shrink:0"><div style="font-size:20px;font-weight:800">${escHtml(ed.titolo || t("quoteData"))}</div>
+        <div style="text-align:right;shrink:0"><div style="font-size:20px;font-weight:800">${escHtml(t("quoteTitle"))}</div>
         <div style="color:#555;font-size:13px;line-height:1.5">${p.numero ? `N. ${escHtml(p.numero)}<br>` : ""}${p.data ? escHtml(fmtData(p.data)) : ""}${validita ? `<br>${escHtml(t("validity"))}: ${escHtml(fmtData(validita))}` : ""}</div></div>
       </div>
       ${ed.intro ? `<p style="margin:16px 0 0;font-size:14px;white-space:pre-line">${escHtml(ed.intro)}</p>` : ""}
@@ -4818,22 +4879,15 @@ function App() {
       <p style="margin:0;font-size:17px;font-weight:700">${escHtml(nonInd(p.cliente))}</p>
       ${p.contatto ? `<p style="margin:2px 0;color:#555">${escHtml(p.contatto)}</p>` : ""}
       ${p.clienteIndirizzo ? `<p style="margin:2px 0;color:#555;white-space:pre-line">${escHtml(p.clienteIndirizzo)}</p>` : ""}
-      ${p.riferimento ? `<p style="margin:2px 0;color:#555">${escHtml(t("referenceLabel"))}: ${escHtml(p.riferimento)}</p>` : ""}
       ${ed.mostraFoto !== false && p.foto ? `<img src="${p.foto}" alt="" style="margin-top:14px;max-height:220px;max-width:100%;object-fit:contain;border-radius:12px">` : ""}
       <table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:14px">
         ${riga(t("descriptionLabel"), escHtml(nonInd(p.pezzo)))}
         ${p.descrizione ? `<tr><td colspan="2" style="padding:2px 0 8px;color:#555;white-space:pre-line">${escHtml(p.descrizione)}</td></tr>` : ""}
-        ${p.dimensioni ? riga(t("dimensionsLabel"), escHtml(p.dimensioni)) : ""}
         ${ed.mostraColore !== false && coloreHtml ? riga(t("modelColor"), coloreHtml) : ""}
         ${ed.mostraColore !== false && p.finitura ? riga(t("finish"), escHtml(p.finitura)) : ""}
         ${riga(t("material"), escHtml(nonInd(p.materiale)))}
         ${riga(t("quantity"), escHtml(nonInd(p.quantita)))}
-        ${c.calcolo && c.calcolo.grammi ? riga(t("weightShort"), escHtml(c.calcolo.grammi + " g")) : ""}
-        ${c.calcolo && (c.calcolo.ore || c.calcolo.minuti) ? riga(t("timeShort"), escHtml((c.calcolo.ore ?? 0) + " h " + (c.calcolo.minuti ?? 0) + " min")) : ""}
-        ${c.calcolo && c.calcolo.stampante ? riga(t("printer"), escHtml(c.calcolo.stampante)) : ""}
-        ${Number(p.quantita) > 0 ? riga(t("unitPriceLabel"), escHtml(fmt((Number(p.prezzo) || 0) / Number(p.quantita)))) : ""}
-        ${Number(p.scontoPerc) > 0 ? riga(t("discountPerc"), escHtml(p.scontoPerc + "%")) : ""}
-        ${Number(p.spedizione) > 0 ? riga(t("shippingCost"), escHtml(fmt(Number(p.spedizione)))) : ""}
+        ${Number(p.quantita) > 1 ? riga(t("unitPriceLabel"), escHtml(fmt((Number(p.prezzo) || 0) / Number(p.quantita)))) : ""}
         ${riga(t("taxBase"), escHtml(fmt(imp2)))}
         ${riga(t("vatAmount") + (p.ivaAttiva ? " " + p.aliquotaIva + "%" : ""), escHtml(fmt(iva)))}
         <tr><td style="padding:10px 0;border-top:2px solid #272a30;font-weight:800">${escHtml(t("totalVatIncl"))}</td><td style="padding:10px 0;border-top:2px solid #272a30;text-align:right;font-weight:800;font-size:18px">${escHtml(fmt(Number(p.prezzo) || 0))}</td></tr>
@@ -5019,98 +5073,73 @@ function App() {
     setFormDett({ ...item, ...prevDi(item) });
     setDettaglioId(item.id); setBusy(false);
     esito(salvato, t("jobSaved"));
-    if (vediPdf) setSchedaDett("pdf");
+    if (vediPdf) setSchedaDett("controlla");
   }
   function pannelloDettaglio(c, mobile) {
     if (!c) return h("div", { className: "rounded-3xl border border-dashed border-[var(--line)] bg-white p-8 text-center text-sm text-[var(--muted)]" }, t("noJobs"));
-    const p = prevDi(c); const k = c.calcolo || null;
-    const riga = (a, b) => h("div", { key: a, className: "flex items-baseline justify-between gap-3 border-b border-dashed border-[var(--line)] py-2 text-sm" },
-      h("span", { className: "text-slate-500" }, a), h("span", { className: "text-right font-semibold [overflow-wrap:anywhere]" }, b));
-    const schede = [["riepilogo", t("summaryTab")], ["dati", t("quoteData")], ["pdf", t("pdfPreview")]];
-    const apriScheda = (id) => { setSchedaDett(id); if (id === "dati") {
+    const p = prevDi(c);
+    const passo = schedaDett === "controlla" ? 2 : 1;
+    const f = (formDett && formDett.id === c.id) ? formDett : { ...c, ...p };
+    const set = (key, v) => setFormDett({ ...f, [key]: v, pdfEditor: { ...(f.pdfEditor || {}), html: "" } });
+    const vaiCompila = () => {
       const mat = materiali.find((m) => m.nome === p.materiale);
       const giorni = Number(intestazioneDi().validitaGiorni) || 0;
       setFormDett({ ...c, ...p,
         colori: (Array.isArray(p.colori) && p.colori.some((x) => x.nome)) ? p.colori : (mat && mat.colore ? [{ nome: mat.colore, campione: "" }] : p.colori),
-        validita: p.validita || (giorni > 0 ? new Date(Date.now() + giorni * 86400000).toISOString().slice(0, 10) : "") }); } };
+        validita: p.validita || (giorni > 0 ? new Date(Date.now() + giorni * 86400000).toISOString().slice(0, 10) : "") });
+      setSchedaDett("compila");
+    };
+    const colori = Array.isArray(f.colori) && f.colori.length ? f.colori : [{ nome: "", campione: "" }];
+    const setColore = (i, k2, v) => set("colori", colori.map((x, j) => j === i ? { ...x, [k2]: v } : x));
+    const nomeManca = !String(intestazioneDi().nome || "").trim();
+    const pLive = { ...p, ...f };
     let corpo = null;
-    if (schedaDett === "riepilogo") {
-      const costo = k ? (Number(k.costoProduzione) || ((Number(k.prezzoKg) || 0) * ((Number(k.grammi) || 0) + (Number(k.spurgo) || 0)) / 1000 + (Number(k.extra) || 0) + (Number(k.manodoperaMin) || 0) / 60 * (Number(imp.costoManodopera) || 0)) * (1 + (Number(k.scartiPerc) || 0) / 100) * (Number(p.quantita) || 1)) : null;
-      const prezzo = Number(p.prezzo) || 0;
-      const utile = k ? (Number(k.utileNetto) || (prezzo / (p.ivaAttiva === false ? 1 : 1 + (Number(p.aliquotaIva) || 0) / 100) - prezzo * (Number(k.commissione) || 0) / 100 - (costo || 0))) : null;
-      const linea = (...parti) => h("p", { className: "py-1.5 text-[15px] leading-relaxed" }, parti);
-      const b = (v) => h("strong", null, v);
-      corpo = h("div", null,
-        linea(t("material") + ": ", b(nonInd(p.materiale)), " · " + t("quantity") + ": ", b(nonInd(p.quantita))),
-        k ? linea(t("weightShort") + ": ", b(nonInd(k.grammi) + " g"), " · " + t("timeShort") + ": ", b((k.ore ?? 0) + " h " + (k.minuti ?? 0) + " min"), " · " + t("printer") + ": ", b(nonInd(k.stampante))) : null,
-        k ? linea(t("productionCostLabel") + ": ", b(fmt(costo || 0)), " · " + t("netProfitLabel") + ": ", b(fmt(utile || 0))) : null,
-        linea(t("priceToClientVat") + ": ", b(fmt(prezzo))),
-        (p.cliente || p.contatto || p.scadenza || p.noteCliente || p.notePrivate) ? h("div", { className: "mt-2" },
-          p.cliente ? riga(t("client"), p.cliente) : null,
-          p.contatto ? riga(t("contact"), p.contatto) : null,
-          p.scadenza ? riga(t("deliveryDate"), fmtData(p.scadenza)) : null,
-          p.validita ? riga(t("validity"), fmtData(p.validita)) : null,
-          p.noteCliente ? riga(t("clientNotes"), p.noteCliente) : null,
-          p.notePrivate ? riga(t("privateNotes"), p.notePrivate) : null) : null,
-        !k ? h("p", { className: "mt-3 rounded-2xl bg-[var(--primary-soft)] px-4 py-3 text-sm font-semibold" }, t("quoteNoCalc")) : null,
-        h("div", { className: "mt-5 flex flex-wrap gap-3" },
-          h("button", { type: "button", className: "rounded-full border border-slate-300 bg-white px-6 py-3 font-extrabold hover:bg-slate-50", onClick: () => modificaCalcolo(c) }, k ? t("editCalc") : t("addCalc")),
-          h("button", { type: "button", className: "rounded-full bg-[var(--accent)] px-6 py-3 font-extrabold text-[var(--primary)] hover:brightness-95", onClick: () => apriScheda("dati") }, t("prepareQuote"))),
-        h("p", { className: "mt-4 text-sm text-slate-500" }, t("onlyForYouNote")));
-    } else if (schedaDett === "dati") {
-      const f = (formDett && formDett.id === c.id) ? formDett : { ...c, ...p };
-      const set = (key, v) => setFormDett({ ...f, [key]: v, pdfEditor: { ...(f.pdfEditor || {}), html: "" } });
+    if (passo === 1) {
       corpo = h("div", { className: "grid gap-4" },
         h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" },
-          campoComm(t("quoteNumber"), inputComm(f.numero, (v) => set("numero", v))),
-          campoComm(t("quoteDate"), inputComm(f.data, (v) => set("data", v), { type: "date" })),
           campoComm(t("client") + " *", inputComm(f.cliente, (v) => set("cliente", v))),
-          campoComm(t("contact"), inputComm(f.contatto, (v) => set("contatto", v))),
-          campoComm(t("piece") + " *", inputComm(f.pezzo, (v) => set("pezzo", v))),
-          campoComm(t("material"), h("input", { className: inputCls, value: f.materiale ?? "", list: "qota-materiali-dett", onChange: (e) => set("materiale", e.target.value) })),
-          h("datalist", { id: "qota-materiali-dett" }, materiali.map((m) => h("option", { key: m.id, value: m.nome }))),
+          campoComm(t("whatPrint") + " *", inputComm(f.pezzo, (v) => set("pezzo", v))),
           campoComm(t("quantity") + " *", inputComm(f.quantita, (v) => set("quantita", v), { type: "number", min: "1" })),
           campoComm(t("totalVatIncl") + " *", inputComm(f.prezzo, (v) => set("prezzo", v), { type: "number", min: "0", step: "0.01" })),
-          campoComm(t("deliveryDate"), inputComm(f.scadenza, (v) => set("scadenza", v), { type: "date" })),
-          campoComm(t("validity"), inputComm(f.validita, (v) => set("validita", v), { type: "date" }))),
-        campiDettagliExtra(f, set),
-        campiColoreFoto(f, set),
-        campoComm(t("clientNotes"), h("textarea", { className: inputCls, rows: 2, value: f.noteCliente ?? "", onChange: (e) => set("noteCliente", e.target.value) })),
-        campoComm(t("privateNotes"), h("textarea", { className: inputCls, rows: 2, value: f.notePrivate ?? "", onChange: (e) => set("notePrivate", e.target.value) })),
-        h("p", { className: "text-xs text-[var(--muted)]" }, t("requiredQuote")),
-        h("div", { className: "flex flex-wrap justify-end gap-2" },
-          h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => salvaDett(true, f) }, h(FileText, { size: 15 }), " ", t("saveAndPdf")),
-          h("button", { type: "button", className: btnAccent, disabled: busy, onClick: () => salvaDett(false, f) }, h(Save, { size: 15 }), " ", t("saveJob"))));
-    } else {
-      const fLive = (formDett && formDett.id === c.id) ? formDett : null;
-      const pLive = fLive ? { ...p, ...fLive } : p;
-      const cLive = { ...c, preventivo: pLive };
-      const edBase = (editorForm && editorForm.id === c.id) ? editorForm : { id: c.id, titolo: "", intro: "", noteFinali: "", mostraFoto: true, mostraColore: true, mostraPagamento: true, ...(pLive.pdfEditor || {}) };
-      const ed = fLive && !(pLive.pdfEditor && pLive.pdfEditor.html) ? { ...edBase, html: "" } : edBase;
-      const setEd = (k2, v) => setEditorForm({ ...ed, [k2]: v, html: k2 === "html" ? v : "" });
-      const nomeManca = !String(intestazioneDi().nome || "").trim();
-      const check = (label, k2) => h("label", { className: "flex items-center gap-2 text-sm font-medium" },
-        h("input", { type: "checkbox", className: "h-4 w-4 accent-emerald-600", checked: ed[k2] !== false, onChange: (e) => setEd(k2, e.target.checked) }), label);
-      corpo = h("div", { className: "grid gap-3" },
-        h("div", { className: "flex flex-wrap items-center gap-3" },
-          h("button", { type: "button", className: "text-sm font-bold text-[var(--accent-dark)] underline", onClick: apriIntestazione }, nomeManca ? t("completeHeader") : t("editHeader")),
-          nomeManca ? h("span", { className: "text-sm text-amber-700" }, t("nameRequired")) : null),
-        h("p", { className: "text-sm text-[var(--muted)]" }, t("editPreviewHint")),
-        h("div", { id: "qota-pdf-preview", contentEditable: true, suppressContentEditableWarning: true, spellCheck: false,
-          className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white outline-none focus:ring-2 focus:ring-[var(--accent)]",
-          onBlur: (e) => setEd("html", e.currentTarget.innerHTML),
-          dangerouslySetInnerHTML: { __html: htmlPreventivo(cLive, ed) } }),
+          campoComm(t("deliveryDate"), inputComm(f.scadenza, (v) => set("scadenza", v), { type: "date" }))),
+        h("div", { className: "grid gap-2" },
+          colori.map((x, i) => h("div", { key: i, className: "flex flex-wrap items-end gap-2" },
+            h("div", { className: "min-w-40 flex-1" }, campoComm(t("modelColor"), inputComm(x.nome, (v) => setColore(i, "nome", v)))),
+            h("label", { className: "flex items-center gap-2 text-sm font-medium text-[var(--muted)]" }, t("colorSample"),
+              h("input", { type: "color", className: "h-10 w-12 cursor-pointer rounded-lg border border-[var(--line)] bg-white p-1", value: x.campione || "#63d6a4", onChange: (e) => setColore(i, "campione", e.target.value) })),
+            colori.length > 1 ? h("button", { type: "button", className: btnGhost, "aria-label": t("remove"), onClick: () => set("colori", colori.filter((_, j) => j !== i)) }, h(Trash2, { size: 15 })) : null)),
+          h("div", null, h("button", { type: "button", className: btnGhost, onClick: () => set("colori", [...colori, { nome: "", campione: "" }]) }, h(Plus, { size: 15 }), " ", t("addColor")))),
         h("details", { className: "rounded-2xl border border-[var(--line)] bg-[var(--surface-2)]/50 p-4" },
-          h("summary", { className: "cursor-pointer font-extrabold" }, t("pdfEditor")),
+          h("summary", { className: "cursor-pointer font-extrabold" }, t("addMore")),
           h("div", { className: "mt-3 grid gap-3" },
-            campoComm(t("pdfTitle"), inputComm(ed.titolo, (v) => setEd("titolo", v))),
-            campoComm(t("pdfIntro"), h("textarea", { className: inputCls, rows: 2, value: ed.intro ?? "", onChange: (e) => setEd("intro", e.target.value) })),
-            campoComm(t("pdfFinalNotes"), h("textarea", { className: inputCls, rows: 2, value: ed.noteFinali ?? "", onChange: (e) => setEd("noteFinali", e.target.value) })),
-            h("div", { className: "flex flex-wrap gap-4" }, check(t("showPhoto"), "mostraFoto"), check(t("showColorFinish"), "mostraColore"), check(t("showPayment"), "mostraPagamento")),
-            h("div", { className: "flex flex-wrap gap-2" },
-              h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => { const el = document.getElementById("qota-pdf-preview"); salvaEditorPdf(cLive, { ...ed, html: el ? el.innerHTML : ed.html }); } }, h(Save, { size: 15 }), " ", t("saveJob")),
-              ed.html ? h("button", { type: "button", className: btnGhost, onClick: () => setEd("html", "") }, t("resetTemplate")) : null))),
-        h("div", null, h("button", { type: "button", className: btnAccent, disabled: nomeManca, onClick: () => { const el = document.getElementById("qota-pdf-preview"); stampaPdf({ ...cLive, preventivo: { ...pLive, pdfEditor: { ...ed, html: el ? el.innerHTML : ed.html } } }); } }, h(Download, { size: 15 }), " ", t("downloadPdf"))));
+            campoComm(t("clientNotes"), h("textarea", { className: inputCls, rows: 2, value: f.noteCliente ?? "", onChange: (e) => set("noteCliente", e.target.value) })),
+            campoComm(t("finish"), inputComm(f.finitura, (v) => set("finitura", v))),
+            h("div", { className: "flex flex-wrap items-center gap-3" },
+              f.foto ? h("img", { src: f.foto, alt: "", className: "h-16 w-16 rounded-xl border border-[var(--line)] object-cover" }) : null,
+              h("label", { className: btnGhost + " cursor-pointer" }, t("piecePhoto"),
+                h("input", { type: "file", accept: "image/png,image/jpeg", className: "hidden", onChange: (e) => leggiImmagine(e.target.files[0], (d) => set("foto", d)) })),
+              f.foto ? h("button", { type: "button", className: btnGhost + " text-rose-600", onClick: () => set("foto", "") }, t("remove")) : null),
+            campoComm(t("privateNotes"), h("textarea", { className: inputCls, rows: 2, value: f.notePrivate ?? "", onChange: (e) => set("notePrivate", e.target.value) })),
+            h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-2" },
+              campoComm(t("material"), h("input", { className: inputCls, value: f.materiale ?? "", list: "qota-materiali-dett", onChange: (e) => set("materiale", e.target.value) })),
+              h("datalist", { id: "qota-materiali-dett" }, materiali.map((m) => h("option", { key: m.id, value: m.nome }))),
+              campoComm(t("contact"), inputComm(f.contatto, (v) => set("contatto", v))),
+              campoComm(t("quoteNumber"), inputComm(f.numero, (v) => set("numero", v))),
+              campoComm(t("quoteDate"), inputComm(f.data, (v) => set("data", v), { type: "date" })),
+              campoComm(t("validity"), inputComm(f.validita, (v) => set("validita", v), { type: "date" }))),
+            campiDettagliExtra(f, set))),
+        h("button", { type: "button", className: "w-full rounded-full bg-[var(--accent)] px-6 py-3.5 font-extrabold text-[var(--primary)] hover:brightness-95 disabled:opacity-50", disabled: busy, onClick: () => salvaDett(true, f) }, t("saveAndContinue")),
+        h("div", { className: "text-center" },
+          h("button", { type: "button", className: "text-sm font-semibold text-[var(--muted)] underline", onClick: () => modificaCalcolo(c) }, t("editCostCalc"))));
+    } else {
+      corpo = h("div", { className: "grid gap-3" },
+        nomeManca ? h("div", { className: "flex flex-wrap items-center gap-3" },
+          h("button", { type: "button", className: "text-sm font-bold text-[var(--accent-dark)] underline", onClick: apriIntestazione }, t("completeHeader")),
+          h("span", { className: "text-sm text-amber-700" }, t("nameRequired"))) : null,
+        h("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white", dangerouslySetInnerHTML: { __html: htmlPreventivo({ ...c, preventivo: pLive }) } }),
+        h("div", { className: "flex flex-wrap gap-3" },
+          h("button", { type: "button", className: "rounded-full border border-slate-300 bg-white px-6 py-3 font-extrabold hover:bg-slate-50", onClick: vaiCompila }, t("fixData")),
+          h("button", { type: "button", className: "rounded-full bg-[var(--accent)] px-6 py-3 font-extrabold text-[var(--primary)] hover:brightness-95 disabled:opacity-50", disabled: nomeManca, onClick: () => stampaPdf({ ...c, preventivo: pLive }) }, h(Download, { size: 15 }), " ", t("downloadPdf"))));
     }
     return h("article", { className: "rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       mobile && h("button", { type: "button", className: btnGhost + " mb-3", onClick: () => { setDettaglioMobile(false); setMenuDett(false); } }, "← ", t("backLabel")),
@@ -5133,9 +5162,10 @@ function App() {
               const ok = await eliminaRemoto("commesse", c.id);
               setCommesse((l) => l.filter((x) => x.id !== c.id)); setDettaglioId(null); setDettaglioMobile(false); esito(ok, t("jobDeleted")); }); } },
               h(Trash2, { size: 15 }), " ", t("del"))))),
-      h("div", { className: "mb-4 mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1" }, schede.map(([id, label]) =>
-        h("button", { key: id, type: "button", onClick: () => apriScheda(id),
-          className: `rounded-xl px-2 py-2.5 text-sm font-extrabold ${schedaDett === id ? "bg-white shadow-sm" : "text-slate-600"}` }, label))),
+      h("div", { className: "mb-4 mt-4 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1" },
+        [[1, t("stepFill")], [2, t("stepCheck")]].map(([n, label]) =>
+          h("button", { key: n, type: "button", onClick: () => n === 1 ? vaiCompila() : setSchedaDett("controlla"),
+            className: `rounded-xl px-2 py-2.5 text-sm font-extrabold ${passo === n ? "bg-white shadow-sm" : "text-slate-600"}` }, n + " " + label))),
       corpo);
   }
   function dettaglioCommessa() {
@@ -6747,19 +6777,21 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     h("label", { className: "flex min-w-52 flex-1 items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3.5 py-2" },
       h(Search, { size: 16, className: "shrink-0 text-[var(--muted)]" }),
       h("input", { className: "w-full bg-transparent text-sm outline-none", value: cercaComm, placeholder: t("searchJobs"), onChange: (e) => setCercaComm(e.target.value) })),
+    h("button", { type: "button", className: btnGhost, "aria-expanded": mostraFiltri, onClick: () => setMostraFiltri(!mostraFiltri) }, t("filtersAndMore")),
+    h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
+      h(Plus, { size: 16 }), " ", t("newJob"))),
+  mostraFiltri && h("div", { className: "mb-3 flex flex-wrap items-center gap-2" },
     h("label", { className: "flex items-center gap-2 text-sm font-medium text-[var(--muted)]" }, t("sortBy"),
       h("select", { className: "rounded-full border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold text-[var(--ink)]", value: ordineComm, onChange: (e) => setOrdineComm(e.target.value) },
         [["manuale", t("sortManual")], ["creazione", t("sortCreated")], ["scadenza", t("sortDeadline")], ["cliente", t("sortClient")], ["prezzo", t("sortPrice")], ["stato", t("sortStatus")]]
           .map(([v, l]) => h("option", { key: v, value: v }, l))))),
-  h("div", { className: "mb-4 flex flex-wrap items-center gap-2" },
+  mostraFiltri && h("div", { className: "mb-4 flex flex-wrap items-center gap-2" },
     h("div", { className: "flex flex-wrap gap-1.5" }, ["Tutte", ...STATI].map((x) => h("button", {
       key: x, type: "button", onClick: () => setFiltroStato(x),
       className: `rounded-full px-3 py-1.5 text-xs font-bold ${filtroStato === x ? "bg-[var(--primary)] text-[var(--accent)]" : "border border-[var(--line)] bg-white text-slate-600 hover:bg-[var(--primary-soft)]"}`
     }, x === "Tutte" ? t("all") : statoLabel(x)))),
     h("div", { className: "ml-auto flex gap-2" },
-      h("button", { type: "button", className: btnGhost, onClick: exportCsv }, h(Download, { size: 15 }), " ", t("exportCsv")),
-      h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
-        h(Plus, { size: 16 }), " ", t("newJob"))),
+      h("button", { type: "button", className: btnGhost, onClick: exportCsv }, h(Download, { size: 15 }), " ", t("exportCsv"))),
   commesseFiltrate.length === 0 && h("div", { className: "flex flex-wrap items-center gap-3 rounded-3xl border border-dashed border-[var(--line)] bg-white px-5 py-4" },
     h("p", { className: "text-sm text-[var(--muted)]" }, commesse.length === 0 ? t("noJobs") : t("noResults")),
     commesse.length > 0 && h("button", { type: "button", className: btnGhost, onClick: () => { setCercaComm(""); setFiltroStato("Tutte"); } }, t("resetFilters"))),
@@ -6770,7 +6802,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       const selezionata = c.id === selId;
       return h("article", { key: c.id, draggable: trascinabile, onDragStart: () => setTrascinaId(c.id), onDragEnd: () => setTrascinaId(null),
         onDragOver: (e) => { if (trascinabile) e.preventDefault(); }, onDrop: (e) => { e.preventDefault(); rilasciaSu(c); },
-        onClick: () => { setDettaglioId(c.id); setSchedaDett("riepilogo"); setMenuDett(false); if (window.innerWidth < 1000) setDettaglioMobile(true); },
+        onClick: () => { setDettaglioId(c.id); setSchedaDett("compila"); setMenuDett(false); if (window.innerWidth < 1000) setDettaglioMobile(true); },
         className: "cursor-pointer rounded-3xl border-2 bg-white p-4 shadow-sm " + (selezionata ? "border-[var(--accent)]" : "border-[var(--line)]") + (trascinaId === c.id ? " opacity-50" : "") },
         h("div", { className: "flex items-start gap-2.5" },
           h("div", { className: "min-w-0 flex-1" },
@@ -7329,7 +7361,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.75")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.76")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -7361,7 +7393,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.75"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.76"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
