@@ -29,8 +29,7 @@ input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
 ::selection{background:#b9ecd4}
 .campo-importato{border-color:var(--accent-dark)!important;background:#e9fbf2!important;box-shadow:0 0 0 3px rgba(99,214,164,.55);animation:qotaImport 1s ease-in-out 3}
-@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .9rem center;background-size:16px;padding-right:2.6rem!important}
-</style></head><body>
+@keyframes qotaImport{0%,100%{box-shadow:0 0 0 3px rgba(99,214,164,.35)}50%{box-shadow:0 0 0 7px rgba(99,214,164,.75)}}</style></head><body>
 <div id="root"><p style="font-family:system-ui;padding:24px">Caricamento QOTA…</p></div>
 <script>
 // ../../mnt/data/work/app_3.tsx
@@ -87,6 +86,11 @@ var Lightbulb = makeIcon("lightbulb");
 var Percent = makeIcon("percent");
 var Ban = makeIcon("ban");
 var Tag = makeIcon("tag");
+var Copy = makeIcon("copy");
+var Eye = makeIcon("eye");
+var ArrowUp = makeIcon("arrow-up");
+var ArrowDown = makeIcon("arrow-down");
+var GripVertical = makeIcon("grip-vertical");
 var qotaLogo = "logo.png";
 var LANGS = [
   { id: "it", label: "Italiano", locale: "it-IT" },
@@ -245,6 +249,59 @@ var it = {
   createNewMaterial: "＋ Crea nuovo materiale",
   missingFieldsTitle: "⚠ Preventivo non calcolabile",
   missingFieldsText: "Mancano: {fields}. Compila questi campi, altrimenti costi e prezzo restano a zero.",
+  notIndicated: "Non indicato",
+  searchJobs: "Cerca cliente, pezzo, numero, note…",
+  sortBy: "Ordina per",
+  sortManual: "Manuale",
+  sortCreated: "Data creazione",
+  sortDeadline: "Scadenza",
+  sortClient: "Cliente",
+  sortPrice: "Prezzo",
+  sortStatus: "Stato",
+  resetFilters: "Azzera filtri",
+  noResults: "Nessun risultato per ricerca e filtri scelti.",
+  moveUp: "Sposta su",
+  moveDown: "Sposta giù",
+  quoteData: "Dati preventivo",
+  contact: "Contatto",
+  deliveryDate: "Consegna prevista",
+  validity: "Validità",
+  clientNotes: "Note per il cliente",
+  privateNotes: "Note private",
+  quoteNumber: "Numero preventivo",
+  quoteDate: "Data preventivo",
+  summaryTab: "Riepilogo",
+  pdfPreview: "Anteprima PDF",
+  duplicate: "Duplica",
+  details: "Dettaglio",
+  quoteNoCalc: "Preventivo senza calcolo",
+  addCalc: "Aggiungi calcolo",
+  editCalc: "Modifica calcolo",
+  saveAndPdf: "Salva e vedi PDF",
+  requiredQuote: "Obbligatori: cliente, pezzo, quantità e prezzo totale.",
+  waitingQuotes: "Preventivi in attesa",
+  confirmedToPrint: "Confermate da stampare",
+  revenueDelivered: "Fatturato (consegnate)",
+  taxBase: "Imponibile",
+  vatAmount: "IVA",
+  totalVatIncl: "Totale IVA inclusa",
+  notFiscal: "Documento non valido ai fini fiscali",
+  printPdf: "Stampa / Salva PDF",
+  calcData: "Dati del calcolo",
+  fileLabel: "File",
+  labourLabel: "Manodopera",
+  extraLabel: "Costi extra",
+  scrapLabel: "Scarti",
+  commissionLabel: "Commissione",
+  keepManualPrice: "Tieni prezzo a mano",
+  useNewPrice: "Usa nuovo prezzo",
+  manualPriceQuestion: "Il prezzo era stato cambiato a mano ({old}). Il nuovo calcolo dà {new}. Quale tengo?",
+  addressLabel: "Indirizzo",
+  vatNumber: "P.IVA",
+  contactsLabel: "Contatti",
+  descriptionLabel: "Descrizione",
+  calcUpdated: "Calcolo aggiornato nella commessa",
+  jobDuplicated: "Commessa duplicata",
   noPrinters: "Nessuna stampante.",
   power: "Potenza",
   hourlyCost: "Costo orario",
@@ -625,6 +682,59 @@ var en = {
   createNewMaterial: "＋ Create new material",
   missingFieldsTitle: "⚠ Quote cannot be calculated",
   missingFieldsText: "Missing: {fields}. Fill in these fields, otherwise costs and price stay at zero.",
+  notIndicated: "Not specified",
+  searchJobs: "Search client, part, number, notes…",
+  sortBy: "Sort by",
+  sortManual: "Manual",
+  sortCreated: "Creation date",
+  sortDeadline: "Deadline",
+  sortClient: "Client",
+  sortPrice: "Price",
+  sortStatus: "Status",
+  resetFilters: "Reset filters",
+  noResults: "No results for the chosen search and filters.",
+  moveUp: "Move up",
+  moveDown: "Move down",
+  quoteData: "Quote details",
+  contact: "Contact",
+  deliveryDate: "Expected delivery",
+  validity: "Valid until",
+  clientNotes: "Notes for the client",
+  privateNotes: "Private notes",
+  quoteNumber: "Quote number",
+  quoteDate: "Quote date",
+  summaryTab: "Summary",
+  pdfPreview: "PDF preview",
+  duplicate: "Duplicate",
+  details: "Details",
+  quoteNoCalc: "Quote without calculation",
+  addCalc: "Add calculation",
+  editCalc: "Edit calculation",
+  saveAndPdf: "Save and view PDF",
+  requiredQuote: "Required: client, part, quantity and total price.",
+  waitingQuotes: "Pending quotes",
+  confirmedToPrint: "Confirmed to print",
+  revenueDelivered: "Revenue (delivered)",
+  taxBase: "Taxable amount",
+  vatAmount: "VAT",
+  totalVatIncl: "Total incl. VAT",
+  notFiscal: "Document not valid for tax purposes",
+  printPdf: "Print / Save PDF",
+  calcData: "Calculation data",
+  fileLabel: "File",
+  labourLabel: "Labour",
+  extraLabel: "Extra costs",
+  scrapLabel: "Scrap",
+  commissionLabel: "Commission",
+  keepManualPrice: "Keep manual price",
+  useNewPrice: "Use new price",
+  manualPriceQuestion: "The price had been changed manually ({old}). The new calculation gives {new}. Which should I keep?",
+  addressLabel: "Address",
+  vatNumber: "VAT number",
+  contactsLabel: "Contacts",
+  descriptionLabel: "Description",
+  calcUpdated: "Calculation updated in the job",
+  jobDuplicated: "Job duplicated",
   noPrinters: "No printers.",
   power: "Power",
   hourlyCost: "Hourly cost",
@@ -1005,6 +1115,59 @@ var es = {
   createNewMaterial: "＋ Crear nuevo material",
   missingFieldsTitle: "⚠ Presupuesto no calculable",
   missingFieldsText: "Faltan: {fields}. Completa estos campos, si no los costes y el precio quedan a cero.",
+  notIndicated: "No indicado",
+  searchJobs: "Buscar cliente, pieza, número, notas…",
+  sortBy: "Ordenar por",
+  sortManual: "Manual",
+  sortCreated: "Fecha de creación",
+  sortDeadline: "Vencimiento",
+  sortClient: "Cliente",
+  sortPrice: "Precio",
+  sortStatus: "Estado",
+  resetFilters: "Borrar filtros",
+  noResults: "Sin resultados para la búsqueda y filtros elegidos.",
+  moveUp: "Subir",
+  moveDown: "Bajar",
+  quoteData: "Datos del presupuesto",
+  contact: "Contacto",
+  deliveryDate: "Entrega prevista",
+  validity: "Validez",
+  clientNotes: "Notas para el cliente",
+  privateNotes: "Notas privadas",
+  quoteNumber: "Número de presupuesto",
+  quoteDate: "Fecha del presupuesto",
+  summaryTab: "Resumen",
+  pdfPreview: "Vista previa PDF",
+  duplicate: "Duplicar",
+  details: "Detalle",
+  quoteNoCalc: "Presupuesto sin cálculo",
+  addCalc: "Añadir cálculo",
+  editCalc: "Editar cálculo",
+  saveAndPdf: "Guardar y ver PDF",
+  requiredQuote: "Obligatorios: cliente, pieza, cantidad y precio total.",
+  waitingQuotes: "Presupuestos en espera",
+  confirmedToPrint: "Confirmadas para imprimir",
+  revenueDelivered: "Facturación (entregadas)",
+  taxBase: "Base imponible",
+  vatAmount: "IVA",
+  totalVatIncl: "Total IVA incluido",
+  notFiscal: "Documento no válido a efectos fiscales",
+  printPdf: "Imprimir / Guardar PDF",
+  calcData: "Datos del cálculo",
+  fileLabel: "Archivo",
+  labourLabel: "Mano de obra",
+  extraLabel: "Costes extra",
+  scrapLabel: "Desperdicio",
+  commissionLabel: "Comisión",
+  keepManualPrice: "Mantener precio manual",
+  useNewPrice: "Usar nuevo precio",
+  manualPriceQuestion: "El precio se había cambiado a mano ({old}). El nuevo cálculo da {new}. ¿Cuál mantengo?",
+  addressLabel: "Dirección",
+  vatNumber: "NIF / IVA",
+  contactsLabel: "Contactos",
+  descriptionLabel: "Descripción",
+  calcUpdated: "Cálculo actualizado en el trabajo",
+  jobDuplicated: "Trabajo duplicado",
   noPrinters: "Sin impresoras.",
   power: "Potencia",
   hourlyCost: "Coste por hora",
@@ -1385,6 +1548,59 @@ var fr = {
   createNewMaterial: "＋ Créer un matériau",
   missingFieldsTitle: "⚠ Devis non calculable",
   missingFieldsText: "Manquant : {fields}. Remplis ces champs, sinon les coûts et le prix restent à zéro.",
+  notIndicated: "Non indiqué",
+  searchJobs: "Rechercher client, pièce, numéro, notes…",
+  sortBy: "Trier par",
+  sortManual: "Manuel",
+  sortCreated: "Date de création",
+  sortDeadline: "Échéance",
+  sortClient: "Client",
+  sortPrice: "Prix",
+  sortStatus: "État",
+  resetFilters: "Réinitialiser les filtres",
+  noResults: "Aucun résultat pour la recherche et les filtres choisis.",
+  moveUp: "Monter",
+  moveDown: "Descendre",
+  quoteData: "Données du devis",
+  contact: "Contact",
+  deliveryDate: "Livraison prévue",
+  validity: "Validité",
+  clientNotes: "Notes pour le client",
+  privateNotes: "Notes privées",
+  quoteNumber: "Numéro de devis",
+  quoteDate: "Date du devis",
+  summaryTab: "Résumé",
+  pdfPreview: "Aperçu PDF",
+  duplicate: "Dupliquer",
+  details: "Détail",
+  quoteNoCalc: "Devis sans calcul",
+  addCalc: "Ajouter un calcul",
+  editCalc: "Modifier le calcul",
+  saveAndPdf: "Enregistrer et voir le PDF",
+  requiredQuote: "Obligatoires : client, pièce, quantité et prix total.",
+  waitingQuotes: "Devis en attente",
+  confirmedToPrint: "Confirmées à imprimer",
+  revenueDelivered: "Chiffre d'affaires (livrées)",
+  taxBase: "Base imposable",
+  vatAmount: "TVA",
+  totalVatIncl: "Total TVA incluse",
+  notFiscal: "Document non valable à des fins fiscales",
+  printPdf: "Imprimer / Enregistrer PDF",
+  calcData: "Données du calcul",
+  fileLabel: "Fichier",
+  labourLabel: "Main-d'œuvre",
+  extraLabel: "Coûts extra",
+  scrapLabel: "Rebuts",
+  commissionLabel: "Commission",
+  keepManualPrice: "Garder le prix manuel",
+  useNewPrice: "Utiliser le nouveau prix",
+  manualPriceQuestion: "Le prix avait été modifié à la main ({old}). Le nouveau calcul donne {new}. Lequel garder ?",
+  addressLabel: "Adresse",
+  vatNumber: "N° TVA",
+  contactsLabel: "Contacts",
+  descriptionLabel: "Description",
+  calcUpdated: "Calcul mis à jour dans la commande",
+  jobDuplicated: "Commande dupliquée",
   noPrinters: "Aucune imprimante.",
   power: "Puissance",
   hourlyCost: "Coût horaire",
@@ -1765,6 +1981,59 @@ var de = {
   createNewMaterial: "＋ Neues Material erstellen",
   missingFieldsTitle: "⚠ Angebot nicht berechenbar",
   missingFieldsText: "Fehlt: {fields}. Fülle diese Felder aus, sonst bleiben Kosten und Preis bei null.",
+  notIndicated: "Nicht angegeben",
+  searchJobs: "Kunde, Teil, Nummer, Notizen suchen…",
+  sortBy: "Sortieren nach",
+  sortManual: "Manuell",
+  sortCreated: "Erstellungsdatum",
+  sortDeadline: "Fälligkeit",
+  sortClient: "Kunde",
+  sortPrice: "Preis",
+  sortStatus: "Status",
+  resetFilters: "Filter zurücksetzen",
+  noResults: "Keine Ergebnisse für Suche und Filter.",
+  moveUp: "Nach oben",
+  moveDown: "Nach unten",
+  quoteData: "Angebotsdaten",
+  contact: "Kontakt",
+  deliveryDate: "Voraussichtliche Lieferung",
+  validity: "Gültig bis",
+  clientNotes: "Notizen für den Kunden",
+  privateNotes: "Private Notizen",
+  quoteNumber: "Angebotsnummer",
+  quoteDate: "Angebotsdatum",
+  summaryTab: "Übersicht",
+  pdfPreview: "PDF-Vorschau",
+  duplicate: "Duplizieren",
+  details: "Details",
+  quoteNoCalc: "Angebot ohne Berechnung",
+  addCalc: "Berechnung hinzufügen",
+  editCalc: "Berechnung bearbeiten",
+  saveAndPdf: "Speichern und PDF ansehen",
+  requiredQuote: "Pflichtfelder: Kunde, Teil, Menge und Gesamtpreis.",
+  waitingQuotes: "Offene Angebote",
+  confirmedToPrint: "Bestätigt, zu drucken",
+  revenueDelivered: "Umsatz (geliefert)",
+  taxBase: "Nettobetrag",
+  vatAmount: "MwSt.",
+  totalVatIncl: "Gesamt inkl. MwSt.",
+  notFiscal: "Dokument steuerlich nicht gültig",
+  printPdf: "Drucken / PDF speichern",
+  calcData: "Berechnungsdaten",
+  fileLabel: "Datei",
+  labourLabel: "Arbeitszeit",
+  extraLabel: "Zusatzkosten",
+  scrapLabel: "Ausschuss",
+  commissionLabel: "Provision",
+  keepManualPrice: "Manuellen Preis behalten",
+  useNewPrice: "Neuen Preis verwenden",
+  manualPriceQuestion: "Der Preis wurde manuell geändert ({old}). Die neue Berechnung ergibt {new}. Welchen behalten?",
+  addressLabel: "Adresse",
+  vatNumber: "USt-IdNr.",
+  contactsLabel: "Kontakte",
+  descriptionLabel: "Beschreibung",
+  calcUpdated: "Berechnung im Auftrag aktualisiert",
+  jobDuplicated: "Auftrag dupliziert",
   noPrinters: "Keine Drucker.",
   power: "Leistung",
   hourlyCost: "Kosten pro Stunde",
@@ -2145,6 +2414,59 @@ var pt = {
   createNewMaterial: "＋ Criar novo material",
   missingFieldsTitle: "⚠ Orçamento não calculável",
   missingFieldsText: "Falta: {fields}. Preenche estes campos, senão os custos e o preço ficam a zero.",
+  notIndicated: "Não indicado",
+  searchJobs: "Pesquisar cliente, peça, número, notas…",
+  sortBy: "Ordenar por",
+  sortManual: "Manual",
+  sortCreated: "Data de criação",
+  sortDeadline: "Prazo",
+  sortClient: "Cliente",
+  sortPrice: "Preço",
+  sortStatus: "Estado",
+  resetFilters: "Limpar filtros",
+  noResults: "Sem resultados para a pesquisa e filtros escolhidos.",
+  moveUp: "Mover para cima",
+  moveDown: "Mover para baixo",
+  quoteData: "Dados do orçamento",
+  contact: "Contacto",
+  deliveryDate: "Entrega prevista",
+  validity: "Validade",
+  clientNotes: "Notas para o cliente",
+  privateNotes: "Notas privadas",
+  quoteNumber: "Número do orçamento",
+  quoteDate: "Data do orçamento",
+  summaryTab: "Resumo",
+  pdfPreview: "Pré-visualização PDF",
+  duplicate: "Duplicar",
+  details: "Detalhe",
+  quoteNoCalc: "Orçamento sem cálculo",
+  addCalc: "Adicionar cálculo",
+  editCalc: "Editar cálculo",
+  saveAndPdf: "Guardar e ver PDF",
+  requiredQuote: "Obrigatórios: cliente, peça, quantidade e preço total.",
+  waitingQuotes: "Orçamentos pendentes",
+  confirmedToPrint: "Confirmadas para imprimir",
+  revenueDelivered: "Faturação (entregues)",
+  taxBase: "Base tributável",
+  vatAmount: "IVA",
+  totalVatIncl: "Total com IVA",
+  notFiscal: "Documento não válido para fins fiscais",
+  printPdf: "Imprimir / Guardar PDF",
+  calcData: "Dados do cálculo",
+  fileLabel: "Ficheiro",
+  labourLabel: "Mão de obra",
+  extraLabel: "Custos extra",
+  scrapLabel: "Desperdício",
+  commissionLabel: "Comissão",
+  keepManualPrice: "Manter preço manual",
+  useNewPrice: "Usar novo preço",
+  manualPriceQuestion: "O preço tinha sido alterado à mão ({old}). O novo cálculo dá {new}. Qual mantenho?",
+  addressLabel: "Morada",
+  vatNumber: "NIF",
+  contactsLabel: "Contactos",
+  descriptionLabel: "Descrição",
+  calcUpdated: "Cálculo atualizado no trabalho",
+  jobDuplicated: "Trabalho duplicado",
   noPrinters: "Sem impressoras.",
   power: "Potência",
   hourlyCost: "Custo por hora",
@@ -2425,6 +2747,9 @@ var demoCommesse = [
 ];
 var demoImpostazioni = {
   nomeLab: "MakerLab 3D",
+  indirizzo: "",
+  piva: "",
+  contatti: "",
   valuta: "EUR",
   prezzoKwh: 0.27,
   costoManodopera: 18,
@@ -2450,6 +2775,9 @@ function normalizzaImpostazioni(raw) {
   const mostraPrezzoConsigliato = !(r.mostraPrezzoConsigliato === false || r.mostraPrezzoConsigliato === "false" || r.mostraPrezzoConsigliato === 0 || r.mostraPrezzoConsigliato === "0");
   return {
     nomeLab: testo(r.nomeLab, demoImpostazioni.nomeLab),
+    indirizzo: testo(r.indirizzo, ""),
+    piva: testo(r.piva, ""),
+    contatti: testo(r.contatti, ""),
     valuta: VALUTE[testo(r.valuta, demoImpostazioni.valuta)] ?? "EUR",
     prezzoKwh: numero(r.prezzoKwh, demoImpostazioni.prezzoKwh),
     costoManodopera: numero(r.costoManodopera, demoImpostazioni.costoManodopera),
@@ -3062,6 +3390,12 @@ function App() {
   const clsImportato = (nome) => campiImportati.includes(nome) ? " campo-importato" : "";
   const [cercaMat, setCercaMat] = useState("");
   const [filtroStato, setFiltroStato] = useState("Tutte");
+  const [cercaComm, setCercaComm] = useState("");
+  const [ordineComm, setOrdineComm] = useState("manuale");
+  const [dettaglioId, setDettaglioId] = useState(null);
+  const [schedaDett, setSchedaDett] = useState("riepilogo");
+  const [trascinaId, setTrascinaId] = useState(null);
+  const [modificaCalcoloId, setModificaCalcoloId] = useState(null);
   const [formMat, setFormMat] = useState(null);
   const [formStamp, setFormStamp] = useState(null);
   const [formComm, setFormComm] = useState(null);
@@ -3728,7 +4062,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.66):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.67):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3819,7 +4153,9 @@ function App() {
       totale: commesse.length,
       attive: commesse.filter((c) => c.stato === "In attesa" || c.stato === "In stampa").length,
       completate: commesse.filter((c) => c.stato === "Completata" || c.stato === "Consegnata").length,
-      fatturato: valide.reduce((a, c) => a + c.prezzo, 0),
+      fatturato: commesse.filter((c) => c.stato === "Consegnata").reduce((a, c) => a + (Number(c.prezzo) || 0), 0),
+      inAttesa: commesse.filter((c) => c.stato === "In attesa").length,
+      daStampare: commesse.filter((c) => c.stato === "In stampa").length,
       medio: valide.length ? valide.reduce((a, c) => a + c.prezzo, 0) / valide.length : 0
     };
   }, [commesse]);
@@ -3851,19 +4187,24 @@ function App() {
     setBusy(false);
     esito(salvato, t("printerSaved"));
   }
-  async function salvaCommessa() {
-    if (!formComm || !formComm.cliente.trim() || !formComm.pezzo.trim()) {
-      toast(t("enterClientPiece"), "err");
-      return;
+  async function salvaCommessa(vediPdf) {
+    if (!formComm) return;
+    const p = prevDi(formComm);
+    if (!String(p.cliente).trim() || !String(p.pezzo).trim() || !(Number(p.quantita) > 0) || !(Number(p.prezzo) > 0)) {
+      toast(t("requiredQuote"), "err"); return;
     }
     const esistente = commesse.find((x) => x.id === formComm.id);
-    const daSalvare = esistente && (esistente.prezzo !== formComm.prezzo || esistente.quantita !== formComm.quantita) ? { ...formComm, modoPrezzoLotto: "nessuno", modalitaPrezzo: "prezzo", margineTargetPerc: undefined } : formComm;
+    if (!p.numero) p.numero = prossimoNumero();
+    if (!p.data) p.data = oggiIso();
+    if (esistente && Number(prevDi(esistente).prezzo) !== Number(p.prezzo)) p.prezzoManuale = true;
+    const base = esistente ? { ...esistente } : { ...formComm, posizione: commesse.length };
+    const daSalvare = conPreventivo(base, p);
     setBusy(true);
     const { item, salvato } = await persisti("commesse", daSalvare);
-    setCommesse((l) => l.some((x) => x.id === formComm.id) ? l.map((x) => x.id === formComm.id ? item : x) : [item, ...l]);
-    setFormComm(null);
-    setBusy(false);
+    setCommesse((l) => l.some((x) => x.id === item.id) ? l.map((x) => x.id === item.id ? item : x) : [item, ...l]);
+    setFormComm(null); setBusy(false);
     esito(salvato, t("jobSaved"));
+    if (vediPdf) { setDettaglioId(item.id); setSchedaDett("pdf"); }
   }
   async function cambiaStato(c, stato) {
     const aggiornata = { ...c, stato };
@@ -3911,13 +4252,13 @@ function App() {
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
   function exportCsv() {
-    const righe = [
-      [t("csvClient"), t("csvPiece"), t("csvMaterial"), t("csvQty"), t("csvPrice"), t("csvStatus"), t("csvDeadline"), t("csvNotes")],
-      ...commesse.map((c) => [c.cliente, c.pezzo, c.materiale, String(c.quantita), c.prezzo.toFixed(2), statoLabel(c.stato), c.scadenza, c.note])
-    ];
-    const csv = righe.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join(`
-`);
-    scarica("qota-commesse.csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+    const dataIt = (v) => { if (!v) return ""; const d = String(v).slice(0, 10).split("-"); return d.length === 3 ? d[2] + "/" + d[1] + "/" + d[0] : String(v); };
+    const numIt = (v) => (Number(v) || 0).toFixed(2).replace(".", ",");
+    const cella = (v) => { let x = String(v ?? ""); if (/^[=+\-@]/.test(x.trimStart())) x = "'" + x; return /[";\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+    const righe = [[t("quoteNumber"), t("quoteDate"), t("client"), t("contact"), t("piece"), t("material"), t("quantity"), t("taxBase"), t("vatAmount"), t("totalVatIncl"), t("status"), t("deliveryDate"), t("validity"), t("clientNotes")]];
+    for (const c of commesseFiltrate) { const p = prevDi(c); const imp2 = imponibileDi(p);
+      righe.push([p.numero, dataIt(p.data), p.cliente, p.contatto, p.pezzo, p.materiale, String(p.quantita ?? ""), numIt(imp2), numIt((Number(p.prezzo) || 0) - imp2), numIt(p.prezzo), statoLabel(p.stato), dataIt(p.scadenza), dataIt(p.validita), p.noteCliente]); }
+    scarica("commesse_" + new Date().toISOString().slice(0, 10) + ".csv", "\uFEFF" + righe.map((r) => r.map(cella).join(";")).join("\r\n"), "text/csv;charset=utf-8");
     toast(t("csvExported"));
   }
   function backupJson() {
@@ -3993,7 +4334,199 @@ function App() {
   ];
   const titoli = { dashboard: "Dashboard", costi: t("titleCosts"), materiali: t("titleMaterials"), stampanti: t("titlePrinters"), commesse: t("titleJobs") };
   const materialiFiltrati = materiali.filter((m) => `${m.nome} ${m.tipo} ${m.colore}`.toLowerCase().includes(cercaMat.toLowerCase()));
-  const commesseFiltrate = commesse.filter((c) => filtroStato === "Tutte" || c.stato === filtroStato);
+  const h = React.createElement;
+  const normTxt = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const prevDi = (c) => { const p = (c && c.preventivo) || {}; return {
+    numero: p.numero ?? c.numero ?? "", data: p.data ?? c.data ?? c.creataIl ?? "",
+    cliente: p.cliente ?? c.cliente ?? "", contatto: p.contatto ?? c.contatto ?? "",
+    pezzo: p.pezzo ?? c.pezzo ?? "", materiale: p.materiale ?? c.materiale ?? "",
+    quantita: p.quantita ?? c.quantita ?? "", prezzo: p.prezzo ?? c.prezzo ?? 0,
+    scadenza: p.scadenza ?? c.scadenza ?? "", validita: p.validita ?? c.validita ?? "",
+    noteCliente: p.noteCliente ?? c.noteCliente ?? c.note ?? "", notePrivate: p.notePrivate ?? c.notePrivate ?? "",
+    stato: p.stato ?? c.stato ?? "In attesa", prezzoManuale: !!(p.prezzoManuale ?? c.prezzoManuale),
+    aliquotaIva: p.aliquotaIva ?? c.aliquotaIva ?? imp.iva, ivaAttiva: p.ivaAttiva ?? c.ivaAttiva ?? true }; };
+  const nonInd = (v) => v === "" || v === null || v === undefined ? t("notIndicated") : v;
+  const fmtData = (v) => v ? new Date(String(v).slice(0, 10) + "T00:00").toLocaleDateString(locale) : t("notIndicated");
+  const imponibileDi = (p) => p.ivaAttiva ? (Number(p.prezzo) || 0) / (1 + (Number(p.aliquotaIva) || 0) / 100) : (Number(p.prezzo) || 0);
+  const prossimoNumero = () => String(commesse.reduce((a, c) => Math.max(a, parseInt(String(prevDi(c).numero).replace(/\D/g, ""), 10) || 0), 0) + 1).padStart(3, "0");
+  const oggiIso = () => new Date().toISOString().slice(0, 10);
+  const conPreventivo = (c, p) => ({ ...c, cliente: p.cliente, pezzo: p.pezzo, materiale: p.materiale,
+    quantita: Number(p.quantita) || 0, prezzo: Number(p.prezzo) || 0, stato: p.stato, scadenza: p.scadenza,
+    note: p.noteCliente, numero: p.numero, data: p.data, contatto: p.contatto, validita: p.validita,
+    noteCliente: p.noteCliente, notePrivate: p.notePrivate, prezzoManuale: p.prezzoManuale,
+    aliquotaIva: p.aliquotaIva, ivaAttiva: p.ivaAttiva,
+    preventivo: { ...p, quantita: Number(p.quantita) || 0, prezzo: Number(p.prezzo) || 0 } });
+  const ordineManuale = [...commesse].map((c, i) => ({ c, i })).sort((a, b) => ((a.c.posizione ?? a.i) - (b.c.posizione ?? b.i)) || (a.i - b.i)).map((x) => x.c);
+  const trascinabile = ordineComm === "manuale" && !cercaComm.trim() && filtroStato === "Tutte";
+  const commesseFiltrate = (() => {
+    const q = normTxt(cercaComm.trim());
+    let lista = commesse.filter((c) => filtroStato === "Tutte" || prevDi(c).stato === filtroStato);
+    if (q) lista = lista.filter((c) => { const p = prevDi(c); return normTxt([p.cliente, p.pezzo, p.numero, p.noteCliente, p.notePrivate, c.note || ""].join(" ")).includes(q); });
+    const pos = new Map(ordineManuale.map((c, i) => [c.id, i]));
+    const by = {
+      manuale: (a, b) => pos.get(a.id) - pos.get(b.id),
+      creazione: (a, b) => String(prevDi(b).data || "").localeCompare(String(prevDi(a).data || "")),
+      scadenza: (a, b) => String(prevDi(a).scadenza || "9999").localeCompare(String(prevDi(b).scadenza || "9999")),
+      cliente: (a, b) => normTxt(prevDi(a).cliente).localeCompare(normTxt(prevDi(b).cliente)),
+      prezzo: (a, b) => (Number(prevDi(b).prezzo) || 0) - (Number(prevDi(a).prezzo) || 0),
+      stato: (a, b) => STATI.indexOf(prevDi(a).stato) - STATI.indexOf(prevDi(b).stato)
+    };
+    return [...lista].sort(by[ordineComm] || by.manuale);
+  })();
+  async function salvaOrdineManuale(lista) {
+    const aggiornate = lista.map((c, i) => ({ ...c, posizione: i }));
+    setCommesse((l) => l.map((x) => aggiornate.find((a) => a.id === x.id) || x));
+    for (const c of aggiornate) { const prima = commesse.find((x) => x.id === c.id); if (prima && prima.posizione !== c.posizione) await persisti("commesse", c); }
+  }
+  function spostaCommessa(c, dir) {
+    const lista = [...ordineManuale]; const i = lista.findIndex((x) => x.id === c.id); const j = i + dir;
+    if (i < 0 || j < 0 || j >= lista.length) return;
+    [lista[i], lista[j]] = [lista[j], lista[i]]; void salvaOrdineManuale(lista);
+  }
+  function rilasciaSu(c) {
+    if (!trascinabile || !trascinaId || trascinaId === c.id) return;
+    const lista = ordineManuale.filter((x) => x.id !== trascinaId);
+    const i = lista.findIndex((x) => x.id === c.id);
+    lista.splice(i, 0, ordineManuale.find((x) => x.id === trascinaId));
+    setTrascinaId(null); void salvaOrdineManuale(lista);
+  }
+  async function duplicaCommessa(c) {
+    const p = prevDi(c);
+    const copia = conPreventivo({ ...c, id: uid(), posizione: commesse.length }, { ...p, numero: prossimoNumero(), data: oggiIso(), stato: "In attesa" });
+    const { item, salvato } = await persisti("commesse", copia);
+    setCommesse((l) => [item, ...l]); esito(salvato, t("jobDuplicated"));
+  }
+  function apriDettaglio(c, scheda) { setDettaglioId(c.id); setSchedaDett(scheda || "riepilogo"); }
+  function modificaCalcolo(c) {
+    const p = prevDi(c); const k = c.calcolo || {};
+    setModificaCalcoloId(c.id);
+    setPezzo(k.pezzo ?? p.pezzo ?? ""); setPeso(k.grammi ?? ""); setSpurgo(k.spurgo ?? "");
+    setOre(k.ore ?? ""); setMinuti(k.minuti ?? ""); setManodoperaMin(k.manodoperaMin ?? "");
+    setCostiExtra(k.extra ?? ""); setQuantita(k.quantita ?? p.quantita ?? 1);
+    setCommissione(k.commissione ?? "");
+    const mat = materiali.find((m) => m.id === k.materialeId) || materiali.find((m) => m.nome === (k.materiale || p.materiale));
+    if (mat) setMatId(mat.id);
+    const st = stampanti.find((x) => x.id === k.stampanteId) || stampanti.find((x) => x.nome === k.stampante);
+    if (st) setStampId(st.id);
+    if (k.prezzoUnitarioNetto) setPrezzoVendita(k.prezzoUnitarioNetto);
+    setDettaglioId(null); setVista("costi");
+  }
+  const escHtml = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function htmlPreventivo(c) {
+    const p = prevDi(c); const imp2 = imponibileDi(p); const iva = (Number(p.prezzo) || 0) - imp2;
+    const logo = new URL(qotaLogo, window.location.href).href;
+    const riga = (a, b) => `<tr><td style="padding:6px 0;color:#555">${escHtml(a)}</td><td style="padding:6px 0;text-align:right;font-weight:600">${escHtml(b)}</td></tr>`;
+    return `<div style="font-family:Arial,sans-serif;color:#272a30;max-width:720px;margin:0 auto;padding:24px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #63d6a4;padding-bottom:16px">
+        <div><img src="${logo}" alt="" style="height:52px"><div style="font-size:22px;font-weight:800;margin-top:6px">${escHtml(imp.nomeLab || "QOTA")}</div>
+        <div style="color:#555;font-size:13px">${escHtml(imp.indirizzo || "")}${imp.piva ? `<br>${escHtml(t("vatNumber"))}: ${escHtml(imp.piva)}` : ""}${imp.contatti ? `<br>${escHtml(imp.contatti)}` : ""}</div></div>
+        <div style="text-align:right"><div style="font-size:20px;font-weight:800">${escHtml(t("quoteData"))}</div>
+        <div style="color:#555;font-size:13px">N. ${escHtml(nonInd(p.numero))}<br>${escHtml(fmtData(p.data))}${p.validita ? `<br>${escHtml(t("validity"))}: ${escHtml(fmtData(p.validita))}` : ""}</div></div>
+      </div>
+      <p style="margin:18px 0 4px;color:#555;font-size:13px">${escHtml(t("client"))}</p>
+      <p style="margin:0;font-size:17px;font-weight:700">${escHtml(nonInd(p.cliente))}</p>
+      ${p.contatto ? `<p style="margin:2px 0;color:#555">${escHtml(p.contatto)}</p>` : ""}
+      <table style="width:100%;border-collapse:collapse;margin-top:18px;font-size:14px">
+        ${riga(t("descriptionLabel"), nonInd(p.pezzo))}
+        ${riga(t("material"), nonInd(p.materiale))}
+        ${riga(t("quantity"), nonInd(p.quantita))}
+        ${riga(t("taxBase"), fmt(imp2))}
+        ${riga(t("vatAmount") + (p.ivaAttiva ? " " + p.aliquotaIva + "%" : ""), fmt(iva))}
+        <tr><td style="padding:10px 0;border-top:2px solid #272a30;font-weight:800">${escHtml(t("totalVatIncl"))}</td><td style="padding:10px 0;border-top:2px solid #272a30;text-align:right;font-weight:800;font-size:18px">${escHtml(fmt(Number(p.prezzo) || 0))}</td></tr>
+        ${riga(t("deliveryDate"), fmtData(p.scadenza))}
+      </table>
+      ${p.noteCliente ? `<p style="margin-top:16px;font-size:14px;white-space:pre-line">${escHtml(p.noteCliente)}</p>` : ""}
+      <p style="margin-top:28px;color:#888;font-size:12px">${escHtml(t("notFiscal"))}</p></div>`;
+  }
+  function stampaPdf(c) {
+    const w = window.open("", "_blank");
+    if (!w) return;
+    w.document.write(`<!doctype html><html><head><title>QOTA ${escHtml(prevDi(c).numero)}</title></head><body>${htmlPreventivo(c)}<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+    w.document.close();
+  }
+  const campoComm = (label, el) => h(Campo, { label }, el);
+  const inputComm = (val, set, props) => h("input", { className: inputCls, value: val ?? "", onChange: (e) => set(e.target.value), ...(props || {}) });
+  function moduloPreventivo() {
+    if (!formComm) return null;
+    const f = formComm; const set = (k, v) => setFormComm({ ...f, [k]: v });
+    const esistente = commesse.some((c) => c.id === f.id);
+    return h(Modale, { titolo: t("quoteData"), chiudiLabel: t("close"), larga: true, onClose: () => setFormComm(null) },
+      h("div", { className: "grid gap-4" },
+        h("div", { className: "grid grid-cols-2 gap-3" },
+          campoComm(t("quoteNumber"), inputComm(f.numero, (v) => set("numero", v))),
+          campoComm(t("quoteDate"), inputComm(f.data, (v) => set("data", v), { type: "date" })),
+          campoComm(t("client") + " *", inputComm(f.cliente, (v) => set("cliente", v))),
+          campoComm(t("contact"), inputComm(f.contatto, (v) => set("contatto", v))),
+          campoComm(t("piece") + " *", inputComm(f.pezzo, (v) => set("pezzo", v))),
+          campoComm(t("material"), h("input", { className: inputCls, value: f.materiale ?? "", list: "qota-materiali", onChange: (e) => set("materiale", e.target.value) })),
+          h("datalist", { id: "qota-materiali" }, materiali.map((m) => h("option", { key: m.id, value: m.nome }))),
+          campoComm(t("quantity") + " *", inputComm(f.quantita, (v) => set("quantita", v), { type: "number", min: "1" })),
+          campoComm(t("totalVatIncl") + " *", inputComm(f.prezzo, (v) => set("prezzo", v), { type: "number", min: "0", step: "0.01" })),
+          campoComm(t("deliveryDate"), inputComm(f.scadenza, (v) => set("scadenza", v), { type: "date" })),
+          campoComm(t("validity"), inputComm(f.validita, (v) => set("validita", v), { type: "date" })),
+          campoComm(t("status"), h("select", { className: inputCls, value: f.stato, onChange: (e) => set("stato", e.target.value) },
+            STATI.map((x) => h("option", { key: x, value: x }, statoLabel(x)))))),
+        campoComm(t("clientNotes"), h("textarea", { className: inputCls, rows: 2, value: f.noteCliente ?? "", onChange: (e) => set("noteCliente", e.target.value) })),
+        campoComm(t("privateNotes"), h("textarea", { className: inputCls, rows: 2, value: f.notePrivate ?? "", onChange: (e) => set("notePrivate", e.target.value) })),
+        h("p", { className: "text-xs text-[var(--muted)]" }, t("requiredQuote")),
+        h("div", { className: "flex flex-wrap justify-end gap-2" },
+          h("button", { type: "button", className: btnGhost, onClick: () => setFormComm(null) }, t("cancel")),
+          h("button", { type: "button", className: btnGhost, disabled: busy, onClick: () => salvaCommessa(true) }, h(FileText, { size: 15 }), " ", t("saveAndPdf")),
+          h("button", { type: "button", className: btnAccent, disabled: busy, onClick: () => salvaCommessa(false) }, h(Save, { size: 15 }), " ", t("saveJob")))));
+  }
+  function dettaglioCommessa() {
+    const c = commesse.find((x) => x.id === dettaglioId);
+    if (!c) return null;
+    const p = prevDi(c); const k = c.calcolo || null;
+    const riga = (a, b) => h("div", { key: a, className: "flex items-baseline justify-between gap-3 border-b border-dashed border-[var(--line)] py-2 text-sm" },
+      h("span", { className: "text-slate-500" }, a), h("span", { className: "text-right font-semibold [overflow-wrap:anywhere]" }, b));
+    const schede = [["riepilogo", t("summaryTab")], ["dati", t("quoteData")], ["pdf", t("pdfPreview")]];
+    let corpo = null;
+    if (schedaDett === "riepilogo") {
+      corpo = h("div", null,
+        riga(t("quoteNumber"), nonInd(p.numero)), riga(t("quoteDate"), fmtData(p.data)),
+        riga(t("client"), nonInd(p.cliente)), riga(t("contact"), nonInd(p.contatto)),
+        riga(t("piece"), nonInd(p.pezzo)), riga(t("material"), nonInd(p.materiale)),
+        riga(t("quantity"), nonInd(p.quantita)), riga(t("taxBase"), fmt(imponibileDi(p))),
+        riga(t("vatAmount"), fmt((Number(p.prezzo) || 0) - imponibileDi(p))),
+        riga(t("totalVatIncl"), fmt(Number(p.prezzo) || 0)),
+        riga(t("deliveryDate"), fmtData(p.scadenza)), riga(t("validity"), fmtData(p.validita)),
+        riga(t("status"), statoLabel(p.stato)),
+        p.noteCliente ? riga(t("clientNotes"), p.noteCliente) : null,
+        p.notePrivate ? riga(t("privateNotes"), p.notePrivate) : null,
+        k ? h("div", { className: "mt-4" }, h("h3", { className: "mb-1 text-sm font-extrabold" }, t("calcData")),
+          riga(t("fileLabel"), nonInd(k.file)), riga(t("rowWeight"), nonInd(k.grammi) + (k.grammi ? " g" : "")),
+          riga(t("amsPurge"), nonInd(k.spurgo) + (k.spurgo ? " g" : "")),
+          riga(t("printTime"), (k.ore ?? 0) + " h " + (k.minuti ?? 0) + " min"),
+          riga(t("material"), nonInd(k.materiale) + (k.prezzoKg ? " · " + fmt(k.prezzoKg) + "/kg" : "")),
+          riga(t("printer"), nonInd(k.stampante)), riga(t("labourLabel"), nonInd(k.manodoperaMin) + " min"),
+          riga(t("extraLabel"), fmt(Number(k.extra) || 0)), riga(t("scrapLabel"), nonInd(k.scartiPerc) + "%"),
+          riga(t("vatAmount"), nonInd(k.aliquotaIva) + "%"), riga(t("commissionLabel"), nonInd(k.commissione) + "%"),
+          riga(t("totalVatIncl"), fmt(Number(k.prezzoTotale) || 0)))
+          : h("p", { className: "mt-4 rounded-2xl bg-[var(--primary-soft)] px-4 py-3 text-sm font-semibold" }, t("quoteNoCalc")));
+    } else if (schedaDett === "dati") {
+      corpo = h("div", { className: "grid gap-3" },
+        h("p", { className: "text-sm text-slate-600" }, t("quoteData")),
+        h("button", { type: "button", className: btnAccent, onClick: () => { setDettaglioId(null); setFormComm({ ...c, ...p }); } }, h(Pencil, { size: 15 }), " ", t("edit")));
+    } else {
+      corpo = h("div", null,
+        h("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white", dangerouslySetInnerHTML: { __html: htmlPreventivo(c) } }),
+        h("button", { type: "button", className: btnAccent + " mt-3", onClick: () => stampaPdf(c) }, h(FileText, { size: 15 }), " ", t("printPdf")));
+    }
+    return h(Modale, { titolo: (p.numero ? "N. " + p.numero + " · " : "") + nonInd(p.pezzo), chiudiLabel: t("close"), larga: true, onClose: () => setDettaglioId(null) },
+      h("div", { className: "mb-4 flex flex-wrap gap-1.5" }, schede.map(([id, label]) =>
+        h("button", { key: id, type: "button", onClick: () => setSchedaDett(id),
+          className: `rounded-full px-3.5 py-1.5 text-sm font-bold ${schedaDett === id ? "bg-[var(--primary)] text-[var(--accent)]" : "border border-[var(--line)] bg-white text-slate-600"}` }, label))),
+      corpo,
+      h("div", { className: "mt-5 flex flex-wrap gap-2" },
+        h("button", { type: "button", className: btnAccent, onClick: () => modificaCalcolo(c) }, k ? t("editCalc") : t("addCalc")),
+        h("button", { type: "button", className: btnGhost, onClick: () => { setDettaglioId(null); setFormComm({ ...c, ...p }); } }, h(Pencil, { size: 15 }), " ", t("edit")),
+        h("button", { type: "button", className: btnGhost, onClick: () => duplicaCommessa(c) }, h(Copy, { size: 15 }), " ", t("duplicate")),
+        h("button", { type: "button", className: btnGhost + " ml-auto text-rose-600", onClick: () => chiediElimina(p.pezzo || p.cliente, async () => {
+          const ok = await eliminaRemoto("commesse", c.id);
+          setCommesse((l) => l.filter((x) => x.id !== c.id)); setDettaglioId(null); esito(ok, t("jobDeleted")); }) },
+          h(Trash2, { size: 15 }), " ", t("del"))));
+  }
   const num = (v) => {
     const n = parseFloat(v.replace(",", "."));
     return Number.isFinite(n) ? n : 0;
@@ -5267,9 +5800,45 @@ function App() {
       ivaAttiva,
       aliquotaIva: imp.iva,
       modalitaPrezzo,
-      margineTargetPerc: modalitaPrezzo === "margine" ? margineTarget : undefined
+      margineTargetPerc: modalitaPrezzo === "margine" ? margineTarget : undefined,
+      numero: prossimoNumero(), data: oggiIso(), contatto: "", validita: "", noteCliente: "", notePrivate: "",
+      posizione: commesse.length,
+      preventivo: { numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: pezzo || t("printedPiece"),
+        materiale: materiale?.nome ?? "", quantita: calc.q, prezzo: Math.round(calc.totaleLotto * 100) / 100,
+        scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false,
+        aliquotaIva: imp.iva, ivaAttiva },
+      calcolo: { file: esitoImport?.nome ?? "", pezzo: pezzo || "", grammi: Number(peso) || 0, spurgo: Number(spurgo) || 0,
+        ore: Number(ore) || 0, minuti: Number(minuti) || 0, materiale: materiale?.nome ?? "", materialeId: materiale?.id ?? "",
+        prezzoKg: materiale?.prezzoKg ?? 0, stampante: stampante?.nome ?? "", stampanteId: stampante?.id ?? "",
+        manodoperaMin: Number(manodoperaMin) || 0, extra: Number(costiExtra) || 0, scartiPerc: imp.percFallimenti,
+        aliquotaIva: imp.iva, ivaAttiva, commissione: Number(commissione) || 0, quantita: calc.q,
+        prezzoUnitarioNetto: Math.round(calc.prezzoUnitario * 1e4) / 1e4, prezzoTotale: Math.round(calc.totaleLotto * 100) / 100 }
       };
-      if (registrato) {
+      if (registrato && modificaCalcoloId) {
+        if (busy) return;
+        const esistente = commesse.find((x) => x.id === modificaCalcoloId);
+        if (!esistente) { setModificaCalcoloId(null); return; }
+        const pOld = prevDi(esistente);
+        const applica = async (prezzoFinale, manuale) => {
+          setBusy(true);
+          const aggiornata = conPreventivo({ ...esistente, calcolo: preventivo.calcolo,
+            modoPrezzoLotto: preventivo.modoPrezzoLotto, scontoLottoPerc: preventivo.scontoLottoPerc,
+            prezzoFinaleLottoNetto: preventivo.prezzoFinaleLottoNetto, prezzoUnitarioEffettivoNetto: preventivo.prezzoUnitarioEffettivoNetto,
+            modalitaPrezzo: preventivo.modalitaPrezzo, margineTargetPerc: preventivo.margineTargetPerc },
+            { ...pOld, pezzo: preventivo.pezzo, materiale: preventivo.materiale, quantita: preventivo.quantita,
+              prezzo: prezzoFinale, prezzoManuale: manuale, aliquotaIva: imp.iva, ivaAttiva });
+          const { item, salvato } = await persisti("commesse", aggiornata);
+          setCommesse((l) => l.map((x) => x.id === item.id ? item : x));
+          setBusy(false); setModificaCalcoloId(null);
+          if (salvato) { toast(t("calcUpdated")); setVista("commesse"); } else toast(t("errGeneric"), "err");
+        };
+        if (pOld.prezzoManuale && Math.abs(Number(pOld.prezzo) - preventivo.prezzo) > 0.004) {
+          setConferma({ testo: t("manualPriceQuestion", { old: fmt(Number(pOld.prezzo) || 0), new: fmt(preventivo.prezzo) }),
+            confermaLabel: t("useNewPrice"), annullaLabel: t("keepManualPrice"),
+            azione: () => void applica(preventivo.prezzo, false),
+            azione2: () => void applica(Number(pOld.prezzo) || 0, true) });
+        } else void applica(preventivo.prezzo, false);
+      } else if (registrato) {
         if (busy) return;
         setBusy(true);
         void salvaPreventivoOra(preventivo).then((salvato) => { setBusy(false); if (salvato) toast(t("quoteSaved")); else toast(t("errGeneric"), "err"); });
@@ -5551,125 +6120,69 @@ function App() {
     onClick: apriAccesso
   }, /* @__PURE__ */ React.createElement(Lock, {
     size: 15
-  }))))))), vista === "commesse" && registrato && /* @__PURE__ */ React.createElement("section", null, /* @__PURE__ */ React.createElement("div", {
-    className: "mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4"
-  }, [
-    { label: t("revenue"), valore: fmt(stats.fatturato), icon: /* @__PURE__ */ React.createElement(TrendingUp, {
-      size: 18
-    }) },
-    { label: t("activeJobs"), valore: stats.attive.toLocaleString(locale), icon: /* @__PURE__ */ React.createElement(Clock, {
-      size: 18
-    }) },
-    { label: t("completedDelivered"), valore: stats.completate.toLocaleString(locale), icon: /* @__PURE__ */ React.createElement(CheckCircle2, {
-      size: 18
-    }) },
-    { label: t("avgValue"), valore: fmt(stats.medio), icon: /* @__PURE__ */ React.createElement(Package, {
-      size: 18
-    }) }
-  ].map((s) => /* @__PURE__ */ React.createElement("div", {
-    key: s.label,
-    className: "rounded-3xl border border-[var(--line)] border-t-4 border-t-[var(--accent)] bg-white p-4 shadow-sm"
-  }, /* @__PURE__ */ React.createElement("p", {
-    className: "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]"
-  }, /* @__PURE__ */ React.createElement("span", {
-    className: "text-[var(--accent-dark)]"
-  }, s.icon), s.label), /* @__PURE__ */ React.createElement("p", {
-    className: "mono mt-1.5 break-words text-[clamp(1.3rem,4vw,1.8rem)] font-extrabold leading-none"
-  }, s.valore)))), /* @__PURE__ */ React.createElement("div", {
-    className: "mb-4 flex flex-wrap items-center gap-2"
-  }, /* @__PURE__ */ React.createElement("div", {
-    className: "flex flex-wrap gap-1.5"
-  }, ["Tutte", ...STATI].map((s) => /* @__PURE__ */ React.createElement("button", {
-    key: s,
-    type: "button",
-    onClick: () => setFiltroStato(s),
-    className: `rounded-full px-3 py-1.5 text-xs font-bold ${filtroStato === s ? "bg-[var(--primary)] text-[var(--accent)]" : "border border-[var(--line)] bg-white text-slate-600 hover:bg-[var(--primary-soft)]"}`
-  }, s === "Tutte" ? t("all") : statoLabel(s)))), /* @__PURE__ */ React.createElement("div", {
-    className: "ml-auto flex gap-2"
-  }, /* @__PURE__ */ React.createElement("button", {
-    type: "button",
-    className: btnGhost,
-    onClick: exportCsv
-  }, /* @__PURE__ */ React.createElement(Download, {
-    size: 15
-  }), " ", t("exportCsv")), /* @__PURE__ */ React.createElement("button", {
-    type: "button",
-    className: btnAccent,
-    onClick: () => setFormComm({ id: uid(), cliente: "", pezzo: "", materiale: materiali[0]?.nome ?? "", quantita: 1, prezzo: 0, stato: "In attesa", scadenza: "", note: "" })
-  }, /* @__PURE__ */ React.createElement(Plus, {
-    size: 16
-  }), " ", t("newJob")))), commesseFiltrate.length === 0 && /* @__PURE__ */ React.createElement("p", {
-    className: "rounded-3xl border border-dashed border-[var(--line)] bg-white p-8 text-center text-sm text-[var(--muted)]"
-  }, t("noJobs")), /* @__PURE__ */ React.createElement("div", {
-    className: "grid gap-3"
-  }, commesseFiltrate.map((c) => /* @__PURE__ */ React.createElement("article", {
-    key: c.id,
-    className: "rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5"
-  }, /* @__PURE__ */ React.createElement("div", {
-    className: "flex flex-wrap items-start gap-3"
-  }, /* @__PURE__ */ React.createElement("div", {
-    className: "min-w-0 flex-1 basis-56"
-  }, /* @__PURE__ */ React.createElement("h2", {
-    className: "font-extrabold leading-snug [overflow-wrap:anywhere]"
-  }, c.pezzo), /* @__PURE__ */ React.createElement("p", {
-    className: "mt-0.5 text-sm text-slate-600 [overflow-wrap:anywhere]"
-  }, c.cliente, " · ", c.materiale, " · ×", c.quantita), (c.scadenza || c.note) && /* @__PURE__ */ React.createElement("p", {
-    className: "mt-1 text-xs text-[var(--muted)] [overflow-wrap:anywhere]"
-  }, c.scadenza ? `${t("deadline")} ${new Date(c.scadenza + "T00:00").toLocaleDateString(locale)}` : "", c.scadenza && c.note ? " · " : "", c.note), (c.modoPrezzoLotto === "sconto" || c.modoPrezzoLotto === "manuale") && /* @__PURE__ */ React.createElement("p", {
-    className: "mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-[var(--accent-dark)]"
-  }, /* @__PURE__ */ React.createElement("span", {
-    className: "[overflow-wrap:anywhere]"
-  }, c.modoPrezzoLotto === "sconto" ? t("scontoLottoRiga", { n: (c.scontoLottoPerc ?? 0).toLocaleString(locale, { maximumFractionDigits: 2 }) }) : t("prezzoManualeLotto")), /* @__PURE__ */ React.createElement("span", {
-    className: "[overflow-wrap:anywhere]"
-  }, "· ", t("prezzoVenditaLottoFinale", { n: c.quantita }), ": ", /* @__PURE__ */ React.createElement("span", {
-    className: "mono font-extrabold"
-  }, fmt((c.prezzoFinaleLottoNetto ?? c.prezzo) * (c.ivaAttiva ? 1 + (c.aliquotaIva ?? 0) / 100 : 1)))), /* @__PURE__ */ React.createElement("span", {
-    className: "[overflow-wrap:anywhere]"
-  }, "· ", t("prezzoUnitarioEffettivo"), ": ", /* @__PURE__ */ React.createElement("span", {
-    className: "mono font-extrabold"
-  }, fmt((c.prezzoUnitarioEffettivoNetto ?? 0) * (c.ivaAttiva ? 1 + (c.aliquotaIva ?? 0) / 100 : 1)))), /* @__PURE__ */ React.createElement(IvaNota, {
-    label: c.ivaAttiva ? t("ivaInclBreve", { n: c.aliquotaIva ?? 0 }) : t("senzaIva")
-  })), c.modalitaPrezzo === "margine" && /* @__PURE__ */ React.createElement("p", {
-    className: "mt-1.5 text-xs font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
-  }, t("margineTarget"), ": ", /* @__PURE__ */ React.createElement("span", {
-    className: "mono font-extrabold"
-  }, (c.margineTargetPerc ?? 0).toLocaleString(locale, { maximumFractionDigits: 2 }), "%"))), /* @__PURE__ */ React.createElement("p", {
-    className: "mono rounded-full bg-[var(--primary-soft)] px-3 py-1 text-lg font-extrabold text-[var(--primary)]"
-  }, fmt(c.prezzo))), /* @__PURE__ */ React.createElement("div", {
-    className: "mt-3 flex flex-wrap items-center gap-2"
-  }, /* @__PURE__ */ React.createElement("span", {
-    className: `rounded-full px-2.5 py-1 text-xs font-bold ${statoCls(c.stato)}`
-  }, statoLabel(c.stato)), /* @__PURE__ */ React.createElement("label", {
-    className: "flex items-center gap-2 text-xs font-medium text-[var(--muted)]"
-  }, t("changeStatus"), /* @__PURE__ */ React.createElement("select", {
-    className: "rounded-full border border-[var(--line)] bg-white px-2 py-1.5 text-sm text-[var(--ink)]",
-    value: c.stato,
-    onChange: (e) => cambiaStato(c, e.target.value),
-    "aria-label": `${t("changeStatus")}: ${c.pezzo}`
-  }, STATI.map((s) => /* @__PURE__ */ React.createElement("option", {
-    key: s,
-    value: s
-  }, statoLabel(s))))), /* @__PURE__ */ React.createElement("span", {
-    className: "ml-auto flex gap-2"
-  }, /* @__PURE__ */ React.createElement("button", {
-    type: "button",
-    className: btnGhost,
-    "aria-label": `${t("edit")} ${c.pezzo}`,
-    onClick: () => setFormComm({ ...c })
-  }, /* @__PURE__ */ React.createElement(Pencil, {
-    size: 15
-  })), /* @__PURE__ */ React.createElement("button", {
-    type: "button",
-    className: `${btnGhost} text-rose-600`,
-    "aria-label": `${t("del")} ${c.pezzo}`,
-    onClick: () => chiediElimina(c.pezzo, async () => {
-      const ok = await eliminaRemoto("commesse", c.id);
-      setCommesse((l) => l.filter((x) => x.id !== c.id));
-      esito(ok, t("jobDeleted"));
-    })
-  }, /* @__PURE__ */ React.createElement(Trash2, {
-    size: 15
-  }))))))))), formMat && registrato && /* @__PURE__ */ React.createElement(Modale, {
+  }))))))), vista === "commesse" && registrato && h("section", null,
+  h("div", { className: "mb-5 grid grid-cols-3 gap-3" }, [
+    { label: t("waitingQuotes"), valore: stats.inAttesa.toLocaleString(locale), icon: h(Clock, { size: 18 }) },
+    { label: t("confirmedToPrint"), valore: stats.daStampare.toLocaleString(locale), icon: h(Printer, { size: 18 }) },
+    { label: t("revenueDelivered"), valore: fmt(stats.fatturato), icon: h(TrendingUp, { size: 18 }) }
+  ].map((x) => h("div", { key: x.label, className: "rounded-3xl border border-[var(--line)] border-t-4 border-t-[var(--accent)] bg-white p-4 shadow-sm" },
+    h("p", { className: "flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-[var(--muted)]" },
+      h("span", { className: "text-[var(--accent-dark)]" }, x.icon), x.label),
+    h("p", { className: "mono mt-1.5 break-words text-[clamp(1.3rem,4vw,1.8rem)] font-extrabold leading-none" }, x.valore)))),
+  h("div", { className: "mb-3 flex flex-wrap items-center gap-2" },
+    h("label", { className: "flex min-w-52 flex-1 items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3.5 py-2" },
+      h(Search, { size: 16, className: "shrink-0 text-[var(--muted)]" }),
+      h("input", { className: "w-full bg-transparent text-sm outline-none", value: cercaComm, placeholder: t("searchJobs"), onChange: (e) => setCercaComm(e.target.value) })),
+    h("label", { className: "flex items-center gap-2 text-sm font-medium text-[var(--muted)]" }, t("sortBy"),
+      h("select", { className: "rounded-full border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold text-[var(--ink)]", value: ordineComm, onChange: (e) => setOrdineComm(e.target.value) },
+        [["manuale", t("sortManual")], ["creazione", t("sortCreated")], ["scadenza", t("sortDeadline")], ["cliente", t("sortClient")], ["prezzo", t("sortPrice")], ["stato", t("sortStatus")]]
+          .map(([v, l]) => h("option", { key: v, value: v }, l))))),
+  h("div", { className: "mb-4 flex flex-wrap items-center gap-2" },
+    h("div", { className: "flex flex-wrap gap-1.5" }, ["Tutte", ...STATI].map((x) => h("button", {
+      key: x, type: "button", onClick: () => setFiltroStato(x),
+      className: `rounded-full px-3 py-1.5 text-xs font-bold ${filtroStato === x ? "bg-[var(--primary)] text-[var(--accent)]" : "border border-[var(--line)] bg-white text-slate-600 hover:bg-[var(--primary-soft)]"}`
+    }, x === "Tutte" ? t("all") : statoLabel(x)))),
+    h("div", { className: "ml-auto flex gap-2" },
+      h("button", { type: "button", className: btnGhost, onClick: exportCsv }, h(Download, { size: 15 }), " ", t("exportCsv")),
+      h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
+        h(Plus, { size: 16 }), " ", t("newJob"))),
+  commesseFiltrate.length === 0 && h("div", { className: "rounded-3xl border border-dashed border-[var(--line)] bg-white p-8 text-center" },
+    h("p", { className: "text-sm text-[var(--muted)]" }, commesse.length === 0 ? t("noJobs") : t("noResults")),
+    commesse.length > 0 && h("button", { type: "button", className: btnGhost + " mt-3", onClick: () => { setCercaComm(""); setFiltroStato("Tutte"); } }, t("resetFilters"))),
+  h("div", { className: "grid gap-3" }, commesseFiltrate.map((c) => {
+    const p = prevDi(c);
+    return h("article", { key: c.id, draggable: trascinabile, onDragStart: () => setTrascinaId(c.id), onDragEnd: () => setTrascinaId(null),
+      onDragOver: (e) => { if (trascinabile) e.preventDefault(); }, onDrop: (e) => { e.preventDefault(); rilasciaSu(c); },
+      className: "rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" + (trascinaId === c.id ? " opacity-50" : "") },
+      h("div", { className: "flex flex-wrap items-start gap-3" },
+        trascinabile && h("span", { className: "mt-1 cursor-grab text-[var(--muted)]", title: t("sortManual") }, h(GripVertical, { size: 18 })),
+        h("div", { className: "min-w-0 flex-1 basis-56" },
+          h("h2", { className: "font-extrabold leading-snug [overflow-wrap:anywhere]" }, nonInd(p.pezzo)),
+          h("p", { className: "mt-0.5 text-sm text-slate-600 [overflow-wrap:anywhere]" },
+            (p.numero ? "N. " + p.numero + " · " : "") + nonInd(p.cliente) + " · " + nonInd(p.materiale) + " · ×" + nonInd(p.quantita)),
+          h("p", { className: "mt-1 text-xs text-[var(--muted)] [overflow-wrap:anywhere]" },
+            fmtData(p.data) + " · " + t("deadline") + " " + fmtData(p.scadenza) + (p.noteCliente ? " · " + p.noteCliente : "")),
+          !c.calcolo && h("p", { className: "mt-1.5 text-xs font-semibold text-[var(--accent-dark)]" }, t("quoteNoCalc"))),
+        h("p", { className: "mono rounded-full bg-[var(--primary-soft)] px-3 py-1 text-lg font-extrabold text-[var(--primary)]" }, fmt(Number(p.prezzo) || 0))),
+      h("div", { className: "mt-3 flex flex-wrap items-center gap-2" },
+        h("span", { className: `rounded-full px-2.5 py-1 text-xs font-bold ${statoCls(p.stato)}` }, statoLabel(p.stato)),
+        h("label", { className: "flex items-center gap-2 text-xs font-medium text-[var(--muted)]" }, t("changeStatus"),
+          h("select", { className: "rounded-full border border-[var(--line)] bg-white px-2 py-1.5 text-sm text-[var(--ink)]", value: p.stato,
+            onChange: (e) => cambiaStato(conPreventivo(c, { ...p, stato: e.target.value }), e.target.value),
+            "aria-label": `${t("changeStatus")}: ${p.pezzo}` },
+            STATI.map((x) => h("option", { key: x, value: x }, statoLabel(x))))),
+        h("span", { className: "ml-auto flex flex-wrap gap-2" },
+          ordineComm === "manuale" && h("button", { type: "button", className: btnGhost, "aria-label": t("moveUp"), title: t("moveUp"), onClick: () => spostaCommessa(c, -1) }, h(ArrowUp, { size: 15 })),
+          ordineComm === "manuale" && h("button", { type: "button", className: btnGhost, "aria-label": t("moveDown"), title: t("moveDown"), onClick: () => spostaCommessa(c, 1) }, h(ArrowDown, { size: 15 })),
+          h("button", { type: "button", className: btnGhost, "aria-label": t("details"), title: t("details"), onClick: () => apriDettaglio(c) }, h(Eye, { size: 15 })),
+          h("button", { type: "button", className: btnGhost, "aria-label": t("duplicate"), title: t("duplicate"), onClick: () => duplicaCommessa(c) }, h(Copy, { size: 15 })),
+          h("button", { type: "button", className: btnGhost, "aria-label": `${t("edit")} ${p.pezzo}`, onClick: () => setFormComm({ ...c, ...p }) }, h(Pencil, { size: 15 })),
+          h("button", { type: "button", className: `${btnGhost} text-rose-600`, "aria-label": `${t("del")} ${p.pezzo}`,
+            onClick: () => chiediElimina(p.pezzo || p.cliente, async () => {
+              const ok = await eliminaRemoto("commesse", c.id);
+              setCommesse((l) => l.filter((x) => x.id !== c.id)); esito(ok, t("jobDeleted")); }) },
+            h(Trash2, { size: 15 })))));
+  }))))), formMat && registrato && /* @__PURE__ */ React.createElement(Modale, {
     titolo: materiali.some((m) => m.id === formMat.id) ? t("editMaterial") : t("newMaterial"),
     chiudiLabel: t("close"),
     onClose: () => setFormMat(null)
@@ -5832,91 +6345,7 @@ function App() {
     onClick: salvaStampante
   }, /* @__PURE__ */ React.createElement(Save, {
     size: 15
-  }), " ", t("savePrinter"))))), formComm && registrato && /* @__PURE__ */ React.createElement(Modale, {
-    titolo: commesse.some((c) => c.id === formComm.id) ? t("editJob") : t("newJob"),
-    chiudiLabel: t("close"),
-    onClose: () => setFormComm(null)
-  }, /* @__PURE__ */ React.createElement("div", {
-    className: "grid gap-4"
-  }, /* @__PURE__ */ React.createElement("div", {
-    className: "grid grid-cols-2 gap-3"
-  }, /* @__PURE__ */ React.createElement(Campo, {
-    label: t("client")
-  }, /* @__PURE__ */ React.createElement("input", {
-    className: inputCls,
-    value: formComm.cliente,
-    onChange: (e) => setFormComm({ ...formComm, cliente: e.target.value })
-  })), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("piece")
-  }, /* @__PURE__ */ React.createElement("input", {
-    className: inputCls,
-    value: formComm.pezzo,
-    onChange: (e) => setFormComm({ ...formComm, pezzo: e.target.value })
-  })), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("material")
-  }, /* @__PURE__ */ React.createElement("select", {
-    className: inputCls,
-    value: formComm.materiale,
-    onChange: (e) => setFormComm({ ...formComm, materiale: e.target.value })
-  }, materiali.map((m) => /* @__PURE__ */ React.createElement("option", {
-    key: m.id,
-    value: m.nome
-  }, m.nome)), formComm.materiale && !materiali.some((m) => m.nome === formComm.materiale) && /* @__PURE__ */ React.createElement("option", {
-    value: formComm.materiale
-  }, formComm.materiale))), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("status")
-  }, /* @__PURE__ */ React.createElement("select", {
-    className: inputCls,
-    value: formComm.stato,
-    onChange: (e) => setFormComm({ ...formComm, stato: e.target.value })
-  }, STATI.map((s) => /* @__PURE__ */ React.createElement("option", {
-    key: s,
-    value: s
-  }, statoLabel(s))))), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("quantity")
-  }, /* @__PURE__ */ React.createElement("input", {
-    type: "number",
-    min: "1",
-    className: inputCls,
-    value: formComm.quantita,
-    onChange: (e) => setFormComm({ ...formComm, quantita: Math.max(1, Math.round(num(e.target.value)) || 1) })
-  })), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("totalPrice", { c: simboloValuta(imp.valuta) })
-  }, /* @__PURE__ */ React.createElement("input", {
-    type: "number",
-    min: "0",
-    step: "0.01",
-    className: inputCls,
-    value: formComm.prezzo,
-    onChange: (e) => setFormComm({ ...formComm, prezzo: num(e.target.value) })
-  })), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("deadline")
-  }, /* @__PURE__ */ React.createElement("input", {
-    type: "date",
-    className: inputCls,
-    value: formComm.scadenza,
-    onChange: (e) => setFormComm({ ...formComm, scadenza: e.target.value })
-  }))), /* @__PURE__ */ React.createElement(Campo, {
-    label: t("notes")
-  }, /* @__PURE__ */ React.createElement("textarea", {
-    className: inputCls,
-    rows: 2,
-    value: formComm.note,
-    onChange: (e) => setFormComm({ ...formComm, note: e.target.value })
-  })), /* @__PURE__ */ React.createElement("div", {
-    className: "flex justify-end gap-2"
-  }, /* @__PURE__ */ React.createElement("button", {
-    type: "button",
-    className: btnGhost,
-    onClick: () => setFormComm(null)
-  }, t("cancel")), /* @__PURE__ */ React.createElement("button", {
-    type: "button",
-    className: btnAccent,
-    disabled: busy,
-    onClick: salvaCommessa
-  }, /* @__PURE__ */ React.createElement(Save, {
-    size: 15
-  }), " ", t("saveJob"))))), formImp && /* @__PURE__ */ React.createElement(Modale, {
+  }), " ", t("savePrinter"))))), moduloPreventivo(), dettaglioCommessa(), formImp && /* @__PURE__ */ React.createElement(Modale, {
     titolo: t("globalSettings"),
     sottotitolo: t("globalSettingsSub"),
     chiudiLabel: t("close"),
@@ -5978,7 +6407,15 @@ function App() {
   }, VALUTE_LISTA.map((v) => /* @__PURE__ */ React.createElement("option", {
     key: v.id,
     value: v.id
-  }, `${v.id} (${v.simbolo}) · ${v.label}`)))))), /* @__PURE__ */ React.createElement("section", {
+  }, `${v.id} (${v.simbolo}) · ${v.label}`))))), /* @__PURE__ */ React.createElement("div", {
+    className: "mt-4 grid gap-4 sm:grid-cols-3"
+  }, /* @__PURE__ */ React.createElement(Campo, { normale: true, label: t("addressLabel") }, /* @__PURE__ */ React.createElement("input", {
+    className: `${inputCls} py-2.5`, value: formImp.indirizzo ?? "", onChange: (e) => setFormImp({ ...formImp, indirizzo: e.target.value })
+  })), /* @__PURE__ */ React.createElement(Campo, { normale: true, label: t("vatNumber") }, /* @__PURE__ */ React.createElement("input", {
+    className: `${inputCls} py-2.5`, value: formImp.piva ?? "", onChange: (e) => setFormImp({ ...formImp, piva: e.target.value })
+  })), /* @__PURE__ */ React.createElement(Campo, { normale: true, label: t("contactsLabel") }, /* @__PURE__ */ React.createElement("input", {
+    className: `${inputCls} py-2.5`, value: formImp.contatti ?? "", onChange: (e) => setFormImp({ ...formImp, contatti: e.target.value })
+  })))), /* @__PURE__ */ React.createElement("section", {
     className: "border-t border-[var(--line)] pt-5"
   }, /* @__PURE__ */ React.createElement("h3", {
     className: "mb-3 text-[13px] font-extrabold uppercase tracking-[0.08em] text-slate-500"
@@ -6283,7 +6720,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.66")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.67")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -6302,8 +6739,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: btnGhost,
-    onClick: () => setConferma(null)
-  }, t("cancel")), /* @__PURE__ */ React.createElement("button", {
+    onClick: () => { const a2 = conferma.azione2; setConferma(null); if (a2) a2(); }
+  }, conferma.annullaLabel || t("cancel")), /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: "inline-flex items-center gap-2 rounded-full bg-rose-600 px-4 py-2 text-sm font-semibold text-white hover:bg-rose-700",
     onClick: () => {
@@ -6311,11 +6748,11 @@ function App() {
       setConferma(null);
       a();
     }
-  }, t("confirm")))), /* @__PURE__ */ React.createElement("footer", {
+  }, conferma.confermaLabel || t("confirm")))), /* @__PURE__ */ React.createElement("footer", {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.66"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.67"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
