@@ -3432,7 +3432,7 @@ function App() {
       if (matFile && matFile.id !== matId) chiedi.push({ testo: "Nel file il materiale è " + tipo + ", nel modulo hai scelto un altro materiale. Uso " + matFile.nome + "?", azione: () => { setMatId(matFile.id); setProvenienza((p) => ({ ...p, materiale: "Dal file" })); } });
       if (stampanteSceltaId && stampanteSceltaId !== stampId) chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.50):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.51):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -3536,6 +3536,7 @@ function App() {
     delete datiMat.tipoCustom;
     const { item, salvato } = await persisti("materiali", datiMat);
     setMateriali((l) => l.some((x) => x.id === datiMat.id) ? l.map((x) => x.id === datiMat.id ? item : x) : [...l, item]);
+    if (vista === "costi") setMatId(item.id);
     setFormMat(null);
     setBusy(false);
     esito(salvato, t("materialSaved"));
@@ -3548,6 +3549,7 @@ function App() {
     setBusy(true);
     const { item, salvato } = await persisti("stampanti", formStamp);
     setStampanti((l) => l.some((x) => x.id === formStamp.id) ? l.map((x) => x.id === formStamp.id ? item : x) : [...l, item]);
+    if (vista === "costi") setStampId(item.id);
     setFormStamp(null);
     setBusy(false);
     esito(salvato, t("printerSaved"));
@@ -4262,6 +4264,8 @@ function App() {
   }, /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("printer"), tagProv("stampante"))
+  }, /* @__PURE__ */ React.createElement("div", {
+    className: "flex items-stretch gap-2"
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("stampante")}`,
     "data-importato": "stampante",
@@ -4270,9 +4274,19 @@ function App() {
   }, stampanti.map((s) => /* @__PURE__ */ React.createElement("option", {
     key: s.id,
     value: s.id
-  }, s.nome, " (", s.potenza, "W)")))), /* @__PURE__ */ React.createElement(Campo, {
+  }, s.nome, " (", s.potenza, "W)"))), /* @__PURE__ */ React.createElement("button", {
+    type: "button",
+    className: "grid w-11 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-[var(--accent)] hover:opacity-90",
+    title: t("newPrinter"),
+    "aria-label": t("newPrinter"),
+    onClick: () => registrato ? setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }) : apriAccesso()
+  }, /* @__PURE__ */ React.createElement(Plus, {
+    size: 18
+  })))), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
     label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("mainMaterial"), tagProv("materiale"))
+  }, /* @__PURE__ */ React.createElement("div", {
+    className: "flex items-stretch gap-2"
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("materiale")}`,
     "data-importato": "materiale",
@@ -4281,7 +4295,15 @@ function App() {
   }, materiali.map((m) => /* @__PURE__ */ React.createElement("option", {
     key: m.id,
     value: m.id
-  }, m.nome, " — ", imp.valuta, fmtNum(m.prezzoKg), "/kg"))))))), /* @__PURE__ */ React.createElement("section", {
+  }, m.nome, " — ", simboloValuta(imp.valuta), fmtNum(m.prezzoKg), "/kg"))), /* @__PURE__ */ React.createElement("button", {
+    type: "button",
+    className: "grid w-11 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-[var(--accent)] hover:opacity-90",
+    title: t("newMaterial"),
+    "aria-label": t("newMaterial"),
+    onClick: () => registrato ? setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }) : apriAccesso()
+  }, /* @__PURE__ */ React.createElement(Plus, {
+    size: 18
+  }))))))), /* @__PURE__ */ React.createElement("section", {
     className: "rounded-2xl border border-[var(--line)] bg-white p-5 shadow-sm sm:p-6"
   }, /* @__PURE__ */ React.createElement("h2", {
     className: "mb-4 flex items-center gap-2 text-[17px] font-extrabold"
@@ -5936,7 +5958,7 @@ function App() {
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.50")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.51")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -5968,7 +5990,7 @@ function App() {
     className: "mx-auto max-w-7xl px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.50"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.51"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
