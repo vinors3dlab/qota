@@ -3976,10 +3976,11 @@ async function api(action, args) {
   if (action === "records.delete") { write(rows.filter((r) => r.id !== args.id)); return { deleted: true }; }
   throw new Error("Azione non supportata");
 }
+var numIt = (v) => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isFinite(n) ? n : 0; };
 var pagaCalc = (p) => {
-  const base = Number(p.prezzoBase ?? p.prezzo) || 0;
-  if (!p.prezzoPrimaSconto) return Number(p.prezzo ?? base) || 0;
-  return Math.round((base * (1 - (Number(p.scontoPerc) || 0) / 100) + (Number(p.spedizione) || 0)) * 100) / 100;
+  const base = numIt(p.prezzoBase ?? p.prezzo);
+  if (!p.prezzoPrimaSconto) return numIt(p.prezzo ?? base) || base;
+  return Math.round((base * (1 - numIt(p.scontoPerc) / 100) + numIt(p.spedizione)) * 100) / 100;
 };
 var stripId = (o) => {
   const { id, ...rest } = o;
@@ -4982,7 +4983,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.82.4):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.82.6):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5109,10 +5110,11 @@ function App() {
   }
   async function salvaCommessa(vediPdf) {
     if (!formComm) return;
-    const p = prevDi(formComm);
-    if (!String(p.cliente).trim() || !String(p.pezzo).trim() || !(Number(p.quantita) > 0) || !(Number(p.prezzo) > 0)) {
-      toast(t("requiredQuote"), "err"); return;
-    }
+    const p = prevDi({ ...formComm, preventivo: null });
+    if (!(numIt(p.prezzo) > 0)) p.prezzo = pagaCalc(formComm);
+    const mancanti = [!String(p.cliente).trim() && t("client"), !String(p.pezzo).trim() && t("piece"),
+      !(numIt(p.quantita) > 0) && t("quantity"), !(numIt(p.prezzo) > 0) && t("totalVatIncl")].filter(Boolean);
+    if (mancanti.length) { toast(t("requiredQuote") + " (" + mancanti.join(", ") + ")", "err"); return; }
     const esistente = commesse.find((x) => x.id === formComm.id);
     if (!p.numero) p.numero = prossimoNumero();
     if (!p.data) p.data = oggiIso();
@@ -5726,10 +5728,11 @@ function App() {
   async function salvaDett(vediPdf, form) {
     const fd = form || formDett;
     if (!fd) return;
-    const p = prevDi(fd);
-    if (!String(p.cliente).trim() || !String(p.pezzo).trim() || !(Number(p.quantita) > 0) || !(Number(p.prezzo) > 0)) {
-      toast(t("requiredQuote"), "err"); return;
-    }
+    const p = prevDi({ ...fd, preventivo: null });
+    if (!(numIt(p.prezzo) > 0)) p.prezzo = pagaCalc(fd);
+    const mancanti = [!String(p.cliente).trim() && t("client"), !String(p.pezzo).trim() && t("piece"),
+      !(numIt(p.quantita) > 0) && t("quantity"), !(numIt(p.prezzo) > 0) && t("totalVatIncl")].filter(Boolean);
+    if (mancanti.length) { toast(t("requiredQuote") + " (" + mancanti.join(", ") + ")", "err"); return; }
     const esistente = commesse.find((x) => x.id === fd.id);
     if (!p.numero) p.numero = prossimoNumero();
     if (!p.data) p.data = oggiIso();
@@ -8111,7 +8114,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.82.4")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.82.6")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -8143,7 +8146,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.82.4"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.82.6"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
