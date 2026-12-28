@@ -4570,13 +4570,28 @@ var btnGhost = "inline-flex items-center gap-2 rounded-full border border-[var(-
 var iconBtnCls = "grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-[var(--line)] bg-white text-[var(--primary)] hover:bg-[var(--primary-soft)]";
 var menuItemCls = "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold text-[var(--ink)] hover:bg-[var(--primary-soft)]";
 function Campo({ label, children, normale, aiuto }) {
+  const [aiutoAperto, setAiutoAperto] = useState(false);
+  const info = aiuto ? /* @__PURE__ */ React.createElement("span", {
+    className: "relative inline-flex shrink-0",
+    onMouseEnter: () => setAiutoAperto(true),
+    onMouseLeave: () => setAiutoAperto(false)
+  }, /* @__PURE__ */ React.createElement("button", {
+    type: "button",
+    "aria-label": aiuto,
+    "aria-expanded": aiutoAperto,
+    className: "flex h-4 w-4 items-center justify-center rounded-full border border-slate-400 text-[10px] font-extrabold leading-none text-slate-500 hover:border-[var(--accent-dark)] hover:text-[var(--accent-dark)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]",
+    onClick: (e) => { e.preventDefault(); e.stopPropagation(); setAiutoAperto((v) => !v); },
+    onFocus: () => setAiutoAperto(true),
+    onBlur: () => setAiutoAperto(false)
+  }, "i"), aiutoAperto ? /* @__PURE__ */ React.createElement("span", {
+    role: "tooltip",
+    className: "absolute left-0 top-full z-50 mt-2 block w-64 max-w-[75vw] rounded-xl bg-slate-900 p-3 text-[13px] font-normal leading-snug text-white shadow-xl"
+  }, aiuto) : null) : null;
   return /* @__PURE__ */ React.createElement("label", {
     className: "block min-w-0"
   }, /* @__PURE__ */ React.createElement("span", {
-    className: normale ? "mb-1.5 flex min-h-[1.75rem] flex-nowrap items-center gap-x-1.5 overflow-hidden text-sm font-medium text-slate-600 sm:gap-x-2" : labelCls
-  }, label), children, aiuto ? /* @__PURE__ */ React.createElement("span", {
-    className: "mt-1.5 block text-[13px] leading-snug text-slate-500"
-  }, aiuto) : null);
+    className: normale ? "mb-1.5 flex min-h-[1.75rem] flex-nowrap items-center gap-x-1.5 text-sm font-medium text-slate-600 sm:gap-x-2" : labelCls
+  }, label, info), children);
 }
 function Modale({ titolo, sottotitolo, chiudiLabel, onClose, children, larga, footer }) {
   const rifModale = useRef(null);
@@ -5589,7 +5604,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.1):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.2):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -9057,7 +9072,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.88.1")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.88.2")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -9089,7 +9104,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.88.1"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.88.2"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
