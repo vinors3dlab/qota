@@ -192,6 +192,11 @@ var it = {
   language: "Lingua",
   loginRegister: "Accedi / Registrati",
   info: "Informazioni",
+  guide: "Guida dell'app",
+  guideIntro: "In cinque minuti capisci tutto il giro: dal costo della stampa al lavoro consegnato e pagato.",
+  exampleBadge: "Esempio",
+  demoGuestNote: "Stai usando materiali e stampanti di esempio, con valori indicativi. Puoi modificarli con il + per provare: da ospite non si salvano. Registrandoti li ritrovi come base nel tuo laboratorio.",
+  temporarySaved: "Modifica temporanea: da ospite non viene salvata",
   account: "Account",
   menuLabel: "Menù",
   guestTitle: "Modalità ospite",
@@ -866,6 +871,11 @@ var en = {
   language: "Language",
   loginRegister: "Log in / Sign up",
   info: "About",
+  guide: "App guide",
+  guideIntro: "In five minutes you will understand the whole flow: from print cost to a delivered, paid job.",
+  exampleBadge: "Example",
+  demoGuestNote: "You are using example materials and printers with indicative values. Use + to tweak them and try: as a guest nothing is saved. Sign up and you will find them as a starting base in your workshop.",
+  temporarySaved: "Temporary change: not saved as a guest",
   account: "Account",
   menuLabel: "Menu",
   guestTitle: "Guest mode",
@@ -1540,6 +1550,11 @@ var es = {
   language: "Idioma",
   loginRegister: "Iniciar sesión / Registrarse",
   info: "Información",
+  guide: "Guía de la app",
+  guideIntro: "En cinco minutos entenderás todo el proceso: del coste de impresión al trabajo entregado y cobrado.",
+  exampleBadge: "Ejemplo",
+  demoGuestNote: "Estás usando materiales e impresoras de ejemplo, con valores orientativos. Con + puedes ajustarlos para probar: como invitado no se guarda nada. Al registrarte los tendrás como base en tu taller.",
+  temporarySaved: "Cambio temporal: no se guarda como invitado",
   account: "Cuenta",
   menuLabel: "Menú",
   guestTitle: "Modo invitado",
@@ -2214,6 +2229,11 @@ var fr = {
   language: "Langue",
   loginRegister: "Se connecter / S'inscrire",
   info: "Informations",
+  guide: "Guide de l'app",
+  guideIntro: "En cinq minutes, vous comprendrez tout le parcours : du coût d'impression au travail livré et payé.",
+  exampleBadge: "Exemple",
+  demoGuestNote: "Vous utilisez des matériaux et imprimantes d'exemple, avec des valeurs indicatives. Le + permet de les ajuster pour essayer : en invité, rien n'est enregistré. Après inscription, ils seront la base de votre atelier.",
+  temporarySaved: "Modification temporaire : non enregistrée en invité",
   account: "Compte",
   menuLabel: "Menu",
   guestTitle: "Mode invité",
@@ -2888,6 +2908,11 @@ var de = {
   language: "Sprache",
   loginRegister: "Anmelden / Registrieren",
   info: "Informationen",
+  guide: "App-Anleitung",
+  guideIntro: "In fünf Minuten verstehst du den ganzen Ablauf: von den Druckkosten bis zum gelieferten und bezahlten Auftrag.",
+  exampleBadge: "Beispiel",
+  demoGuestNote: "Du nutzt Beispiel-Materialien und -Drucker mit Richtwerten. Mit + kannst du sie zum Testen anpassen: Als Gast wird nichts gespeichert. Nach der Anmeldung findest du sie als Basis in deiner Werkstatt.",
+  temporarySaved: "Temporäre Änderung: als Gast nicht gespeichert",
   account: "Konto",
   menuLabel: "Menü",
   guestTitle: "Gastmodus",
@@ -3562,6 +3587,11 @@ var pt = {
   language: "Idioma",
   loginRegister: "Entrar / Registar",
   info: "Informações",
+  guide: "Guia da app",
+  guideIntro: "Em cinco minutos percebes todo o processo: do custo de impressão ao trabalho entregue e pago.",
+  exampleBadge: "Exemplo",
+  demoGuestNote: "Estás a usar materiais e impressoras de exemplo, com valores indicativos. Com o + podes ajustá-los para experimentar: como convidado nada fica guardado. Ao registares-te, ficam como base na tua oficina.",
+  temporarySaved: "Alteração temporária: não guardada como convidado",
   account: "Conta",
   menuLabel: "Menu",
   guestTitle: "Modo convidado",
@@ -4191,17 +4221,13 @@ var VALUTE_LISTA = [
 var VALUTE = { "€": "EUR", $: "USD", "£": "GBP", ...Object.fromEntries(VALUTE_LISTA.map((v) => [v.id, v.id])) };
 var simboloValuta = (v) => VALUTE_LISTA.find((x) => x.id === (VALUTE[v] ?? v))?.simbolo ?? v ?? "€";
 var demoMateriali = [
-  { id: "demo-m1", nome: "PLA Nero Opaco", tipo: "PLA", colore: "Nero", coloreHex: "#272a30", prezzoKg: 22.9, giacenza: 850, fornitore: "FilamentStore" },
-  { id: "demo-m2", nome: "PLA Basic Bianco", tipo: "PLA", colore: "Bianco", coloreHex: "#f8fafc", prezzoKg: 18.99, giacenza: 1200, fornitore: "FilamentStore" },
-  { id: "demo-m3", nome: "PETG Grigio", tipo: "PETG", colore: "Grigio", coloreHex: "#94a3b8", prezzoKg: 24.5, giacenza: 640, fornitore: "3D Supply" },
-  { id: "demo-m4", nome: "TPU Flessibile 95A", tipo: "TPU", colore: "Rosso", coloreHex: "#dc2626", prezzoKg: 34.9, giacenza: 280, fornitore: "3D Supply" },
-  { id: "demo-m5", nome: "ABS Blu", tipo: "ABS", colore: "Blu", coloreHex: "#2563eb", giacenza: 500, prezzoKg: 21.5, fornitore: "MakerShop" },
-  { id: "demo-m6", nome: "Resina Standard", tipo: "Resina", colore: "Trasparente", coloreHex: "#a5f3fc", prezzoKg: 39.9, giacenza: 1000, fornitore: "MakerShop" }
+  { id: "demo-m1", nome: "PLA", tipo: "PLA", colore: "Nero", coloreHex: "#272a30", prezzoKg: 20, giacenza: 1000, fornitore: "" },
+  { id: "demo-m3", nome: "PETG", tipo: "PETG", colore: "Grigio", coloreHex: "#94a3b8", prezzoKg: 24, giacenza: 1000, fornitore: "" },
+  { id: "demo-m4", nome: "TPU 95A", tipo: "TPU", colore: "Rosso", coloreHex: "#dc2626", prezzoKg: 35, giacenza: 500, fornitore: "" }
 ];
 var demoStampanti = [
-  { id: "demo-p1", nome: "Bambu Lab P1S + AMS", modello: "Bambu Lab P1S + AMS", potenza: 130, volume: "256 × 256 × 256 mm", prezzo: 749, vitaOre: 5000, manutenzioneOra: 0.29, stato: "Attiva" },
-  { id: "demo-p2", nome: "Stampante B", modello: "Prusa MK4", potenza: 240, volume: "250 × 210 × 220 mm", prezzo: 899, vitaOre: 6000, manutenzioneOra: 0.1, stato: "Attiva" },
-  { id: "demo-p3", nome: "Stampante Resina", modello: "Elegoo Saturn 3", potenza: 120, volume: "218 × 123 × 250 mm", prezzo: 449, vitaOre: 3000, manutenzioneOra: 0.2, stato: "Manutenzione" }
+  { id: "demo-p1", nome: "Stampante FDM piccola", modello: "", potenza: 120, volume: "220 × 220 × 250 mm", prezzo: 300, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" },
+  { id: "demo-p2", nome: "Stampante FDM grande", modello: "", potenza: 250, volume: "300 × 300 × 300 mm", prezzo: 800, vitaOre: 6000, manutenzioneOra: 0.15, stato: "Attiva" }
 ];
 var demoCommesse = [
   { id: "demo-j1", cliente: "Studio Design", pezzo: "Prototipo supporto tablet", materiale: "PLA Nero Opaco", quantita: 4, prezzo: 96, stato: "In stampa", scadenza: "2026-01-20", note: "Finitura opaca" },
@@ -4825,6 +4851,7 @@ function IvaNota({ label }) {
   }, label);
 }
 var statoCls = (s) => s === "Confermata" ? "bg-amber-100 text-amber-800" : s === "In stampa" ? "bg-sky-100 text-sky-800" : s === "Completata" ? "bg-[var(--primary-soft)] text-emerald-800" : s === "Consegnata" ? "bg-[var(--accent)] text-[var(--primary)]" : s === "Annullata" ? "bg-rose-100 text-rose-700" : s === "Attiva" ? "bg-[var(--primary-soft)] text-emerald-800" : s === "Manutenzione" ? "bg-amber-100 text-amber-800" : s === "Offline" ? "bg-slate-200 text-slate-600" : "bg-amber-100 text-amber-800";
+const GUIDA = {"it": [["1. La prima volta", "Registrati o entra con Google per salvare i tuoi dati. Da ospite puoi provare il calcolatore, ma i lavori non si salvano."], ["2. Materiali e Stampanti", "In Materiali inserisci i filamenti che usi con il prezzo al chilo. In Stampanti inserisci le tue macchine: potenza e prezzo aiutano QOTA a stimare energia e usura. Fatto una volta, li ritrovi sempre."], ["3. Calcola il costo", "In Costi scegli materiale e stampante, scrivi peso e tempo di stampa (li trovi nello slicer) e aggiungi il tuo tempo di lavoro. QOTA somma materiale, energia, usura, manodopera e rischio di fallimento, poi aggiunge il margine di guadagno che hai scelto. Il simbolo ⓘ accanto a ogni voce ti spiega cosa significa."], ["4. Salva il preventivo", "Quando il prezzo ti convince, vai avanti: scrivi cliente, cosa stampi, quantità e prezzo. Il numero del preventivo si crea da solo. Premi Salva preventivo: da quel momento il lavoro compare in Lavori, tra i Preventivi."], ["5. Scarica il PDF", "Dopo il salvataggio si attiva Scarica PDF. Nel PDF il cliente vede solo prezzo, pezzo, quantità, consegna e i tuoi dati: mai i tuoi costi e mai il tuo guadagno. Logo, colori e stile si cambiano in Intestazione preventivo, nel menù ☰."], ["6. Segui il lavoro", "In Lavori ogni scheda ti dice cosa fare adesso. Quando il cliente accetta, premi Il cliente ha accettato e il lavoro passa in lavorazione: da stampare, in stampa, da consegnare, da incassare, chiuso. Aggiorna lo stato con un tocco, così sai sempre a che punto sei."], ["7. Guadagno e IVA", "Il tuo guadagno è privato: lo vedi solo tu, nella scheda del lavoro. Se non hai la partita IVA, in Impostazioni lascia l'IVA a zero o disattivala: il prezzo resta quello finale per il cliente."], ["8. Cerca e backup", "In Lavori cerchi per cliente, pezzo, numero o prezzo: 6,56 e 6.56 trovano lo stesso lavoro. In Impostazioni trovi backup ed export CSV, per non perdere mai i tuoi dati."]], "en": [["1. First time", "Sign up or continue with Google to save your data. As a guest you can try the calculator, but jobs are not saved."], ["2. Materials and Printers", "In Materials add the filaments you use with their price per kilo. In Printers add your machines: power and price help QOTA estimate energy and wear. Set them once and reuse them."], ["3. Calculate the cost", "In Costs pick material and printer, enter weight and print time (from your slicer) and add your working time. QOTA adds material, energy, wear, labour and failure risk, then your profit margin. The ⓘ next to each item explains it."], ["4. Save the quote", "When the price looks right, continue: enter client, what you are printing, quantity and price. The quote number is created automatically. Press Save quote and the job appears in Jobs, under Quotes."], ["5. Download the PDF", "After saving, Download PDF becomes active. The client only sees price, piece, quantity, delivery and your details: never your costs or profit. Logo, colours and style live in Quote header, in the ☰ menu."], ["6. Track the job", "In Jobs each card tells you what to do next. When the client accepts, press The client accepted and the job moves into production: to print, printing, to deliver, to collect, closed."], ["7. Profit and VAT", "Your profit is private: only you see it, in the job card. If you are not VAT registered, set VAT to zero or turn it off in Settings."], ["8. Search and backup", "In Jobs search by client, piece, number or price: 6.56 and 6,56 find the same job. Settings has backup and CSV export so you never lose your data."]], "es": [["1. La primera vez", "Regístrate o entra con Google para guardar tus datos. Como invitado puedes probar la calculadora, pero los trabajos no se guardan."], ["2. Materiales e Impresoras", "En Materiales añade tus filamentos con el precio por kilo. En Impresoras añade tus máquinas: potencia y precio ayudan a estimar energía y desgaste."], ["3. Calcula el coste", "En Costes elige material e impresora, escribe peso y tiempo de impresión (del laminador) y tu tiempo de trabajo. QOTA suma material, energía, desgaste, mano de obra y riesgo de fallo, más tu margen de beneficio. El ⓘ explica cada concepto."], ["4. Guarda el presupuesto", "Escribe cliente, pieza, cantidad y precio. El número se crea solo. Pulsa Guardar presupuesto y el trabajo aparece en Trabajos, en Presupuestos."], ["5. Descarga el PDF", "Tras guardar se activa Descargar PDF. El cliente solo ve precio, pieza, cantidad, entrega y tus datos: nunca tus costes ni tu beneficio."], ["6. Sigue el trabajo", "En Trabajos cada tarjeta dice qué hacer ahora. Cuando el cliente acepta, el trabajo pasa a producción hasta entregado y cobrado."], ["7. Beneficio e IVA", "Tu beneficio es privado. Si no tienes IVA, déjalo a cero o desactívalo en Ajustes."], ["8. Buscar y copia", "Busca por cliente, pieza, número o precio: 6,56 y 6.56 encuentran lo mismo. En Ajustes tienes copia de seguridad y CSV."]], "fr": [["1. Première fois", "Inscrivez-vous ou continuez avec Google pour enregistrer vos données. En invité, la calculatrice fonctionne mais rien n'est sauvegardé."], ["2. Matériaux et Imprimantes", "Dans Matériaux, ajoutez vos filaments avec le prix au kilo. Dans Imprimantes, vos machines : puissance et prix servent à estimer énergie et usure."], ["3. Calculez le coût", "Dans Coûts, choisissez matériau et imprimante, saisissez poids et temps d'impression (depuis le slicer) et votre temps de travail. QOTA additionne matériau, énergie, usure, main-d'œuvre et risque d'échec, puis votre marge. Le ⓘ explique chaque poste."], ["4. Enregistrez le devis", "Saisissez client, pièce, quantité et prix. Le numéro se crée tout seul. Enregistrez : le travail apparaît dans Travaux, côté Devis."], ["5. Téléchargez le PDF", "Après l'enregistrement, le PDF s'active. Le client ne voit que prix, pièce, quantité, livraison et vos coordonnées : jamais vos coûts ni votre bénéfice."], ["6. Suivez le travail", "Dans Travaux, chaque carte dit quoi faire ensuite. Quand le client accepte, le travail passe en production jusqu'à livré et payé."], ["7. Bénéfice et TVA", "Votre bénéfice reste privé. Sans TVA, mettez-la à zéro ou désactivez-la dans les Réglages."], ["8. Recherche et sauvegarde", "Cherchez par client, pièce, numéro ou prix : 6,56 et 6.56 donnent le même résultat. Sauvegarde et CSV sont dans les Réglages."]], "de": [["1. Das erste Mal", "Registriere dich oder melde dich mit Google an, um deine Daten zu speichern. Als Gast geht der Rechner, gespeichert wird nichts."], ["2. Materialien und Drucker", "Unter Materialien trägst du Filamente mit Kilopreis ein, unter Drucker deine Geräte: Leistung und Preis helfen bei Energie und Verschleiß."], ["3. Kosten berechnen", "Unter Kosten Material und Drucker wählen, Gewicht und Druckzeit (aus dem Slicer) plus deine Arbeitszeit eintragen. QOTA addiert Material, Energie, Verschleiß, Arbeit und Fehlerrisiko plus deine Gewinnmarge. Das ⓘ erklärt jeden Punkt."], ["4. Angebot speichern", "Kunde, Teil, Menge und Preis eintragen. Die Nummer entsteht automatisch. Speichern, und der Auftrag erscheint unter Aufträge bei den Angeboten."], ["5. PDF herunterladen", "Nach dem Speichern wird das PDF aktiv. Der Kunde sieht nur Preis, Teil, Menge, Lieferung und deine Daten: nie Kosten oder Gewinn."], ["6. Auftrag verfolgen", "Unter Aufträge sagt jede Karte, was als Nächstes dran ist. Nach der Zusage läuft der Auftrag bis geliefert und bezahlt."], ["7. Gewinn und MwSt.", "Dein Gewinn bleibt privat. Ohne MwSt. in den Einstellungen auf null stellen oder abschalten."], ["8. Suche und Backup", "Suche nach Kunde, Teil, Nummer oder Preis: 6,56 und 6.56 finden dasselbe. Backup und CSV findest du in den Einstellungen."]], "pt": [["1. A primeira vez", "Regista-te ou entra com Google para guardar os teus dados. Como convidado podes usar a calculadora, mas nada fica guardado."], ["2. Materiais e Impressoras", "Em Materiais adiciona os filamentos com preço por quilo. Em Impressoras, as tuas máquinas: potência e preço ajudam a estimar energia e desgaste."], ["3. Calcula o custo", "Em Custos escolhe material e impressora, escreve peso e tempo de impressão (do slicer) e o teu tempo de trabalho. O QOTA soma material, energia, desgaste, mão de obra e risco de falha, mais a tua margem de lucro. O ⓘ explica cada item."], ["4. Guarda o orçamento", "Escreve cliente, peça, quantidade e preço. O número cria-se sozinho. Guarda e o trabalho aparece em Trabalhos, nos Orçamentos."], ["5. Descarrega o PDF", "Depois de guardar, o PDF fica ativo. O cliente só vê preço, peça, quantidade, entrega e os teus dados: nunca custos nem lucro."], ["6. Acompanha o trabalho", "Em Trabalhos cada cartão diz o que fazer a seguir. Quando o cliente aceita, o trabalho avança até entregue e pago."], ["7. Lucro e IVA", "O teu lucro é privado. Sem IVA, deixa-o a zero ou desliga-o nas Definições."], ["8. Pesquisa e backup", "Pesquisa por cliente, peça, número ou preço: 6,56 e 6.56 encontram o mesmo. Backup e CSV estão nas Definições."]]};
 function App() {
   const [lang, setLangState] = useState(() => detectLang());
   const langRef = useRef(lang);
@@ -5650,7 +5677,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.10):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.89.2):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5759,12 +5786,12 @@ function App() {
     setBusy(true);
     const datiMat = { ...formMat, tipo: formMat.tipo === "Altro" ? (formMat.tipoCustom ?? "").trim() || "Altro" : formMat.tipo };
     delete datiMat.tipoCustom;
-    const { item, salvato } = await persisti("materiali", datiMat);
+    const { item, salvato } = utente ? await persisti("materiali", datiMat) : { item: datiMat, salvato: false };
     setMateriali((l) => l.some((x) => x.id === datiMat.id) ? l.map((x) => x.id === datiMat.id ? item : x) : [...l, item]);
     if (vista === "costi") setMatId(item.id);
     setFormMat(null);
     setBusy(false);
-    esito(salvato, t("materialSaved"));
+    if (utente) esito(salvato, t("materialSaved")); else toast(t("temporarySaved"));
   }
   async function salvaStampante() {
     if (!formStamp || !formStamp.nome.trim()) {
@@ -5772,12 +5799,12 @@ function App() {
       return;
     }
     setBusy(true);
-    const { item, salvato } = await persisti("stampanti", formStamp);
+    const { item, salvato } = utente ? await persisti("stampanti", formStamp) : { item: formStamp, salvato: false };
     setStampanti((l) => l.some((x) => x.id === formStamp.id) ? l.map((x) => x.id === formStamp.id ? item : x) : [...l, item]);
     if (vista === "costi") setStampId(item.id);
     setFormStamp(null);
     setBusy(false);
-    esito(salvato, t("printerSaved"));
+    if (utente) esito(salvato, t("printerSaved")); else toast(t("temporarySaved"));
   }
   async function salvaCommessa(vediPdf) {
     if (!formComm) return;
@@ -6008,9 +6035,18 @@ function App() {
   const gruppiFiltro = { tutti: GRUPPI, preventivi: ["daPreventivare", "inAttesa"],
     lavorazione: ["daStampare", "inStampa", "daConsegnare", "daIncassare"], chiusi: ["chiusi"] };
   const commesseFiltrate = (() => {
-    const q = normTxt(cercaComm.trim());
+    const normNum = (v) => normTxt(v).replace(/(\d),(\d)/g, "$1.$2").replace(/[€$£\s]/g, " ").replace(/\s+/g, " ").trim();
+    const q = normNum(cercaComm);
     let lista = commesse.filter((c) => gruppiFiltro[filtroGruppo].includes(gruppoDi(c)));
-    if (q) lista = lista.filter((c) => { const p = prevDi(c); return normTxt([p.cliente, p.pezzo, p.numero, p.noteCliente, p.notePrivate, c.note || ""].join(" ")).includes(q); });
+    if (q) lista = lista.filter((c) => { const p = prevDi(c);
+      const varianti = (v) => { const n = Number(v); if (!isFinite(n)) return [];
+        const f = n.toFixed(2); return [f, f.replace(/0+$/, "").replace(/\.$/, ""), String(n)]; };
+      const qta = Number(p.quantita) || 0;
+      const prezzi = [...varianti(p.prezzo), ...varianti(p.prezzoBase),
+        ...(qta > 1 ? varianti((Number(p.prezzo) || 0) / qta) : [])];
+      const numero = String(p.numero ?? "");
+      return normNum([p.cliente, p.pezzo, numero, numero.replace(/^0+(?=\d)/, ""),
+        p.quantita, ...prezzi, p.noteCliente, p.notePrivate, c.note || ""].join(" ")).includes(q); });
     const pos = new Map(ordineManuale.map((c, i) => [c.id, i]));
     const by = {
       manuale: (a, b) => pos.get(a.id) - pos.get(b.id),
@@ -7167,7 +7203,10 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "shrink-0 text-[var(--muted)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("info"))), registrato && /* @__PURE__ */ React.createElement("button", {
+  }, t("info"))), /* @__PURE__ */ React.createElement("button", {
+    type: "button", role: "menuitem", className: menuItemCls,
+    onClick: () => { setMenuAperto(null); setPannello("guida"); }
+  }, /* @__PURE__ */ React.createElement(Info, { size: 18, className: "shrink-0 text-[var(--muted)]" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, t("guide"))), registrato && /* @__PURE__ */ React.createElement("button", {
     type: "button", role: "menuitem", className: menuItemCls + " text-rose-700",
     onClick: () => { setMenuAperto(null); void logout(); }
   }, /* @__PURE__ */ React.createElement(LogOut, { size: 18, className: "shrink-0 text-rose-600" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, t("logout"))))))))), /* @__PURE__ */ React.createElement("main", {
@@ -7177,7 +7216,10 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     /* @__PURE__ */ React.createElement("p", { className: "mt-1 text-sm text-slate-700" }, t("examplesText")),
     /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex flex-wrap gap-3" },
       /* @__PURE__ */ React.createElement("button", { type: "button", onClick: caricaEsempi, className: btnAccent }, t("useExamples")),
-      /* @__PURE__ */ React.createElement("button", { type: "button", onClick: partiDaZero, className: btnGhost }, t("startFromZero")))), vista === "costi" ? /* @__PURE__ */ React.createElement("div", {
+      /* @__PURE__ */ React.createElement("button", { type: "button", onClick: partiDaZero, className: btnGhost }, t("startFromZero")))), !registrato && vista === "costi" && /* @__PURE__ */ React.createElement("section", { className: "mb-5 flex flex-wrap items-center gap-3 rounded-3xl border border-amber-200 bg-amber-50 px-5 py-4 shadow-sm" },
+    /* @__PURE__ */ React.createElement("span", { className: "rounded-full bg-amber-200 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-amber-900" }, t("exampleBadge")),
+    /* @__PURE__ */ React.createElement("p", { className: "min-w-0 flex-1 basis-64 text-sm leading-relaxed text-slate-700" }, t("demoGuestNote")),
+    /* @__PURE__ */ React.createElement("button", { type: "button", className: btnAccent, onClick: apriAccesso }, t("loginRegister"))), vista === "costi" ? /* @__PURE__ */ React.createElement("div", {
     className: "mb-5 flex flex-wrap items-start gap-3"
   }, /* @__PURE__ */ React.createElement("div", {
     className: "min-w-0 flex-1 basis-64"
@@ -7438,21 +7480,21 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("stampante")}`,
     "data-importato": "stampante",
-    onMouseDown: (e) => { if (stampanti.length === 0) { e.preventDefault(); if (registrato) setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }); else apriAccesso(); } },
+    onMouseDown: (e) => { if (stampanti.length === 0) { e.preventDefault(); setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }); } },
     value: stampante?.id ?? "__nuova__",
     onChange: (e) => {
-      if (e.target.value === "__nuova__") { if (registrato) setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }); else apriAccesso(); return; }
+      if (e.target.value === "__nuova__") { setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }); return; }
       setStampId(e.target.value); setProvenienza((p) => ({ ...p, stampante: "Scelta da te" }));
     }
   }, stampanti.length === 0 && /* @__PURE__ */ React.createElement("option", { value: "__nuova__" }, t("createNewPrinter")), stampanti.map((s) => /* @__PURE__ */ React.createElement("option", {
     key: s.id,
     value: s.id
-  }, s.nome, " (", s.potenza, "W)"))), /* @__PURE__ */ React.createElement("button", {
+  }, s.nome, String(s.id).startsWith("demo-") ? " · " + t("exampleBadge") : "", " (", s.potenza, "W)"))), /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: "grid w-11 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-[var(--accent)] hover:opacity-90",
     title: t("newPrinter"),
     "aria-label": t("newPrinter"),
-    onClick: () => registrato ? setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" }) : apriAccesso()
+    onClick: () => setFormStamp({ id: uid(), nome: "", modello: "", potenza: 250, volume: "", prezzo: 500, vitaOre: 5000, manutenzioneOra: 0.1, stato: "Attiva" })
   }, /* @__PURE__ */ React.createElement(Plus, {
     size: 18
   })))), /* @__PURE__ */ React.createElement(Campo, {
@@ -7463,21 +7505,21 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   }, /* @__PURE__ */ React.createElement("select", {
     className: `${inputCls} py-2.5${clsImportato("materiale")}`,
     "data-importato": "materiale",
-    onMouseDown: (e) => { if (materiali.length === 0) { e.preventDefault(); if (registrato) setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }); else apriAccesso(); } },
+    onMouseDown: (e) => { if (materiali.length === 0) { e.preventDefault(); setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }); } },
     value: materiale?.id ?? "__nuovo__",
     onChange: (e) => {
-      if (e.target.value === "__nuovo__") { if (registrato) setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }); else apriAccesso(); return; }
+      if (e.target.value === "__nuovo__") { setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }); return; }
       setMatId(e.target.value); setProvenienza((p) => ({ ...p, materiale: "Scelta da te" }));
     }
   }, materiali.length === 0 && /* @__PURE__ */ React.createElement("option", { value: "__nuovo__" }, t("createNewMaterial")), materiali.map((m) => /* @__PURE__ */ React.createElement("option", {
     key: m.id,
     value: m.id
-  }, m.nome, " — ", simboloValuta(imp.valuta), fmtNum(m.prezzoKg), "/kg"))), /* @__PURE__ */ React.createElement("button", {
+  }, m.nome, String(m.id).startsWith("demo-") ? " · " + t("exampleBadge") : "", " — ", simboloValuta(imp.valuta), fmtNum(m.prezzoKg), "/kg"))), /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: "grid w-11 shrink-0 place-items-center rounded-xl bg-[var(--primary)] text-[var(--accent)] hover:opacity-90",
     title: t("newMaterial"),
     "aria-label": t("newMaterial"),
-    onClick: () => registrato ? setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" }) : apriAccesso()
+    onClick: () => setFormMat({ id: uid(), nome: "", tipo: "PLA", tipoCustom: "", colore: "", coloreHex: "#63d6a4", prezzoKg: 20, giacenza: 1000, fornitore: "" })
   }, /* @__PURE__ */ React.createElement(Plus, {
     size: 18
   }))))))), /* @__PURE__ */ React.createElement("section", {
@@ -8571,7 +8613,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     })),
     h("div", { className: "qota-dettaglio hidden min-[1000px]:block" },
       pannelloDettaglio(commesseFiltrate.find((x) => x.id === dettaglioId) || commesseFiltrate[0] || null, false)))))),
-  formMat && registrato && /* @__PURE__ */ React.createElement(Modale, {
+  formMat && /* @__PURE__ */ React.createElement(Modale, {
     titolo: materiali.some((m) => m.id === formMat.id) ? t("editMaterial") : t("newMaterial"),
     chiudiLabel: t("close"),
     onClose: () => setFormMat(null)
@@ -8651,7 +8693,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     onClick: salvaMateriale
   }, /* @__PURE__ */ React.createElement(Save, {
     size: 15
-  }), " ", t("saveMaterial"))))), formStamp && registrato && /* @__PURE__ */ React.createElement(Modale, {
+  }), " ", t("saveMaterial"))))), formStamp && /* @__PURE__ */ React.createElement(Modale, {
     titolo: stampanti.some((s) => s.id === formStamp.id) ? t("editPrinter") : t("newPrinter"),
     chiudiLabel: t("close"),
     onClose: () => setFormStamp(null)
@@ -9119,15 +9161,26 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.88.10")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.89.2")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
-    className: "flex justify-end"
+    className: "flex flex-wrap justify-between gap-2"
   }, /* @__PURE__ */ React.createElement("button", {
+    type: "button", className: btnGhost, onClick: () => setPannello("guida")
+  }, t("guide")), /* @__PURE__ */ React.createElement("button", {
     type: "button",
     className: btnPrimary,
     onClick: () => setPannello(null)
-  }, t("close"))))), conferma && /* @__PURE__ */ React.createElement(Modale, {
+  }, t("close"))))), pannello === "guida" && /* @__PURE__ */ React.createElement(Modale, {
+    titolo: t("guide"), chiudiLabel: t("close"), larga: true, onClose: () => setPannello(null)
+  }, /* @__PURE__ */ React.createElement("p", { className: "mb-3 text-sm leading-relaxed text-slate-700" }, t("guideIntro")),
+  /* @__PURE__ */ React.createElement("div", { className: "grid gap-2" },
+    (GUIDA[lang] || GUIDA.it).map(([tit, testo], idx) => /* @__PURE__ */ React.createElement("details", {
+      key: tit, open: idx === 0, className: "group rounded-2xl border border-[var(--line)] bg-[var(--primary-soft)]/40 px-4 py-3"
+    }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer list-none text-[15px] font-extrabold text-[var(--primary)] marker:hidden [&::-webkit-details-marker]:hidden" }, tit),
+    /* @__PURE__ */ React.createElement("p", { className: "mt-2 text-sm leading-relaxed text-slate-700" }, testo)))),
+  /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex justify-end" },
+    /* @__PURE__ */ React.createElement("button", { type: "button", className: btnPrimary, onClick: () => setPannello(null) }, t("close")))), conferma && /* @__PURE__ */ React.createElement(Modale, {
     titolo: t("confirm"),
     chiudiLabel: t("close"),
     onClose: () => setConferma(null)
@@ -9151,7 +9204,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.88.10"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.89.2"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
