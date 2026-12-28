@@ -550,6 +550,7 @@ var it = {
   clientSeesNotes: "Il cliente le vede",
   onlyYouNotes: "Solo per te",
   validUntil: "Offerta valida fino al",
+  validUntilShort: "Valida fino al",
   priceBeforeDiscount: "Prezzo IVA inclusa (prima di sconto e spedizione)",
   clientPays: "Il cliente paga",
   yourProfit: "Il tuo guadagno",
@@ -1220,6 +1221,7 @@ var en = {
   clientSeesNotes: "The client sees them",
   onlyYouNotes: "Only for you",
   validUntil: "Offer valid until",
+  validUntilShort: "Valid until",
   priceBeforeDiscount: "Price incl. VAT (before discount and shipping)",
   clientPays: "The client pays",
   yourProfit: "Your earnings",
@@ -1890,6 +1892,7 @@ var es = {
   clientSeesNotes: "El cliente las ve",
   onlyYouNotes: "Solo para ti",
   validUntil: "Oferta válida hasta el",
+  validUntilShort: "Válida hasta",
   priceBeforeDiscount: "Precio IVA incl. (antes de descuento y envío)",
   clientPays: "El cliente paga",
   yourProfit: "Tu ganancia",
@@ -2560,6 +2563,7 @@ var fr = {
   clientSeesNotes: "Le client les voit",
   onlyYouNotes: "Que pour toi",
   validUntil: "Offre valable jusqu'au",
+  validUntilShort: "Valable jusqu'au",
   priceBeforeDiscount: "Prix TVA incl. (avant remise et livraison)",
   clientPays: "Le client paie",
   yourProfit: "Ton gain",
@@ -3230,6 +3234,7 @@ var de = {
   clientSeesNotes: "Der Kunde sieht sie",
   onlyYouNotes: "Nur für dich",
   validUntil: "Angebot gültig bis",
+  validUntilShort: "Gültig bis",
   priceBeforeDiscount: "Preis inkl. MwSt. (vor Rabatt und Versand)",
   clientPays: "Der Kunde zahlt",
   yourProfit: "Dein Gewinn",
@@ -3900,6 +3905,7 @@ var pt = {
   clientSeesNotes: "O cliente vê",
   onlyYouNotes: "Só para ti",
   validUntil: "Oferta válida até",
+  validUntilShort: "Válida até",
   priceBeforeDiscount: "Preço IVA incl. (antes de desconto e envio)",
   clientPays: "O cliente paga",
   yourProfit: "O teu ganho",
@@ -4563,7 +4569,7 @@ var stripId = (o) => {
 var isLocal = (id) => id.startsWith("demo-") || id.startsWith("local-");
 var uid = () => `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 var inputCls = "w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--accent-dark)] focus:ring-2 focus:ring-emerald-100";
-var labelCls = "block text-xs font-semibold uppercase tracking-wide text-[var(--muted)] mb-1";
+var labelCls = "mb-1 block overflow-hidden text-ellipsis whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-[var(--muted)]";
 var btnPrimary = "inline-flex items-center gap-2 rounded-full bg-[var(--primary)] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[var(--primary-dark)] disabled:opacity-50";
 var btnAccent = "inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-bold text-[var(--primary)] shadow-sm hover:brightness-95 disabled:opacity-50";
 var btnGhost = "inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--primary-soft)] disabled:opacity-50";
@@ -5604,7 +5610,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.2):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.3):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -6542,7 +6548,7 @@ function App() {
           h("div", { className: "grid grid-cols-1 gap-3 sm:grid-cols-3" },
             conEsempio(t("quoteNumber"), inputComm(f.numero, (v) => set("numero", v)), t("numberExample")),
             campoComm(t("quoteDate"), inputComm(f.data, (v) => set("data", v), { type: "date" })),
-            conEsempio(t("validUntil"), inputComm(f.validita, (v) => set("validita", v), { type: "date" }), t("validUntilExample")))),
+            conEsempio(t("validUntilShort"), inputComm(f.validita, (v) => set("validita", v), { type: "date" }), t("validUntilExample")))),
         guadagno,
         h("div", { className: "flex flex-wrap gap-2" },
           h("button", { type: "button", className: "flex-1 rounded-full bg-[var(--accent)] px-6 py-3.5 font-extrabold text-[var(--primary)] hover:brightness-95 disabled:opacity-50", disabled: busy || nomeManca,
@@ -9072,7 +9078,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.88.2")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.88.3")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -9104,7 +9110,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.88.2"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.88.3"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
