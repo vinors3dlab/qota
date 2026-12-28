@@ -5678,7 +5678,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.90.4):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.90.6):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -6831,13 +6831,13 @@ function App() {
           [statoLabel("Consegnata"), ds["Consegnata"]]];
         const idxF = p.stato === "In attesa" ? 0 : ["Confermata", "In stampa", "Completata", "Consegnata"].indexOf(p.stato) + 1;
         return h("div", { className: "mb-4 mt-4 grid gap-3" },
-          h("div", { className: "grid grid-cols-5 gap-1.5" }, fasi.map(([label, data], ix) =>
-            h("div", { key: label, className: "rounded-2xl px-2 py-2 text-center " +
+          h("div", { className: "grid grid-cols-5 gap-1 sm:gap-1.5 [&>*]:min-w-0" }, fasi.map(([label, data], ix) =>
+            h("div", { key: label, className: "min-w-0 overflow-hidden rounded-2xl px-1 py-2 text-center sm:px-2 " +
               (ix === idxF ? "bg-[#23262b] text-white" : ix < idxF ? "bg-[var(--primary-soft)] text-emerald-900" : "bg-slate-100 text-slate-500") },
-              h("p", { className: "text-xs font-extrabold sm:text-sm" }, (ix < idxF ? "✓ " : "") + label),
-              data ? h("p", { className: "text-xs" }, fmtData(data)) : null))),
-          h("div", { className: "flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] bg-white px-4 py-3" },
-            h("div", { className: "min-w-0 flex-1" },
+              h("p", { className: "break-words text-[11px] font-extrabold leading-tight sm:text-sm" }, (ix < idxF ? "✓ " : "") + label),
+              data ? h("p", { className: "truncate text-[10px] leading-tight sm:text-xs" }, fmtData(data)) : null))),
+          h("div", { className: "flex flex-col items-stretch gap-3 rounded-2xl border border-[var(--line)] bg-white px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center" },
+            h("div", { className: "min-w-0 w-full flex-1 sm:w-auto" },
               h("p", { className: "text-sm text-[var(--muted)]" }, t("whatNow")),
               h("p", { className: "font-bold" }, (() => {
                 const inc = numIt(lavB.acconto) + numIt(lavB.saldo) +
@@ -6859,7 +6859,7 @@ function App() {
                 return p.stato === "In attesa" ? (p.numero ? t("nowWaiting") : t("nowSendQuote")) : statoLabel(p.stato);
               })())),
             (() => { const btnMain = (label, azione) => h("button", { type: "button",
-                className: "rounded-full bg-[#23262b] px-5 py-2.5 font-extrabold text-white", onClick: azione }, label);
+                className: "w-full whitespace-normal rounded-full bg-[#23262b] px-5 py-2.5 text-center font-extrabold text-white sm:w-auto", onClick: azione }, label);
               const avanti = (stato) => () => {
                 const lav2 = { ...(c.lavoro || {}) };
                 if (stato === "In stampa") {
@@ -6887,7 +6887,7 @@ function App() {
               return null;
             })(),
             p.stato === "In attesa"
-              ? h("button", { type: "button", className: "rounded-full bg-[#23262b] px-5 py-2.5 font-extrabold text-white",
+              ? h("button", { type: "button", className: "w-full whitespace-normal rounded-full bg-[#23262b] px-5 py-2.5 text-center font-extrabold text-white sm:w-auto",
                   onClick: async () => { await convertiTipo(c, "commessa"); setSchedaDett("gestisci"); } }, "✓ " + t("clientAccepted"))
               : null),
           h("div", { className: "flex flex-wrap gap-x-5 gap-y-1 px-1" },
@@ -8287,8 +8287,8 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       /* @__PURE__ */ React.createElement("span", { className: "mt-3 block text-2xl font-extrabold leading-none" }, k.valore),
       /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-sm font-bold" }, k.label),
       /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-[var(--muted)]" }, k.sotto)))),
-  /* @__PURE__ */ React.createElement("div", { className: "grid items-start gap-5 lg:grid-cols-3" },
-    /* @__PURE__ */ React.createElement("div", { className: "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm" },
+  /* @__PURE__ */ React.createElement("div", { className: "grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 sm:gap-5 lg:grid-cols-3 [&>*]:min-w-0" },
+    /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-center justify-between gap-2" },
         /* @__PURE__ */ React.createElement("h3", { className: "flex items-center gap-2 font-extrabold" }, /* @__PURE__ */ React.createElement(Layers, { size: 18, className: "text-[var(--accent-dark)]" }), "Filamenti"),
         /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-sm font-extrabold text-[var(--accent-dark)] hover:underline", onClick: () => setVista("materiali") }, "Vedi tutti")),
@@ -8299,7 +8299,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
           /* @__PURE__ */ React.createElement("p", { className: "truncate text-xs text-[var(--muted)]" }, [m.tipo, m.colore].filter(Boolean).join(" · ") + " · " + fmt(Number(m.prezzoKg) || 0) + "/kg")),
         /* @__PURE__ */ React.createElement("span", { className: `shrink-0 rounded-full px-2 py-1 text-xs font-extrabold ${(Number(m.giacenza) || 0) < 300 ? "bg-rose-50 text-rose-700" : "bg-[var(--primary-soft)] text-[var(--accent-dark)]"}` }, (Number(m.giacenza) || 0).toLocaleString(locale) + " g")))
       : /* @__PURE__ */ React.createElement("p", { className: "text-sm text-[var(--muted)]" }, "Nessun filamento ancora.")),
-    /* @__PURE__ */ React.createElement("div", { className: "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm" },
+    /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-center justify-between gap-2" },
         /* @__PURE__ */ React.createElement("h3", { className: "flex items-center gap-2 font-extrabold" }, /* @__PURE__ */ React.createElement(Printer, { size: 18, className: "text-[var(--accent-dark)]" }), "Stampanti"),
         /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-sm font-extrabold text-[var(--accent-dark)] hover:underline", onClick: () => setVista("stampanti") }, "Vedi tutte")),
@@ -8310,7 +8310,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
           /* @__PURE__ */ React.createElement("p", { className: "truncate text-xs text-[var(--muted)]" }, [p.modello, p.volume].filter(Boolean).join(" · "))),
         /* @__PURE__ */ React.createElement("span", { className: `shrink-0 rounded-full px-2 py-1 text-xs font-extrabold ${p.stato === "Attiva" ? "bg-[var(--primary-soft)] text-[var(--accent-dark)]" : "bg-amber-50 text-amber-700"}` }, printerStatoLabel(p.stato || "Attiva"))))
       : /* @__PURE__ */ React.createElement("p", { className: "text-sm text-[var(--muted)]" }, "Nessuna stampante ancora.")),
-    /* @__PURE__ */ React.createElement("div", { className: "rounded-3xl border border-[var(--line)] bg-white p-5 shadow-sm" },
+    /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-center justify-between gap-2" },
         /* @__PURE__ */ React.createElement("h3", { className: "flex items-center gap-2 font-extrabold" }, /* @__PURE__ */ React.createElement(ClipboardList, { size: 18, className: "text-[var(--accent-dark)]" }), "Lavori"),
         /* @__PURE__ */ React.createElement("button", { type: "button", className: "text-sm font-extrabold text-[var(--accent-dark)] hover:underline", onClick: () => setVista("commesse") }, "Vedi tutte")),
@@ -9162,7 +9162,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.90.4")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.90.6")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex flex-wrap justify-between gap-2"
@@ -9225,7 +9225,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.90.4"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.90.6"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
