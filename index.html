@@ -36,8 +36,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
   --ok:#24966b;
 }
 html{background:var(--bg)}
-.qota-commesse-grid{display:grid;gap:1rem;width:100%}
-@media(min-width:1000px){.qota-commesse-grid{grid-template-columns:380px minmax(0,1fr)}}
+.qota-lavori-grid{display:grid;gap:1rem;width:100%}
+@media(min-width:1000px){.qota-lavori-grid{grid-template-columns:380px minmax(0,1fr)}}
 .qota-dettaglio{width:100%;min-width:0}
 @media(min-width:1000px){.qota-dettaglio{position:sticky;top:6rem}}
 html,body{overflow-x:hidden;max-width:100%}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
@@ -171,7 +171,7 @@ var it = {
   forgotPassword: "Password dimenticata?",
   guestContinue: "Continua come ospite",
   guestContinueDesc: "Puoi fare preventivi, ma non salvarli",
-  accountBenefit: "Con un account salvi commesse, stampanti e filamenti",
+  accountBenefit: "Con un account salvi lavori, stampanti e filamenti",
   nameLabel: "Nome",
   pwReq: "Almeno 6 caratteri",
   errNameReq: "Inserisci il tuo nome",
@@ -186,7 +186,7 @@ var it = {
   resetSent: "Ti abbiamo inviato un'email per reimpostare la password",
   resetNeedEmail: "Scrivi prima la tua email qui sopra",
   authGoogle: "Continua con Google",
-  authGuestNote: "Da ospite puoi usare il calcolatore, ma Commesse e salvataggi personali sono riservati agli utenti registrati.",
+  authGuestNote: "Da ospite puoi usare il calcolatore, ma Lavori e salvataggi personali sono riservati agli utenti registrati.",
   backup: "Backup",
   settings: "Impostazioni",
   language: "Lingua",
@@ -195,14 +195,14 @@ var it = {
   account: "Account",
   menuLabel: "Menù",
   guestTitle: "Modalità ospite",
-  guestDesc: "Da ospite puoi usare il calcolatore per fare preventivi e consultare materiali e stampanti di esempio, senza salvataggio personale: le commesse non sono visibili.",
+  guestDesc: "Da ospite puoi usare il calcolatore per fare preventivi e consultare materiali e stampanti di esempio, senza salvataggio personale: le lavori non sono visibili.",
   registeredTitle: "Utente registrato",
-  registeredDesc: "Da registrato avrai il tuo laboratorio personale, con commesse, stampanti e filamenti salvati e sempre ritrovabili.",
+  registeredDesc: "Da registrato avrai il tuo laboratorio personale, con lavori, stampanti e filamenti salvati e sempre ritrovabili.",
   futureAccess: "L'accesso vero con email/password e Google arriverà nella versione GitHub + Supabase. In questa anteprima non c'è un login reale.",
-  saveJobLocked: "Accedi per salvare la commessa",
+  saveJobLocked: "Accedi per salvare il lavoro",
   manageLocked: "Accedi per aggiungere o modificare",
   previewRegistered: "Anteprima stato registrato",
-  previewRegisteredDesc: "Interruttore solo grafico per questa anteprima: attivalo per vedere la voce Commesse nel menù e le funzioni di salvataggio sbloccate, poi chiudi il pannello. Non è un accesso reale.",
+  previewRegisteredDesc: "Interruttore solo grafico per questa anteprima: attivalo per vedere la voce Lavori nel menù e le funzioni di salvataggio sbloccate, poi chiudi il pannello. Non è un accesso reale.",
   currentStateGuest: "Stato attuale: ospite",
   currentStateRegistered: "Stato attuale: anteprima registrato",
   infoDesc: "QOTA aiuta laboratori e maker a calcolare il prezzo delle stampe 3D considerando materiale, energia, usura, manodopera, fallimenti, margine e IVA.",
@@ -229,7 +229,7 @@ var it = {
   competitive: "Competitivo",
   standard: "Standard",
   premium: "Premium",
-  saveAsJob: "Salva come commessa",
+  saveAsJob: "Salva come lavoro",
   clear: "Azzera",
   recommendedPrice: "Prezzo consigliato",
   lotOf: "lotto da {n} pezzi",
@@ -318,22 +318,22 @@ var it = {
   vatNumber: "P.IVA",
   contactsLabel: "Contatti",
   descriptionLabel: "Descrizione",
-  calcUpdated: "Calcolo aggiornato nella commessa",
-  jobDuplicated: "Commessa duplicata",
+  calcUpdated: "Calcolo aggiornato nelil lavoro",
+  jobDuplicated: "Lavoro duplicata",
   noPrinters: "Nessuna stampante.",
   power: "Potenza",
   hourlyCost: "Costo orario",
   purchasePrice: "Prezzo acquisto",
   usefulLife: "Vita utile",
   printVolume: "Volume di stampa",
-  revenue: "Fatturato commesse",
-  activeJobs: "Commesse attive",
+  revenue: "Fatturato lavori",
+  activeJobs: "Lavori attive",
   completedDelivered: "Completate / consegnate",
   avgValue: "Valore medio",
   all: "Tutte",
   exportCsv: "Export CSV",
   newJob: "Nuovo lavoro",
-  noJobs: "Nessuna commessa in questo stato.",
+  noJobs: "Nessun lavoro in questo stato.",
   deadline: "Scadenza",
   changeStatus: "Cambia stato",
   close: "Chiudi",
@@ -361,7 +361,7 @@ var it = {
   totalPrice: "Prezzo totale ({c})",
   notes: "Note",
   saveJob: "Salva preventivo",
-  editJob: "Modifica commessa",
+  editJob: "Modifica lavoro",
   labName: "Nome laboratorio",
   currency: "Valuta",
   energyPriceKwh: "Prezzo energia (€/kWh)",
@@ -374,13 +374,13 @@ var it = {
   saveSettings: "Salva Impostazioni",
   data: "Dati",
   backupJson: "Backup JSON",
-  exportCsvJobs: "Export CSV commesse",
+  exportCsvJobs: "Export CSV lavori",
   restoreDemo: "Ripristina dati demo",
   importLabel: "Importa backup JSON (incolla il contenuto del file)",
   importJson: "Importa JSON",
   confirm: "Conferma",
   confirmDelete: "Eliminare definitivamente “{name}”?",
-  restoreDemoConfirm: "Ripristinare i dati demo? Materiali, stampanti, commesse e impostazioni torneranno ai valori di esempio in questa sessione.",
+  restoreDemoConfirm: "Ripristinare i dati demo? Materiali, stampanti, lavori e impostazioni torneranno ai valori di esempio in questa sessione.",
   materialSaved: "Materiale salvato",
   printerSaved: "Stampante salvata",
   jobSaved: "Preventivo salvato",
@@ -389,7 +389,7 @@ var it = {
   statusUpdated: "Stato aggiornato: {s}",
   materialDeleted: "Materiale eliminato",
   printerDeleted: "Stampante eliminata",
-  jobDeleted: "Commessa eliminata",
+  jobDeleted: "Lavoro eliminata",
   sessionOnly: "solo in questa sessione: salvataggio non disponibile",
   enterMaterialName: "Inserisci il nome del materiale",
   enterPrinterName: "Inserisci il nome della stampante",
@@ -397,10 +397,10 @@ var it = {
   calculatorCleared: "Calcolatore azzerato",
   materialSelected: "Materiale selezionato: {name}",
   printerSelected: "Stampante selezionata: {name}",
-  csvExported: "CSV commesse esportato",
+  csvExported: "CSV lavori esportato",
   backupDownloaded: "Backup JSON scaricato",
   invalidJson: "JSON non valido: controlla il testo incollato",
-  backupMustContain: "Il backup deve contenere materiali, stampanti e commesse",
+  backupMustContain: "Il backup deve contenere materiali, stampanti e lavori",
   importDone: "Import completato: {n} elementi salvati",
   importSession: "Import in sessione: {n}/{tot} elementi salvati sul server",
   demoRestored: "Dati demo ripristinati in questa sessione",
@@ -413,6 +413,11 @@ var it = {
   prepareQuote: "Prepara preventivo",
   downloadPdf: "Scarica PDF",
   backLabel: "Indietro",
+  nowReadyPrint: "Pronto per stampare",
+  nowPrinting: "Stampa in corso, fine prevista {ora}",
+  nowPrintingNoEnd: "Stampa in corso",
+  nowNotify: "Avvisa il cliente",
+  nowMissing: "Mancano {importo}",
   jobClosed: "Lavoro chiuso: consegnato e pagato",
   saveForLater: "Salva per dopo",
   savedInQuotes: "Salvato in Lavori > Preventivi",
@@ -486,15 +491,15 @@ var it = {
   lostGrams: "Grammi persi",
   backWord: "Torna indietro",
   backConfirm: "Tornare allo stato precedente?",
-  cancelJob: "Annulla lavoro",
+  cancelJob: "Annulil lavoro",
   cancelJobConfirm: "Annullare questo lavoro?",
   jobDiary: "Diario del lavoro",
   failedCost: "Stampe fallite",
   quotesWord: "Preventivi",
-  jobsWord: "Commesse",
-  becomeJob: "Accettato: diventa commessa",
+  jobsWord: "Lavori",
+  becomeJob: "Accettato: diventa lavoro",
   backToQuote: "Riporta a preventivo",
-  nowJob: "Ora è una commessa",
+  nowJob: "Ora è un lavoro",
   nowQuote: "Riportato a preventivo",
   saveFailed: "Non salvata",
   dearClient: "Spett.le",
@@ -554,7 +559,7 @@ var it = {
   laborWord: "Manodopera",
   extraWord: "Costi extra",
   energyAndScrap: "Energia, usura e scarti",
-  noCalcYet: "Questa commessa non ha ancora un calcolo dei costi.",
+  noCalcYet: "Questo lavoro non ha ancora un calcolo dei costi.",
   materialExample: "es. PLA Nero Opaco",
   finishExample: "es. levigato, verniciato",
   dimensionsExample: "es. 120 × 80 × 40 mm",
@@ -695,8 +700,8 @@ var it = {
   sessionStatus: "Stato sessione",
   connected: "Connesso",
   loggedInOn: "Accesso effettuato il",
-  savedJobs: "Commesse salvate",
-  viewJobs: "Vedi Commesse",
+  savedJobs: "Lavori salvate",
+  viewJobs: "Vedi Lavori",
   logout: "Esci (Logout)",
   logoutDone: "Sei uscito: modalità ospite",
   globalSettings: "Impostazioni Globali",
@@ -709,12 +714,12 @@ var it = {
   defaultScrap: "Scarto predefinito (%)",
   vatAndRecommended: "IVA e prezzi consigliati",
   vatRate: "Aliquota IVA (%)",
-  saveInJobs: "Salva in Commesse",
+  saveInJobs: "Salva in Lavori",
   saveQuoteHint: "Registrati per salvare questo preventivo",
   saveQuoteTitle: "Salva questo preventivo",
-  benefitJobs: "Ritrovi le tue commesse quando vuoi",
+  benefitJobs: "Ritrovi le tue lavori quando vuoi",
   benefitPrinters: "Salvi le tue stampanti e i tuoi filamenti",
-  quoteSaved: "Preventivo salvato in Commesse",
+  quoteSaved: "Preventivo salvato in Lavori",
   recommendedByProgram: "Prezzo consigliato dal programma",
   recommendedSubtitle: "Include commissioni, costi reali e rischio scarti",
   breakEven: "Break-even",
@@ -1072,6 +1077,11 @@ var en = {
   prepareQuote: "Prepare quote",
   downloadPdf: "Download PDF",
   backLabel: "Back",
+  nowReadyPrint: "Ready to print",
+  nowPrinting: "Printing, expected end {ora}",
+  nowPrintingNoEnd: "Printing",
+  nowNotify: "Notify the client",
+  nowMissing: "{importo} still to collect",
   jobClosed: "Job closed: delivered and paid",
   saveForLater: "Save for later",
   savedInQuotes: "Saved in Jobs > Quotes",
@@ -1731,6 +1741,11 @@ var es = {
   prepareQuote: "Preparar presupuesto",
   downloadPdf: "Descargar PDF",
   backLabel: "Atrás",
+  nowReadyPrint: "Listo para imprimir",
+  nowPrinting: "Imprimiendo, fin previsto {ora}",
+  nowPrintingNoEnd: "Imprimiendo",
+  nowNotify: "Avisa al cliente",
+  nowMissing: "Faltan {importo}",
   jobClosed: "Trabajo cerrado: entregado y pagado",
   saveForLater: "Guardar para después",
   savedInQuotes: "Guardado en Trabajos > Presupuestos",
@@ -2390,6 +2405,11 @@ var fr = {
   prepareQuote: "Préparer le devis",
   downloadPdf: "Télécharger le PDF",
   backLabel: "Retour",
+  nowReadyPrint: "Prêt à imprimer",
+  nowPrinting: "Impression en cours, fin prévue {ora}",
+  nowPrintingNoEnd: "Impression en cours",
+  nowNotify: "Préviens le client",
+  nowMissing: "Il manque {importo}",
   jobClosed: "Travail terminé : livré et payé",
   saveForLater: "Enregistrer pour plus tard",
   savedInQuotes: "Enregistré dans Travaux > Devis",
@@ -3049,6 +3069,11 @@ var de = {
   prepareQuote: "Angebot vorbereiten",
   downloadPdf: "PDF herunterladen",
   backLabel: "Zurück",
+  nowReadyPrint: "Bereit zum Drucken",
+  nowPrinting: "Druck läuft, voraussichtliches Ende {ora}",
+  nowPrintingNoEnd: "Druck läuft",
+  nowNotify: "Kunden benachrichtigen",
+  nowMissing: "Es fehlen {importo}",
   jobClosed: "Auftrag abgeschlossen: geliefert und bezahlt",
   saveForLater: "Für später speichern",
   savedInQuotes: "Gespeichert in Aufträge > Angebote",
@@ -3708,6 +3733,11 @@ var pt = {
   prepareQuote: "Preparar orçamento",
   downloadPdf: "Descarregar PDF",
   backLabel: "Voltar",
+  nowReadyPrint: "Pronto para imprimir",
+  nowPrinting: "A imprimir, fim previsto {ora}",
+  nowPrintingNoEnd: "A imprimir",
+  nowNotify: "Avisa o cliente",
+  nowMissing: "Faltam {importo}",
   jobClosed: "Trabalho fechado: entregue e pago",
   saveForLater: "Guardar para depois",
   savedInQuotes: "Guardado em Trabalhos > Orçamentos",
@@ -5496,7 +5526,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.87.1):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.87.3):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5676,12 +5706,19 @@ function App() {
     toast(tipo === "commessa" ? t("nowJob") : t("nowQuote"));
   }
   async function cambiaStato(c, stato) {
-    const aggiornata = { ...c, stato };
-    setCommesse((l) => l.map((x) => x.id === c.id ? aggiornata : x));
-    const { item, salvato } = await persisti("commesse", aggiornata);
-    if (item.id !== c.id)
-      setCommesse((l) => l.map((x) => x.id === c.id ? item : x));
-    esito(salvato, t("statusUpdated", { s: statoLabel(stato) }));
+    const p0 = prevDi(c); const lav0 = c.lavoro || {};
+    const flusso = ["Confermata", "In stampa", "Completata", "Consegnata"];
+    const idxOld = flusso.indexOf(p0.stato); const idxNew = flusso.indexOf(stato);
+    const date2 = { ...(lav0.dateStati || {}) };
+    let lav = { ...lav0 };
+    if (idxNew >= 0 && idxOld > idxNew) {
+      flusso.slice(idxNew + 1).forEach((st) => { delete date2[st]; });
+      if (idxNew === 0) lav = { ...lav, avviataIl: "", finitaIl: "" };
+      else if (idxNew === 1) lav = { ...lav, finitaIl: "" };
+    }
+    if (stato === "In stampa" && !lav.avviataIl) lav = { ...lav, avviataIl: new Date().toISOString() };
+    if (stato === "Confermata" && idxOld > 0) lav = { ...lav, avviataIl: "", finitaIl: "" };
+    await salvaLavoro(c, { ...lav, dateStati: date2 }, stato, statoLabel(stato), idxOld > idxNew);
   }
   function chiediElimina(nome, azione) {
     setConferma({ testo: t("confirmDelete", { name: nome }), azione });
@@ -6525,20 +6562,15 @@ function App() {
                     : "rounded-full border border-slate-300 bg-white px-5 py-2.5 font-extrabold hover:bg-slate-50",
                   onClick: () => registraPagamento(daIncassare, oggiIso()) },
                   p.stato === "Consegnata" ? t("markPaid") : t("markAllPaid")))),
-        prossimo ? h("button", { type: "button", className: "w-full rounded-full bg-[var(--accent)] px-6 py-3.5 text-lg font-extrabold text-[var(--primary)] hover:brightness-95",
-          onClick: () => {
-            if (prossimo[1] === "In stampa" && !stimaMin) { toast(t("askHours"), "err"); return; }
-            salvaLavoro(c, { ...lav, stimaMin: stimaMin || lav.stimaMin,
-              avviataIl: prossimo[1] === "In stampa" ? new Date().toISOString() : lav.avviataIl },
-              prossimo[1], prossimo[1] === "In stampa" ? t("printStarted") : statoLabel(prossimo[1]));
-          } }, prossimo[0]) : null,
         h("div", { className: "flex flex-wrap justify-center gap-x-6 gap-y-2 py-1" },
           p.stato === "In stampa" ? h("button", { type: "button", className: "font-semibold text-[var(--accent-dark)] underline",
             onClick: () => {
               const motivo = window.prompt(t("failReason")); if (motivo === null) return;
               const grammi = numIt(window.prompt(t("lostGrams"), "0") || "0");
               const costo = Math.round(grammi / 1000 * (Number(k3?.prezzoKg) || 0) * 100) / 100;
-              salvaLavoro(c, { ...lav, avviataIl: "",
+              const dateF = { ...dateStati };
+              ["In stampa", "Completata", "Consegnata"].forEach((st) => { delete dateF[st]; });
+              salvaLavoro(c, { ...lav, avviataIl: "", finitaIl: "", dateStati: dateF,
                 fallite: [...(lav.fallite || []), { data: new Date().toISOString(), motivo, grammi, costo }] },
                 "Confermata", t("printFailed") + (motivo ? ": " + motivo : "") + (grammi ? " · " + grammi + " g" : ""));
             } }, t("printFailedRestart")) : null,
@@ -6581,8 +6613,7 @@ function App() {
           h("button", { type: "button", className: "rounded-full border border-slate-300 bg-white px-6 py-3 font-extrabold hover:bg-slate-50", onClick: vaiCompila }, t("fixData")),
           h("button", { type: "button", className: "rounded-full bg-[var(--accent)] px-6 py-3 font-extrabold text-[var(--primary)] hover:brightness-95 disabled:opacity-50", disabled: nomeManca, onClick: () => stampaPdf(c) }, h(Download, { size: 15 }), " ", t("downloadPdf")),
           h("button", { type: "button", className: "px-2 py-3 text-sm font-semibold text-[var(--muted)] underline", onClick: apriIntestazione }, t("changeStyle"))),
-        p.stato === "In attesa" ? h("button", { type: "button", className: "w-full rounded-full bg-[#23262b] px-6 py-3.5 font-extrabold text-white hover:brightness-125",
-          onClick: async () => { await convertiTipo(c, "commessa"); setSchedaDett("gestisci"); } }, "✓ ", t("clientAccepted")) : null);
+        null);
     }
     if (passo === 1)
       corpo = h("div", { className: "grid items-start gap-4 lg:grid-cols-2" }, corpo,
@@ -6609,7 +6640,7 @@ function App() {
             menuStato ? STATI.map((x) => h("button", { key: x, type: "button",
               className: menuItemCls + " pl-8" + (x === p.stato ? " font-extrabold" : ""),
               onClick: () => { setMenuStato(false); setMenuDett(false);
-                if (x !== p.stato) cambiaStato(conPreventivo(c, { ...p, stato: x }), x); } },
+                if (x !== p.stato) cambiaStato(c, x); } },
               statoLabel(x), x === p.stato ? " ✓" : "")) : null,
             (() => { const flussoM = ["Confermata", "In stampa", "Completata", "Consegnata"];
               const idxM = flussoM.indexOf(p.stato); if (idxM <= 0) return null;
@@ -6624,13 +6655,9 @@ function App() {
                     finitaIl: target === "Confermata" || target === "In stampa" ? "" : lavM.finitaIl },
                     target, t("statusBackTo", { s: statoLabel(target) }), true); } },
                 t("backWord")); })(),
-            h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); convertiTipo(c, (c.tipo === "commessa" || (!c.tipo && ["Confermata", "In stampa", "Completata", "Consegnata"].includes(p.stato))) ? "preventivo" : "commessa"); } },
-              h(Check, { size: 15 }), " ", (c.tipo === "commessa" || (!c.tipo && ["Confermata", "In stampa", "Completata", "Consegnata"].includes(p.stato))) ? t("backToQuote") : t("becomeJob")),
-            h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); spostaCommessa(c, -1); } }, h(ArrowUp, { size: 15 }), " ", t("moveUp")),
-            h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); spostaCommessa(c, 1); } }, h(ArrowDown, { size: 15 }), " ", t("moveDown")),
             h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); duplicaCommessa(c); } }, h(Copy, { size: 15 }), " ", t("duplicate")),
             p.stato === "In attesa" ? h("button", { type: "button", className: menuItemCls,
-              onClick: () => { setMenuDett(false); cambiaStato(conPreventivo(c, { ...p, stato: "Rifiutato" })); } }, t("rejectedWord")) : null,
+              onClick: () => { setMenuDett(false); cambiaStato(c, "Rifiutato"); } }, t("rejectedWord")) : null,
             p.stato !== "Annullata" && p.stato !== "Consegnata" ? h("button", { type: "button", className: menuItemCls,
               onClick: () => { setMenuDett(false); if (window.confirm(t("cancelJobConfirm"))) salvaLavoro(c, c.lavoro || {}, "Annullata", statoLabel("Annullata")); } }, t("cancelWord")) : null,
             h("button", { type: "button", className: menuItemCls + " text-rose-600", onClick: () => { setMenuDett(false); chiediElimina(p.pezzo || p.cliente, async () => {
@@ -6654,9 +6681,50 @@ function App() {
               h("p", { className: "font-bold" }, (() => {
                 const inc = numIt(lavB.acconto) + numIt(lavB.saldo) +
                   (lavB.pagamenti || []).reduce((a, x) => a + numIt(x.importo), 0);
-                if (p.stato === "Consegnata" && pagaCalc({ ...c, ...p }) - inc <= 0.001) return t("jobClosed");
+                const totale = pagaCalc({ ...c, ...p });
+                if (p.stato === "Consegnata" && totale - inc <= 0.001) return t("jobClosed");
+                if (p.stato === "Confermata") return t("nowReadyPrint");
+                if (p.stato === "In stampa") {
+                  const kB = c.calcolo || null;
+                  const stima = Number(lavB.stimaMin) || (kB ? Math.round(((Number(kB.ore) || 0) * 60 + (Number(kB.minuti) || 0)) * (Number(p.quantita) || 1) / (Number(kB.quantita) || Number(p.quantita) || 1)) : 0);
+                  if (lavB.avviataIl && stima) {
+                    const fine = new Date(new Date(lavB.avviataIl).getTime() + stima * 60000);
+                    return t("nowPrinting", { ora: fine.toLocaleString(locale, { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) });
+                  }
+                  return t("nowPrintingNoEnd");
+                }
+                if (p.stato === "Completata") return t("nowNotify");
+                if (p.stato === "Consegnata") return t("nowMissing", { importo: fmt(Math.max(0, totale - inc)) });
                 return p.stato === "In attesa" ? (p.numero ? t("nowWaiting") : t("nowSendQuote")) : statoLabel(p.stato);
               })())),
+            (() => { const btnMain = (label, azione) => h("button", { type: "button",
+                className: "rounded-full bg-[#23262b] px-5 py-2.5 font-extrabold text-white", onClick: azione }, label);
+              const avanti = (stato) => () => {
+                const lav2 = { ...(c.lavoro || {}) };
+                if (stato === "In stampa") {
+                  const kB = c.calcolo || null;
+                  const stima = Number(lav2.stimaMin) || (kB ? Math.round(((Number(kB.ore) || 0) * 60 + (Number(kB.minuti) || 0)) * (Number(p.quantita) || 1) / (Number(kB.quantita) || Number(p.quantita) || 1)) : 0);
+                  if (!stima) { toast(t("askHours"), "err"); return; }
+                  lav2.stimaMin = stima; lav2.avviataIl = new Date().toISOString();
+                }
+                salvaLavoro(c, lav2, stato, stato === "In stampa" ? t("printStarted") : statoLabel(stato));
+              };
+              if (p.stato === "Confermata") return btnMain(t("startPrint"), avanti("In stampa"));
+              if (p.stato === "In stampa") return btnMain(t("printDone") + " ✓", avanti("Completata"));
+              if (p.stato === "Completata") return btnMain(t("markDelivered"), avanti("Consegnata"));
+              if (p.stato === "Consegnata") {
+                const lav2 = c.lavoro || {};
+                const inc = numIt(lav2.acconto) + numIt(lav2.saldo) +
+                  (lav2.pagamenti || []).reduce((a, x) => a + numIt(x.importo), 0);
+                const mancano = Math.max(0, Math.round((pagaCalc({ ...c, ...p }) - inc) * 100) / 100);
+                if (mancano > 0) return btnMain(t("markPaid"), () => {
+                  if (!window.confirm(t("markPaid") + ": " + fmt(mancano) + "?")) return;
+                  salvaLavoro(c, { ...lav2, pagamenti: [...(lav2.pagamenti || []), { importo: mancano, data: oggiIso() }],
+                    pagatoIl: oggiIso() }, null, t("markPaid") + " " + fmt(mancano));
+                });
+              }
+              return null;
+            })(),
             p.stato === "In attesa" && p.numero
               ? h("button", { type: "button", className: "rounded-full bg-[#23262b] px-5 py-2.5 font-extrabold text-white",
                   onClick: async () => { await convertiTipo(c, "commessa"); setSchedaDett("gestisci"); } }, "✓ " + t("clientAccepted"))
@@ -7323,7 +7391,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     onChange: (e) => { setSpurgo(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, spurgo: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("printHoursShort"), tagProv("tempo"))
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap" }, t("printHoursShort")), tagProv("tempo"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -7334,7 +7402,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     onChange: (e) => { setOre(e.target.value === "" ? "" : num(e.target.value)); setProvenienza((p) => ({ ...p, tempo: "Modificato a mano" })); }
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: /* @__PURE__ */ React.createElement(React.Fragment, null, t("printMinutesShort"), tagProv("tempo"))
+    label: /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "whitespace-nowrap" }, t("printMinutesShort")), tagProv("tempo"))
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -8915,7 +8983,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.87.1")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.87.3")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -8947,7 +9015,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.87.1"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.87.3"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
