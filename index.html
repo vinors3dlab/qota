@@ -672,6 +672,12 @@ var it = {
   pricingTitle: "Pricing, Commissioni e Rischio Scarti",
   salePriceField: "Prezzo di vendita unitario ({c})",
   platformCommission: "Commissione piattaforma (%)",
+  helpCommission: "Solo se vendi tramite Etsy, eBay, Amazon o paghi commissioni PayPal/Stripe: è la % che ti trattengono sul prezzo. Esempio: prezzo 20 € e commissione 10% = ti restano 18 €. Vendi diretto al cliente? Lascia 0.",
+  helpScrap: "Quanto spesso una stampa fallisce e va rifatta. Esempio: 5 = circa 1 stampa su 20 da buttare. QOTA aggiunge questo costo al preventivo. Non lo sai? Lascia 5.",
+  helpMargin: "Quanto vuoi guadagnare in % sul prezzo finale. Esempio: costi 10 € e margine 50% = prezzo 20 €, guadagno 10 €. QOTA calcola il prezzo per te.",
+  helpPost: "Minuti di lavoro tuoi dopo la stampa: staccare supporti, pulire, carteggiare, montare, imballare. Vengono pagati alla tariffa manodopera delle Impostazioni.",
+  helpExtra: "Spese per ogni pezzo oltre al filamento: viti, inserti, magneti, scatola, etichetta. Se non spendi niente, lascia 0.",
+  helpQty: "Quanti pezzi identici fai in questo lavoro. I costi e il prezzo qui sotto si aggiornano per tutto il lotto.",
   scrapRisk: "Rischio scarti / fallimenti (%)",
   vatField: "IVA (%)",
   labourRateField: "Manodopera ({c}/h)",
@@ -1336,6 +1342,12 @@ var en = {
   pricingTitle: "Pricing, Fees & Scrap Risk",
   salePriceField: "Unit sale price ({c})",
   platformCommission: "Platform fee (%)",
+  helpCommission: "Only if you sell through Etsy, eBay, Amazon or pay PayPal/Stripe fees: it is the % they keep from your price. Example: price 20 and fee 10% = you keep 18. Selling directly to the customer? Leave 0.",
+  helpScrap: "How often a print fails and must be redone. Example: 5 = about 1 print in 20 wasted. QOTA adds this cost to the quote. Not sure? Leave 5.",
+  helpMargin: "How much you want to earn as a % of the final price. Example: costs 10 and margin 50% = price 20, profit 10. QOTA works out the price for you.",
+  helpPost: "Your working minutes after printing: removing supports, cleaning, sanding, assembling, packing. Paid at the labour rate in Settings.",
+  helpExtra: "Costs per piece besides filament: screws, inserts, magnets, box, label. If you spend nothing, leave 0.",
+  helpQty: "How many identical pieces in this job. Costs and price below update for the whole batch.",
   scrapRisk: "Scrap / failure risk (%)",
   vatField: "VAT (%)",
   labourRateField: "Labour ({c}/h)",
@@ -2000,6 +2012,12 @@ var es = {
   pricingTitle: "Precios, Comisiones y Riesgo de Desechos",
   salePriceField: "Precio de venta unitario ({c})",
   platformCommission: "Comisión de plataforma (%)",
+  helpCommission: "Solo si vendes por Etsy, eBay, Amazon o pagas comisiones de PayPal/Stripe: es el % que se quedan de tu precio. Ejemplo: precio 20 y comisión 10% = te quedan 18. ¿Vendes directo al cliente? Deja 0.",
+  helpScrap: "Con qué frecuencia una impresión falla y hay que repetirla. Ejemplo: 5 = aprox. 1 de cada 20 a la basura. QOTA suma este coste al presupuesto. ¿No lo sabes? Deja 5.",
+  helpMargin: "Cuánto quieres ganar en % sobre el precio final. Ejemplo: costes 10 y margen 50% = precio 20, ganancia 10. QOTA calcula el precio por ti.",
+  helpPost: "Tus minutos de trabajo tras imprimir: quitar soportes, limpiar, lijar, montar, embalar. Se pagan con la tarifa de mano de obra de Ajustes.",
+  helpExtra: "Gastos por pieza además del filamento: tornillos, insertos, imanes, caja, etiqueta. Si no gastas nada, deja 0.",
+  helpQty: "Cuántas piezas idénticas haces en este trabajo. Costes y precio de abajo se actualizan para todo el lote.",
   scrapRisk: "Riesgo de desechos / fallos (%)",
   vatField: "IVA (%)",
   labourRateField: "Mano de obra ({c}/h)",
@@ -2664,6 +2682,12 @@ var fr = {
   pricingTitle: "Pricing, Commissions et Risque de Rebuts",
   salePriceField: "Prix de vente unitaire ({c})",
   platformCommission: "Commission de plateforme (%)",
+  helpCommission: "Uniquement si vous vendez via Etsy, eBay, Amazon ou payez des frais PayPal/Stripe : c'est le % qu'ils gardent sur votre prix. Exemple : prix 20 et commission 10 % = il vous reste 18. Vente directe au client ? Laissez 0.",
+  helpScrap: "À quelle fréquence une impression échoue et doit être refaite. Exemple : 5 = environ 1 impression sur 20 jetée. QOTA ajoute ce coût au devis. Vous ne savez pas ? Laissez 5.",
+  helpMargin: "Combien vous voulez gagner en % du prix final. Exemple : coûts 10 et marge 50 % = prix 20, bénéfice 10. QOTA calcule le prix pour vous.",
+  helpPost: "Vos minutes de travail après l'impression : retirer les supports, nettoyer, poncer, assembler, emballer. Payées au tarif main-d'œuvre des Réglages.",
+  helpExtra: "Dépenses par pièce en plus du filament : vis, inserts, aimants, boîte, étiquette. Si vous ne dépensez rien, laissez 0.",
+  helpQty: "Combien de pièces identiques dans ce travail. Coûts et prix ci-dessous se mettent à jour pour tout le lot.",
   scrapRisk: "Risque de rebuts / échecs (%)",
   vatField: "TVA (%)",
   labourRateField: "Main-d'œuvre ({c}/h)",
@@ -3328,6 +3352,12 @@ var de = {
   pricingTitle: "Pricing, Gebühren & Ausschussrisiko",
   salePriceField: "Verkaufspreis pro Stück ({c})",
   platformCommission: "Plattformgebühr (%)",
+  helpCommission: "Nur wenn du über Etsy, eBay, Amazon verkaufst oder PayPal/Stripe-Gebühren zahlst: der % Anteil, den sie von deinem Preis behalten. Beispiel: Preis 20 und Gebühr 10 % = dir bleiben 18. Direktverkauf an den Kunden? Lass 0.",
+  helpScrap: "Wie oft ein Druck fehlschlägt und wiederholt werden muss. Beispiel: 5 = etwa 1 von 20 Drucken Ausschuss. QOTA rechnet diese Kosten ins Angebot. Unsicher? Lass 5.",
+  helpMargin: "Wie viel du in % vom Endpreis verdienen willst. Beispiel: Kosten 10 und Marge 50 % = Preis 20, Gewinn 10. QOTA berechnet den Preis für dich.",
+  helpPost: "Deine Arbeitsminuten nach dem Druck: Stützen entfernen, reinigen, schleifen, montieren, verpacken. Bezahlt zum Stundensatz aus den Einstellungen.",
+  helpExtra: "Kosten pro Stück neben dem Filament: Schrauben, Einsätze, Magnete, Schachtel, Etikett. Wenn du nichts ausgibst, lass 0.",
+  helpQty: "Wie viele gleiche Stücke in diesem Auftrag. Kosten und Preis unten aktualisieren sich für die ganze Serie.",
   scrapRisk: "Ausschuss- / Fehldruckrisiko (%)",
   vatField: "MwSt. (%)",
   labourRateField: "Arbeitszeit ({c}/h)",
@@ -3992,6 +4022,12 @@ var pt = {
   pricingTitle: "Pricing, Comissões e Risco de Refugos",
   salePriceField: "Preço de venda unitário ({c})",
   platformCommission: "Comissão da plataforma (%)",
+  helpCommission: "Só se venderes pelo Etsy, eBay, Amazon ou pagares taxas PayPal/Stripe: é a % que ficam do teu preço. Exemplo: preço 20 e comissão 10% = ficas com 18. Vendes direto ao cliente? Deixa 0.",
+  helpScrap: "Com que frequência uma impressão falha e tem de ser refeita. Exemplo: 5 = cerca de 1 em cada 20 para o lixo. O QOTA soma este custo ao orçamento. Não sabes? Deixa 5.",
+  helpMargin: "Quanto queres ganhar em % do preço final. Exemplo: custos 10 e margem 50% = preço 20, lucro 10. O QOTA calcula o preço por ti.",
+  helpPost: "Os teus minutos de trabalho depois de imprimir: tirar suportes, limpar, lixar, montar, embalar. Pagos à tarifa de mão de obra das Definições.",
+  helpExtra: "Despesas por peça além do filamento: parafusos, insertos, ímanes, caixa, etiqueta. Se não gastas nada, deixa 0.",
+  helpQty: "Quantas peças iguais fazes neste trabalho. Custos e preço abaixo atualizam para todo o lote.",
   scrapRisk: "Risco de refugos / falhas (%)",
   vatField: "IVA (%)",
   labourRateField: "Mão de obra ({c}/h)",
@@ -4533,12 +4569,14 @@ var btnAccent = "inline-flex items-center gap-2 rounded-full bg-[var(--accent)] 
 var btnGhost = "inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3 py-2 text-sm font-medium text-[var(--ink)] hover:bg-[var(--primary-soft)] disabled:opacity-50";
 var iconBtnCls = "grid h-10 w-10 shrink-0 place-items-center rounded-[10px] border border-[var(--line)] bg-white text-[var(--primary)] hover:bg-[var(--primary-soft)]";
 var menuItemCls = "flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-sm font-semibold text-[var(--ink)] hover:bg-[var(--primary-soft)]";
-function Campo({ label, children, normale }) {
+function Campo({ label, children, normale, aiuto }) {
   return /* @__PURE__ */ React.createElement("label", {
     className: "block min-w-0"
   }, /* @__PURE__ */ React.createElement("span", {
     className: normale ? "mb-1.5 flex min-h-[1.75rem] flex-nowrap items-center gap-x-1.5 overflow-hidden text-sm font-medium text-slate-600 sm:gap-x-2" : labelCls
-  }, label), children);
+  }, label), children, aiuto ? /* @__PURE__ */ React.createElement("span", {
+    className: "mt-1.5 block text-[13px] leading-snug text-slate-500"
+  }, aiuto) : null);
 }
 function Modale({ titolo, sottotitolo, chiudiLabel, onClose, children, larga, footer }) {
   const rifModale = useRef(null);
@@ -5551,7 +5589,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.0):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.1):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -7321,7 +7359,8 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     onChange: (e) => setPezzo(e.target.value)
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("qtyPz")
+    label: t("qtyPz"),
+    aiuto: t("helpQty")
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "1",
@@ -7440,7 +7479,8 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "grid gap-4 sm:grid-cols-2"
   }, /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("postProcessing")
+    label: t("postProcessing"),
+    aiuto: t("helpPost")
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -7449,7 +7489,8 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     onChange: (e) => setManodoperaMin(e.target.value === "" ? "" : num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("extraCostsField", { c: imp.valuta })
+    label: t("extraCostsField", { c: imp.valuta }),
+    aiuto: t("helpExtra")
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -7491,7 +7532,8 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "grid min-w-0 content-start gap-2"
   }, modalitaPrezzo === "margine" ? /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("margineTarget")
+    label: t("margineTarget"),
+    aiuto: t("helpMargin")
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "-500",
@@ -7544,7 +7586,8 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: `mono ml-auto shrink-0 break-words ${calc.q > 1 ? "text-lg font-extrabold text-[var(--accent)]" : "text-base font-bold"}`
   }, fmt(lottoMostrato)))), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("platformCommission")
+    label: t("platformCommission"),
+    aiuto: t("helpCommission")
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -7555,7 +7598,8 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     onChange: (e) => setCommissione(e.target.value === "" ? "" : num(e.target.value))
   })), /* @__PURE__ */ React.createElement(Campo, {
     normale: true,
-    label: t("scrapRisk")
+    label: t("scrapRisk"),
+    aiuto: t("helpScrap")
   }, /* @__PURE__ */ React.createElement("input", {
     type: "number",
     min: "0",
@@ -9013,7 +9057,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.88.0")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.88.1")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -9045,7 +9089,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.88.0"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.88.1"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
