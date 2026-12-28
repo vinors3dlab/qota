@@ -5678,7 +5678,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.90.3):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.90.4):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -8256,7 +8256,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   salvatoBanner && h("p", { className: "mt-2.5 rounded-2xl bg-[var(--primary-soft)] px-4 py-3 font-bold text-emerald-900" },
     t("savedInQuotes"), " ",
     h("button", { type: "button", className: "font-extrabold underline",
-      onClick: () => { setSalvatoBanner(null); setFiltroGruppo("preventivi"); setCercaComm(""); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } }, t("openWord"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "mx-auto grid w-full min-w-0 max-w-6xl gap-4 rounded-3xl border border-[var(--line)] bg-white/60 p-3 shadow-sm sm:gap-5 sm:p-5" },
+      onClick: () => { setSalvatoBanner(null); setFiltroGruppo("preventivi"); setCercaComm(""); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } }, t("openWord"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "mx-auto grid w-full min-w-0 max-w-6xl grid-cols-[minmax(0,1fr)] gap-4 overflow-hidden rounded-3xl border border-[var(--line)] bg-white/60 p-3 shadow-sm sm:gap-5 sm:p-5 [&>*]:min-w-0" },
   testPubblico && !utente && h("p", { className: "rounded-2xl bg-amber-100 px-4 py-3 font-bold text-amber-900" },
     "Modalità test pubblico: stai provando QOTA senza account, i dati restano solo in questo browser."),
   /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
@@ -8276,7 +8276,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setVista("costi"), className: "flex w-full items-center justify-center gap-3 rounded-3xl bg-[var(--accent)] px-6 py-5 text-lg font-extrabold text-[var(--primary)] shadow-lg shadow-emerald-600/20 transition hover:-translate-y-0.5 hover:brightness-105" },
     /* @__PURE__ */ React.createElement(Calculator, { size: 24 }),
     /* @__PURE__ */ React.createElement("span", null, t("goCalc"))),
-  /* @__PURE__ */ React.createElement("div", { className: "grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4" },
+  /* @__PURE__ */ React.createElement("div", { className: "grid min-w-0 grid-cols-2 gap-3 lg:grid-cols-4 [&>*]:min-w-0" },
     [
       { label: "Filamenti", valore: materiali.length.toLocaleString(locale), sotto: (materiali.reduce((a, m) => a + (Number(m.giacenza) || 0), 0) / 1000).toLocaleString(locale, { maximumFractionDigits: 2 }) + " kg in magazzino", icon: Layers, vista: "materiali" },
       { label: "Stampanti", valore: stampanti.length.toLocaleString(locale), sotto: stampanti.filter((p) => p.stato === "Attiva").length + " attive", icon: Printer, vista: "stampanti" },
@@ -9162,7 +9162,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.90.3")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.90.4")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex flex-wrap justify-between gap-2"
@@ -9225,7 +9225,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.90.3"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.90.4"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
