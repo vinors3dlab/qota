@@ -277,7 +277,7 @@ var it = {
   sortPrice: "Prezzo",
   sortStatus: "Stato",
   resetFilters: "Azzera filtri",
-  noResults: "Con questi filtri selezionati non hai preventivi.",
+  noResults: "Con questi filtri selezionati non hai lavori.",
   moveUp: "Sposta su",
   moveDown: "Sposta giù",
   quoteData: "Dati preventivo",
@@ -951,7 +951,7 @@ var en = {
   sortPrice: "Price",
   sortStatus: "Status",
   resetFilters: "Reset filters",
-  noResults: "With these filters selected you have no quotes.",
+  noResults: "With these filters selected you have no jobs.",
   moveUp: "Move up",
   moveDown: "Move down",
   quoteData: "Quote details",
@@ -1625,7 +1625,7 @@ var es = {
   sortPrice: "Precio",
   sortStatus: "Estado",
   resetFilters: "Borrar filtros",
-  noResults: "Con estos filtros seleccionados no tienes presupuestos.",
+  noResults: "Con estos filtros seleccionados no tienes trabajos.",
   moveUp: "Subir",
   moveDown: "Bajar",
   quoteData: "Datos del presupuesto",
@@ -2299,7 +2299,7 @@ var fr = {
   sortPrice: "Prix",
   sortStatus: "État",
   resetFilters: "Réinitialiser les filtres",
-  noResults: "Avec ces filtres sélectionnés, vous n'avez aucun devis.",
+  noResults: "Avec ces filtres sélectionnés, vous n'avez aucun travail.",
   moveUp: "Monter",
   moveDown: "Descendre",
   quoteData: "Données du devis",
@@ -2973,7 +2973,7 @@ var de = {
   sortPrice: "Preis",
   sortStatus: "Status",
   resetFilters: "Filter zurücksetzen",
-  noResults: "Mit diesen ausgewählten Filtern hast du keine Angebote.",
+  noResults: "Mit diesen Filtern hast du keine Aufträge.",
   moveUp: "Nach oben",
   moveDown: "Nach unten",
   quoteData: "Angebotsdaten",
@@ -3647,7 +3647,7 @@ var pt = {
   sortPrice: "Preço",
   sortStatus: "Estado",
   resetFilters: "Limpar filtros",
-  noResults: "Com estes filtros selecionados não tens orçamentos.",
+  noResults: "Com estes filtros selecionados não tens trabalhos.",
   moveUp: "Mover para cima",
   moveDown: "Mover para baixo",
   quoteData: "Dados do orçamento",
@@ -5650,7 +5650,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.9):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.88.10):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -8506,12 +8506,12 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       h("select", { className: "rounded-full border border-[var(--line)] bg-white px-3 py-2 text-sm font-semibold text-[var(--ink)]", value: ordineComm, onChange: (e) => setOrdineComm(e.target.value) },
         [["manuale", t("sortManual")], ["creazione", t("sortCreated")], ["scadenza", t("sortDeadline")], ["cliente", t("sortClient")], ["prezzo", t("sortPrice")], ["stato", t("sortStatus")]]
           .map(([v, l]) => h("option", { key: v, value: v }, l))))),
-  h("div", { className: "mb-4 flex flex-wrap items-center gap-2" },
-    h("div", { className: "ml-auto flex gap-2" },
+  h("div", { className: "mb-4 flex w-full flex-wrap items-center justify-end gap-2" },
+    h("div", { className: "flex gap-2" },
       h("button", { type: "button", className: btnGhost, onClick: exportCsv }, h(Download, { size: 15 }), " ", t("exportCsv")),
       h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), tipo: "preventivo", numero: "", data: oggiIso(), cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
         h(Plus, { size: 16 }), " ", t("newJob"))),
-  commesseFiltrate.length === 0 && h("div", { className: "mx-auto mt-12 flex max-w-md flex-col items-center gap-4 px-4 text-center" },
+  commesseFiltrate.length === 0 && h("div", { className: "mx-auto mt-16 flex w-full max-w-md clear-both flex-col items-center gap-4 px-4 text-center" },
     h("p", { className: "text-base font-semibold text-[var(--muted)]" }, commesse.length === 0 ? t("noJobs") : t("noResults")),
     commesse.length > 0 && h("button", { type: "button", className: btnGhost, onClick: () => { setCercaComm(""); setFiltroGruppo("tutti"); } }, t("resetFilters"))),
   commesseFiltrate.length > 0 && h("div", { className: "qota-commesse-grid items-start" },
@@ -9119,7 +9119,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.88.9")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.88.10")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -9151,7 +9151,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.88.9"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.88.10"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
