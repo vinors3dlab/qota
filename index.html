@@ -210,11 +210,11 @@ var it = {
   navCosts: "Costi",
   navMaterials: "Materiali",
   navPrinters: "Stampanti",
-  navJobs: "Preventivi",
+  navJobs: "Lavori",
   titleCosts: "Calcolatore costi",
   titleMaterials: "Materiali",
   titlePrinters: "Stampanti",
-  titleJobs: "Preventivi",
+  titleJobs: "Lavori",
   pieceName: "Nome pezzo",
   material: "Materiale",
   printer: "Stampante",
@@ -822,11 +822,11 @@ var en = {
   navCosts: "Costs",
   navMaterials: "Materials",
   navPrinters: "Printers",
-  navJobs: "Quotes",
+  navJobs: "Jobs",
   titleCosts: "Cost calculator",
   titleMaterials: "Materials",
   titlePrinters: "Printers",
-  titleJobs: "Quotes",
+  titleJobs: "Jobs",
   pieceName: "Part name",
   material: "Material",
   printer: "Printer",
@@ -1434,11 +1434,11 @@ var es = {
   navCosts: "Costes",
   navMaterials: "Materiales",
   navPrinters: "Impresoras",
-  navJobs: "Presupuestos",
+  navJobs: "Trabajos",
   titleCosts: "Calculadora de costes",
   titleMaterials: "Materiales",
   titlePrinters: "Impresoras",
-  titleJobs: "Presupuestos",
+  titleJobs: "Trabajos",
   pieceName: "Nombre de la pieza",
   material: "Material",
   printer: "Impresora",
@@ -2046,11 +2046,11 @@ var fr = {
   navCosts: "Coûts",
   navMaterials: "Matériaux",
   navPrinters: "Imprimantes",
-  navJobs: "Devis",
+  navJobs: "Travaux",
   titleCosts: "Calculateur de coûts",
   titleMaterials: "Matériaux",
   titlePrinters: "Imprimantes",
-  titleJobs: "Devis",
+  titleJobs: "Travaux",
   pieceName: "Nom de la pièce",
   material: "Matériau",
   printer: "Imprimante",
@@ -2658,11 +2658,11 @@ var de = {
   navCosts: "Kosten",
   navMaterials: "Materialien",
   navPrinters: "Drucker",
-  navJobs: "Angebote",
+  navJobs: "Aufträge",
   titleCosts: "Kostenrechner",
   titleMaterials: "Materialien",
   titlePrinters: "Drucker",
-  titleJobs: "Angebote",
+  titleJobs: "Aufträge",
   pieceName: "Teilename",
   material: "Material",
   printer: "Drucker",
@@ -3270,11 +3270,11 @@ var pt = {
   navCosts: "Custos",
   navMaterials: "Materiais",
   navPrinters: "Impressoras",
-  navJobs: "Orçamentos",
+  navJobs: "Trabalhos",
   titleCosts: "Calculadora de custos",
   titleMaterials: "Materiais",
   titlePrinters: "Impressoras",
-  titleJobs: "Orçamentos",
+  titleJobs: "Trabalhos",
   pieceName: "Nome da peça",
   material: "Material",
   printer: "Impressora",
@@ -4854,7 +4854,7 @@ function App() {
     (async () => {
       await caricamentoRef.current?.catch(() => { return; });
       const salvato = await salvaPreventivoOra(preventivo);
-      if (salvato) { setVista("commesse"); toast(t("quoteSaved")); }
+      if (salvato) { setTipoVista("preventivi"); setFiltroStato("Tutte"); setCercaComm(""); setVista("commesse"); toast(t("quoteSaved")); }
       else {
         try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
         preventivoInAttesaRef.current = false;
@@ -5208,7 +5208,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.84.0):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.84.1):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -7525,7 +7525,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     disabled: datiIncompleti(),
     onClick: () => {
       const preventivo = {
-      id: uid(),
+      id: uid(), tipo: "preventivo",
       cliente: "",
       pezzo: pezzo || t("printedPiece"),
       materiale: materiale?.nome ?? "",
@@ -7585,7 +7585,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       } else if (registrato) {
         if (busy) return;
         setBusy(true);
-        void salvaPreventivoOra(preventivo).then(({ salvato, errore }) => { setBusy(false); if (salvato) { toast(t("quoteSaved")); setVista("commesse"); } else toast(t("errGeneric") + (errore ? ": " + errore : ""), "err"); });
+        void salvaPreventivoOra(preventivo).then(({ salvato, errore }) => { setBusy(false); if (salvato) { toast(t("quoteSaved")); setTipoVista("preventivi"); setFiltroStato("Tutte"); setCercaComm(""); setVista("commesse"); } else toast(t("errGeneric") + (errore ? ": " + errore : ""), "err"); });
       } else {
         try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
         apriAccesso("registrati", "salva");
@@ -8467,7 +8467,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.84.0")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.84.1")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -8499,7 +8499,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.84.0"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.84.1"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
