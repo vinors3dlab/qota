@@ -4711,6 +4711,8 @@ function App() {
   const [filtroGruppo, setFiltroGruppo] = useState("tutti");
   const [chiusiAperti, setChiusiAperti] = useState(false);
   const [formDett, setFormDett] = useState(null);
+  const [salvatoCostiId, setSalvatoCostiId] = useState(null);
+  const [anteprimaPrev, setAnteprimaPrev] = useState(false);
   const [formIntestazione, setFormIntestazione] = useState(null);
   const [editorForm, setEditorForm] = useState(null);
   const [intestazioneIniziale, setIntestazioneIniziale] = useState("");
@@ -5024,8 +5026,8 @@ function App() {
   const preventivoInAttesaRef = useRef(false);
   async function salvaPreventivoOra(preventivo) {
     const { item, salvato, errore } = await persisti("commesse", preventivo);
-    if (salvato) { setCommesse((l) => l.some((x) => x.id === item.id) ? l : [item, ...l]); setDettaglioId(item.id); }
-    return { salvato, errore };
+    if (salvato) { setCommesse((l) => l.some((x) => x.id === item.id) ? l.map((x) => x.id === item.id ? item : x) : [item, ...l]); setDettaglioId(item.id); }
+    return { salvato, errore, item };
   }
   useEffect(() => {
     if (!utente || preventivoInAttesaRef.current) return;
@@ -5391,7 +5393,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.86.0):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.87.0):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -5528,8 +5530,7 @@ function App() {
       !(numIt(p.quantita) > 0) && t("quantity"), !(numIt(p.prezzo) > 0) && t("totalVatIncl")].filter(Boolean);
     if (mancanti.length) { toast(t("requiredQuote") + " (" + mancanti.join(", ") + ")", "err"); return; }
     const esistente = commesse.find((x) => x.id === formComm.id);
-    if (!p.numero) p.numero = prossimoNumero();
-    if (!p.data) p.data = oggiIso();
+    if (!p.numero) p.stato = "Bozza";
     if (esistente && Number(prevDi(esistente).prezzo) !== Number(p.prezzo)) p.prezzoManuale = true;
     const base = esistente ? { ...esistente } : { ...formComm, posizione: commesse.length };
     const daSalvare = conPreventivo(base, p);
@@ -5549,7 +5550,7 @@ function App() {
       [stato]: mantieniData && (lav.dateStati || {})[stato] ? lav.dateStati[stato] : oggiIso() };
     if (stato === "Completata") lav.finitaIl = new Date().toISOString();
     if (testoDiario) lav.diario = [...(lav.diario || []), { data: new Date().toISOString(), testo: testoDiario }];
-    const aggiornata = conPreventivo({ ...c, tipo: "commessa", lavoro: lav }, stato ? { ...p, stato } : p);
+    const aggiornata = conPreventivo({ ...c, tipo: ["Bozza","In attesa","Rifiutata"].includes(stato || p.stato) ? "preventivo" : "commessa", lavoro: lav }, stato ? { ...p, stato } : p);
     setCommesse((l) => l.map((x) => x.id === c.id ? aggiornata : x));
     const { item, salvato, errore } = await persisti("commesse", aggiornata);
     if (!salvato) { toast(t("saveFailed") + (errore ? ": " + errore : ""), "err"); return false; }
@@ -5713,7 +5714,7 @@ function App() {
     stato: p.stato ?? c.stato ?? "In attesa", prezzoManuale: !!(p.prezzoManuale ?? c.prezzoManuale),
     aliquotaIva: p.aliquotaIva ?? c.aliquotaIva ?? imp.iva, ivaAttiva: p.ivaAttiva ?? c.ivaAttiva ?? true,
     colori: p.colori ?? c.colori ?? [], finitura: p.finitura ?? c.finitura ?? "", foto: p.foto ?? c.foto ?? "", pdfEditor: p.pdfEditor ?? c.pdfEditor ?? {},
-    descrizione: p.descrizione ?? c.descrizione ?? "", clienteIndirizzo: p.clienteIndirizzo ?? c.clienteIndirizzo ?? "", riferimento: p.riferimento ?? c.riferimento ?? "", dimensioni: p.dimensioni ?? c.dimensioni ?? "", scontoPerc: p.scontoPerc ?? c.scontoPerc ?? "", spedizione: p.spedizione ?? c.spedizione ?? "" }; };
+    descrizione: p.descrizione ?? c.descrizione ?? "", clienteIndirizzo: p.clienteIndirizzo ?? c.clienteIndirizzo ?? "", riferimento: p.riferimento ?? c.riferimento ?? "", dimensioni: p.dimensioni ?? c.dimensioni ?? "", scontoPerc: p.scontoPerc ?? c.scontoPerc ?? "", commissione: p.commissione ?? c.commissione ?? (c.calcolo||{}).commissione ?? "", snapshot: p.snapshot ?? c.snapshot ?? null, spedizione: p.spedizione ?? c.spedizione ?? "" }; };
   const nonInd = (v) => v === "" || v === null || v === undefined ? t("notIndicated") : v;
   const fmtData = (v) => v ? new Date(String(v).slice(0, 10) + "T00:00").toLocaleDateString(locale) : t("notIndicated");
   const imponibileDi = (p) => p.ivaAttiva ? (Number(p.prezzo) || 0) / (1 + (Number(p.aliquotaIva) || 0) / 100) : (Number(p.prezzo) || 0);
@@ -5735,10 +5736,10 @@ function App() {
     if (p.stato === "In stampa") return "inStampa";
     if (p.stato === "Completata") return "daConsegnare";
     if (p.stato === "Consegnata") return saldatoDi(c) ? "chiusi" : "daIncassare";
-    if (p.stato === "Annullata") return "chiusi";
-    if (c.calcolo && !p.cliente && !p.numero) return "daPreventivare";
+    if (p.stato === "Annullata" || p.stato === "Rifiutata") return "chiusi";
+    if (p.stato === "Bozza" || !p.numero) return "daPreventivare";
     return "inAttesa"; };
-  const GRUPPI = ["daStampare", "inStampa", "daConsegnare", "daIncassare", "daPreventivare", "inAttesa", "chiusi"];
+  const GRUPPI = ["daPreventivare", "inAttesa", "daStampare", "inStampa", "daConsegnare", "daIncassare", "chiusi"];
   const gruppiFiltro = { tutti: GRUPPI, preventivi: ["daPreventivare", "inAttesa"],
     lavorazione: ["daStampare", "inStampa", "daConsegnare", "daIncassare"], chiusi: ["chiusi"] };
   const commesseFiltrate = (() => {
@@ -5776,7 +5777,7 @@ function App() {
   }
   async function duplicaCommessa(c) {
     const p = prevDi(c);
-    const copia = conPreventivo({ ...c, id: uid(), posizione: commesse.length }, { ...p, numero: prossimoNumero(), data: oggiIso(), stato: "In attesa" });
+    const copia = conPreventivo({ ...c, id: uid(), posizione: commesse.length }, { ...p, numero: "", data: "", validita: "", stato: "Bozza" });
     const { item, salvato } = await persisti("commesse", copia);
     setCommesse((l) => [item, ...l]); esito(salvato, t("jobDuplicated"));
   }
@@ -6185,12 +6186,19 @@ function App() {
     if (!fd) return;
     const p = prevDi({ ...fd, preventivo: null });
     if (!(numIt(p.prezzo) > 0)) p.prezzo = pagaCalc(fd);
-    const mancanti = [!String(p.cliente).trim() && t("client"), !String(p.pezzo).trim() && t("piece"),
+    const azione = vediPdf === "bozza" ? "bozza" : vediPdf === "pdf" || vediPdf === true ? "pdf" : "salva";
+    const mancanti = [azione !== "bozza" && !String(p.cliente).trim() && t("client"), !String(p.pezzo).trim() && t("piece"),
       !(numIt(p.quantita) > 0) && t("quantity"), !(numIt(p.prezzo) > 0) && t("totalVatIncl")].filter(Boolean);
     if (mancanti.length) { toast(t("requiredQuote") + " (" + mancanti.join(", ") + ")", "err"); return; }
     const esistente = commesse.find((x) => x.id === fd.id);
-    if (!p.numero) p.numero = prossimoNumero();
-    if (!p.data) p.data = oggiIso();
+    if (azione === "bozza" && !p.numero) { p.stato = "Bozza"; p.data = p.data || ""; }
+    if (azione === "pdf") {
+      if (!p.numero) { p.numero = prossimoNumero(); p.data = oggiIso(); const gv = Number(intestazioneDi().validitaGiorni) || 30; if (!p.validita && gv > 0) p.validita = new Date(Date.now() + gv * 86400000).toISOString().slice(0, 10); }
+      if (!p.data) p.data = oggiIso();
+      if (p.stato === "Bozza" || !p.stato) p.stato = "In attesa";
+    }
+    p.snapshot = p.snapshot || (fd.calcolo ? { commissione: fd.calcolo.commissione ?? "", costi: fd.calcolo.costoProduzione ?? "", tempoOre: fd.calcolo.ore ?? "", tempoMinuti: fd.calcolo.minuti ?? "", materiale: fd.calcolo.materiale || p.materiale || "", stampante: fd.calcolo.stampante || "" } : null);
+    if (p.commissione === "" || p.commissione == null) p.commissione = fd.calcolo?.commissione ?? "";
     if (esistente && Number(prevDi(esistente).prezzo) !== Number(p.prezzo)) p.prezzoManuale = true;
     const daSalvare = conPreventivo(esistente ? { ...esistente } : { ...fd, posizione: commesse.length }, p);
     setBusy(true);
@@ -6200,20 +6208,27 @@ function App() {
     setCommesse((l) => l.some((x) => x.id === item.id) ? l.map((x) => x.id === item.id ? item : x) : [item, ...l]);
     setFormDett({ ...item, ...prevDi(item) });
     setDettaglioId(item.id);
-    esito(salvato, t("jobSaved"));
-    if (vediPdf && salvato) setSchedaDett("controlla");
+    try { localStorage.removeItem("qota-bozza-" + item.id); } catch {}
+    esito(salvato, azione === "bozza" ? "Bozza salvata in Lavori > Preventivi" : t("jobSaved"));
+    if (azione === "pdf" && salvato) stampaPdf(item);
   }
   function pannelloDettaglio(c, mobile) {
     if (!c) return h("div", { className: "rounded-3xl border border-dashed border-[var(--line)] bg-white p-8 text-center text-sm text-[var(--muted)]" }, t("noJobs"));
     const p = prevDi(c);
-    const passo = schedaDett === "controlla" ? 2 : schedaDett === "gestisci" && p.stato !== "In attesa" ? 3 : 1;
+    const passo = (schedaDett === "gestisci" && ["Confermata","In stampa","Completata","Consegnata","Annullata","Rifiutata"].includes(p.stato)) ? 3 : 1;
     const giorniVal = Number(intestazioneDi().validitaGiorni) || 30;
     const fBase = { ...c, ...p,
       prezzoBase: p.prezzoBase ?? p.prezzo ?? "",
-      numero: p.numero || prossimoNumero(), data: p.data || oggiIso(),
-      validita: p.validita || (giorniVal > 0 ? new Date(Date.now() + giorniVal * 86400000).toISOString().slice(0, 10) : "") };
-    const f = (formDett && formDett.id === c.id) ? formDett : fBase;
-    const set = (key, v) => setFormDett({ ...f, [key]: v,
+      numero: p.numero || "", data: p.data || "",
+      validita: p.validita || "" };
+    let bozzaLocale = null; try { bozzaLocale = JSON.parse(localStorage.getItem("qota-bozza-" + c.id) || "null"); } catch {}
+    const f = (formDett && formDett.id === c.id) ? formDett : (bozzaLocale && bozzaLocale.id === c.id ? { ...fBase, ...bozzaLocale } : fBase);
+    const set = (key, v) => { const nf = { ...f, [key]: v,
+      ...(["prezzoBase", "scontoPerc", "spedizione"].includes(key) ? { prezzoPrimaSconto: true } : {}),
+      pdfEditor: { ...(f.pdfEditor || {}), html: "" } };
+      try { localStorage.setItem("qota-bozza-" + c.id, JSON.stringify(nf)); } catch {}
+      setFormDett(nf); };
+    const setVecchio = (key, v) => setFormDett({ ...f, [key]: v,
       ...(["prezzoBase", "scontoPerc", "spedizione"].includes(key) ? { prezzoPrimaSconto: true } : {}),
       pdfEditor: { ...(f.pdfEditor || {}), html: "" } });
     const vaiCompila = () => {
@@ -6327,9 +6342,18 @@ function App() {
             campoComm(t("quoteDate"), inputComm(f.data, (v) => set("data", v), { type: "date" })),
             conEsempio(t("validUntil"), inputComm(f.validita, (v) => set("validita", v), { type: "date" }), t("validUntilExample")))),
         guadagno,
-        h("button", { type: "button", className: "w-full rounded-full bg-[var(--accent)] px-6 py-3.5 font-extrabold text-[var(--primary)] hover:brightness-95 disabled:opacity-50", disabled: busy, onClick: () => salvaDett(true, f) }, t("saveAndContinue")),
+        h("div", { className: "flex flex-wrap gap-2" },
+          h("button", { type: "button", className: "flex-1 rounded-full bg-[var(--accent)] px-6 py-3.5 font-extrabold text-[var(--primary)] hover:brightness-95 disabled:opacity-50", disabled: busy || nomeManca, onClick: () => salvaDett("pdf", f) }, t("downloadPdf")),
+          h("button", { type: "button", className: "flex-1 rounded-full border border-slate-300 bg-white px-6 py-3.5 font-extrabold hover:bg-slate-50 disabled:opacity-50", disabled: busy, onClick: () => salvaDett("bozza", f) }, "Salva bozza")),
         h("div", { className: "text-center" },
           h("button", { type: "button", className: "text-sm font-semibold text-[var(--muted)] underline", onClick: () => modificaCalcolo(c) }, t("editCostCalc"))));
+      const anteprima = h("div", { className: "min-w-0" },
+        h("div", { className: "overflow-hidden rounded-2xl border border-[var(--line)] bg-white", dangerouslySetInnerHTML: { __html: htmlPreventivo({ ...c, ...f, preventivo: { ...p, ...f } }) } }));
+      corpo = h("div", { className: "grid gap-3" },
+        h("button", { type: "button", className: "rounded-full border border-slate-300 bg-white px-5 py-2.5 font-extrabold min-[1000px]:hidden", onClick: () => setAnteprimaPrev(!anteprimaPrev) }, "Anteprima"),
+        h("div", { className: "grid items-start gap-4 min-[1000px]:grid-cols-2" },
+          h("div", { className: anteprimaPrev ? "hidden min-[1000px]:block" : "" }, corpo),
+          h("div", { className: anteprimaPrev ? "" : "hidden min-[1000px]:block" }, anteprima)));
     } else if (passo === 3) {
       const lav = c.lavoro || {};
       const dateStati = lav.dateStati || {};
@@ -6445,8 +6469,16 @@ function App() {
           p.stato !== "Annullata" && p.stato !== "Consegnata" ? h("button", { type: "button", className: "font-semibold text-[var(--accent-dark)] underline",
             onClick: () => { if (window.confirm(t("cancelJobConfirm"))) salvaLavoro(c, lav, "Annullata", statoLabel("Annullata")); } },
             t("cancelJob")) : null),
-        h("div", { className: "rounded-2xl border border-[var(--line)] bg-white p-4" },
-          h("p", { className: "mb-2 text-sm text-[var(--muted)]" }, t("jobDiary")),
+        (() => { const snap = p.snapshot || {}; const commPerc = Number(p.commissione ?? snap.commissione ?? k3?.commissione) || 0;
+          const aliq = p.ivaAttiva === false ? 0 : (Number(p.aliquotaIva) || 0);
+          const costoP = k3 ? (Number(k3.costoProduzione) || 0) * (Number(p.quantita) || 1) / (Number(k3.quantita) || Number(p.quantita) || 1) : (Number(snap.costi) || 0);
+          const restano = totalePag / (1 + aliq / 100) - totalePag * commPerc / 100 - costoP;
+          return h("div", { className: "rounded-2xl border border-[var(--line)] bg-white p-4" },
+            h("p", { className: "mb-1 font-extrabold" }, t("yourProfit")),
+            h("div", { className: "flex justify-between py-0.5" }, h("span", null, t("commissionLabel") + " (" + commPerc + "%)"), h("span", { className: "mono" }, "− " + fmt(totalePag * commPerc / 100))),
+            h("div", { className: "flex justify-between border-t border-[var(--line)] py-1 font-extrabold" }, h("span", null, t("youKeep")), h("span", { className: "mono" }, fmt(restano)))); })(),
+        h("details", { className: "rounded-2xl border border-[var(--line)] bg-white p-4" },
+          h("summary", { className: "cursor-pointer font-extrabold" }, t("jobDiary")),
           (lav.diario || []).length ? [...lav.diario].reverse().map((d, i) =>
             h("p", { key: i, className: "py-0.5" }, fmtOra(d.data), " · ", d.testo))
             : h("p", { className: "text-[var(--muted)]" }, "—")));
@@ -6470,6 +6502,23 @@ function App() {
           h("button", { type: "button", className: "font-extrabold text-[var(--accent-dark)] underline",
             onClick: () => { if (window.confirm(t("editConfirm"))) setSbloccoDett(c.id); } }, t("editWord"))),
         h("fieldset", { disabled: true, className: "m-0 min-w-0 border-0 p-0 opacity-80" }, corpo));
+    const lavD = c.lavoro || {}; const dateD = lavD.dateStati || {};
+    const flussoD = ["In attesa", "Confermata", "In stampa", "Completata", "Consegnata"];
+    const idxD = flussoD.indexOf(p.stato);
+    const gruppoD = gruppoDi(c);
+    const scaduto = gruppoD === "inAttesa" && p.validita && p.validita < oggiIso();
+    const azioneD = (() => {
+      const btnD = (label, fn) => h("button", { type: "button", className: "rounded-full bg-[var(--accent)] px-5 py-2.5 font-extrabold text-[var(--primary)] hover:brightness-95", onClick: fn }, label);
+      if (gruppoD === "daPreventivare") return btnD(t("createQuote"), () => setSchedaDett("compila"));
+      if (gruppoD === "inAttesa") return btnD("✓ " + t("clientAccepted"), async () => { await convertiTipo(c, "commessa"); setSchedaDett("gestisci"); });
+      if (gruppoD === "daStampare") return btnD(t("startPrint"), () => { const k3 = c.calcolo || null; const stima = Number(lavD.stimaMin) || (k3 ? Math.round(((Number(k3.ore)||0)*60+(Number(k3.minuti)||0))*(Number(p.quantita)||1)/(Number(k3.quantita)||Number(p.quantita)||1)) : 0); if (!stima) { toast(t("askHours"), "err"); return; } salvaLavoro(c, { ...lavD, stimaMin: stima, avviataIl: new Date().toISOString() }, "In stampa", t("printStarted")); });
+      if (gruppoD === "inStampa") return btnD(t("printDone"), () => salvaLavoro(c, lavD, "Completata", statoLabel("Completata")));
+      if (gruppoD === "daConsegnare") return btnD(t("markDeliveredM"), () => salvaLavoro(c, lavD, "Consegnata", statoLabel("Consegnata")));
+      if (gruppoD === "daIncassare") return btnD(t("markPaidShort"), () => { const inc = numIt(lavD.acconto)+numIt(lavD.saldo)+(lavD.pagamenti||[]).reduce((a,x)=>a+numIt(x.importo),0); const resto = Math.round((pagaCalc({ ...c, ...p })-inc)*100)/100; if (resto>0 && window.confirm(t("confirmPaid",{p:fmt(resto)}))) salvaLavoro(c, { ...lavD, pagamenti:[...(lavD.pagamenti||[]),{importo:resto,data:oggiIso()}], pagatoIl:oggiIso() }, null, t("markPaid")+" "+fmt(resto)); });
+      return null; })();
+    const fraseD = { daPreventivare: "Completa il preventivo e scarica il PDF.", inAttesa: "In attesa della risposta del cliente.", daStampare: "Pronto da stampare.", inStampa: "Stampa in corso.", daConsegnare: "Pronto da consegnare.", daIncassare: "Consegnato: resta da incassare.", chiusi: "Lavoro chiuso." }[gruppoD];
+    const barraD = [["Preventivo", p.numero ? p.data : ""], ["Accettato", dateD["Confermata"] || ""], ["In stampa", dateD["In stampa"] || ""], ["Completata", dateD["Completata"] || ""], ["Consegnata", dateD["Consegnata"] || ""]];
+    const idxBarra = p.stato === "Bozza" || !p.numero ? -1 : Math.max(0, idxD);
     return h("article", { className: "rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       mobile && h("button", { type: "button", className: btnGhost + " mb-3", onClick: () => { setDettaglioMobile(false); setMenuDett(false); } }, "← ", t("backLabel")),
       h("div", { className: "flex flex-wrap items-start gap-3" },
@@ -6494,25 +6543,33 @@ function App() {
         h("div", { className: "relative" },
           h("button", { type: "button", className: btnGhost, "aria-label": t("details"), "aria-expanded": menuDett, onClick: () => setMenuDett(!menuDett) }, "⋯"),
           menuDett && h("div", { className: "absolute right-0 top-full z-50 mt-2 w-52 rounded-2xl border border-[var(--line)] bg-white p-1.5 shadow-xl" },
-            h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); convertiTipo(c, (c.tipo === "commessa" || (!c.tipo && ["Confermata", "In stampa", "Completata", "Consegnata"].includes(p.stato))) ? "preventivo" : "commessa"); } },
-              h(Check, { size: 15 }), " ", (c.tipo === "commessa" || (!c.tipo && ["Confermata", "In stampa", "Completata", "Consegnata"].includes(p.stato))) ? t("backToQuote") : t("becomeJob")),
-            h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); spostaCommessa(c, -1); } }, h(ArrowUp, { size: 15 }), " ", t("moveUp")),
-            h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); spostaCommessa(c, 1); } }, h(ArrowDown, { size: 15 }), " ", t("moveDown")),
+            idxD > 0 ? h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); if (!window.confirm(t("backConfirm"))) return;
+              const target = flussoD[idxD - 1]; const date2 = { ...dateD };
+              flussoD.slice(idxD).forEach((st) => { delete date2[st]; });
+              if (target !== "In attesa" && !date2[target]) date2[target] = oggiIso();
+              salvaLavoro(c, { ...lavD, dateStati: date2,
+                avviataIl: ["In attesa","Confermata"].includes(target) ? "" : lavD.avviataIl,
+                finitaIl: ["In attesa","Confermata","In stampa"].includes(target) ? "" : lavD.finitaIl },
+                target, "Stato riportato a " + statoLabel(target), true);
+              if (target === "In attesa") setSchedaDett("compila"); } }, t("backWord")) : null,
+            gruppoD === "inAttesa" ? h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); salvaLavoro(c, lavD, "Rifiutata", "Rifiutato"); } }, "Rifiutato") : null,
             h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); duplicaCommessa(c); } }, h(Copy, { size: 15 }), " ", t("duplicate")),
+            p.stato !== "Annullata" ? h("button", { type: "button", className: menuItemCls, onClick: () => { setMenuDett(false); if (window.confirm(t("cancelJobConfirm"))) salvaLavoro(c, lavD, "Annullata", statoLabel("Annullata")); } }, t("cancelJob")) : null,
             h("button", { type: "button", className: menuItemCls + " text-rose-600", onClick: () => { setMenuDett(false); chiediElimina(p.pezzo || p.cliente, async () => {
               const ok = await eliminaRemoto("commesse", c.id);
               setCommesse((l) => l.filter((x) => x.id !== c.id)); setDettaglioId(null); setDettaglioMobile(false); esito(ok, t("jobDeleted")); }); } },
               h(Trash2, { size: 15 }), " ", t("del"))))),
-      h("div", { className: "mb-4 mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1" },
-        [[1, t("stepFill")], [2, t("stepCheck")], [3, t("stepManage")]].map(([n, label]) =>
-          h("button", { key: n, type: "button", disabled: n === 3 && p.stato === "In attesa",
-            title: n === 3 && p.stato === "In attesa" ? t("clientAccepted") : undefined,
-            onClick: () => { if (n === 1) vaiCompila();
-              else if (n === 3) setSchedaDett("gestisci");
-              else if (passo === 1 && formDett && formDett.id === c.id && JSON.stringify({ ...formDett, calcolo: undefined, preventivo: undefined }) !== JSON.stringify({ ...fBase, calcolo: undefined, preventivo: undefined })) salvaDett(true, f);
-              else setSchedaDett("controlla"); },
-            className: `rounded-xl px-2 py-2.5 text-sm font-extrabold ${passo === n ? "bg-white shadow-sm" : "text-slate-600"} ${n === 3 && p.stato === "In attesa" ? "cursor-not-allowed opacity-40" : ""}` },
-            n + " · " + label))),
+      h("div", { className: "mb-4 mt-4 grid grid-cols-5 gap-1" },
+        barraD.map(([label, data], i) => h("div", { key: label, className: "rounded-2xl px-2 py-2.5 text-center " + (i === idxBarra ? "bg-[#23262b] text-white" : i < idxBarra ? "bg-[var(--primary-soft)] text-emerald-900" : "bg-slate-100 text-slate-500") },
+          h("p", { className: "text-sm font-extrabold" }, (i < idxBarra ? "✓ " : "") + label),
+          h("p", { className: "text-xs" }, i <= idxBarra && data ? fmtData(data) : "")))),
+      scaduto ? h("p", { className: "mb-3 font-extrabold text-red-600" }, "Scaduto") : null,
+      h("div", { className: "mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--line)] bg-white p-4" },
+        h("div", { className: "min-w-0 flex-1" }, h("p", { className: "font-extrabold" }, "Cosa fare adesso"), h("p", { className: "text-sm text-[var(--muted)]" }, fraseD)),
+        azioneD),
+      h("div", { className: "mb-4 flex flex-wrap gap-x-6 gap-y-2" },
+        p.numero ? h("button", { type: "button", className: "font-semibold text-[var(--accent-dark)] underline", onClick: () => stampaPdf(c) }, "Vedi PDF") : null,
+        h("button", { type: "button", className: "font-semibold text-[var(--accent-dark)] underline", onClick: () => { if (["Confermata","In stampa","Completata","Consegnata"].includes(p.stato) && !window.confirm("Il preventivo è già stato accettato. Vuoi modificarlo?")) return; setSchedaDett("compila"); } }, "Modifica preventivo")),
       corpo);
   }
   function dettaglioCommessa() {
@@ -7766,11 +7823,11 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-2 flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]"
   }, /* @__PURE__ */ React.createElement(Clock, {
     size: 13
-  }), " ", t("printTime"), " ", fmtNum(calc.oreTot), " h · ", t("energy"), " ", stampante ? fmtNum(stampante.potenza / 1000 * calc.oreTot) : fmtNum(0), " kWh · ", t("labourRate"), " ", fmt(imp.costoManodopera), "/h"), /* @__PURE__ */ React.createElement("button", {
-    type: "button",
+  }), " ", t("printTime"), " ", fmtNum(calc.oreTot), " h · ", t("energy"), " ", stampante ? fmtNum(stampante.potenza / 1000 * calc.oreTot) : fmtNum(0), " kWh · ", t("labourRate"), " ", fmt(imp.costoManodopera), "/h"), React.createElement("div", null, /* @__PURE__ */ React.createElement("button", {
+    type: "button", "data-modo": "crea",
     className: "mt-5 flex min-h-[62px] w-full items-center justify-center gap-2.5 rounded-2xl bg-[var(--primary)] px-5 py-3.5 text-lg font-extrabold text-white shadow-[0_14px_30px_-12px_rgba(39,42,48,0.65)] transition hover:bg-[var(--primary-dark)] disabled:cursor-not-allowed disabled:opacity-40",
     disabled: datiIncompleti(),
-    onClick: () => {
+    onClick: (e) => { const modoCosti = e.currentTarget.dataset.modo || "crea";
       const preventivo = {
       id: uid(), tipo: "preventivo",
       cliente: "",
@@ -7778,7 +7835,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       materiale: materiale?.nome ?? "",
       quantita: calc.q,
       prezzo: Math.round(calc.totaleLotto * 100) / 100,
-      stato: "In attesa",
+      stato: "Bozza",
       scadenza: "",
       note: "",
       modoPrezzoLotto,
@@ -7792,12 +7849,12 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       aliquotaIva: imp.iva,
       modalitaPrezzo,
       margineTargetPerc: modalitaPrezzo === "margine" ? margineTarget : undefined,
-      numero: prossimoNumero(), data: oggiIso(), contatto: "", validita: "", noteCliente: "", notePrivate: "",
+      numero: "", data: "", contatto: "", validita: "", noteCliente: "", notePrivate: "",
       posizione: commesse.length,
-      preventivo: { numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: pezzo || t("printedPiece"),
+      preventivo: { numero: "", data: "", cliente: "", contatto: "", pezzo: pezzo || t("printedPiece"),
         materiale: materiale?.nome ?? "", quantita: calc.q, prezzo: Math.round(calc.totaleLotto * 100) / 100,
-        scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false,
-        aliquotaIva: imp.iva, ivaAttiva },
+        scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "Bozza", prezzoManuale: false,
+        aliquotaIva: imp.iva, ivaAttiva, commissione: Number(commissione) || 0, snapshot: { commissione: Number(commissione) || 0, costi: Math.round(calc.costoLotto * 100) / 100, tempoOre: Number(ore) || 0, tempoMinuti: Number(minuti) || 0, materiale: materiale?.nome ?? "", stampante: stampante?.nome ?? "" } },
       calcolo: { file: esitoImport?.nome ?? "", pezzo: pezzo || "", grammi: Number(peso) || 0, spurgo: Number(spurgo) || 0,
         ore: Number(ore) || 0, minuti: Number(minuti) || 0, materiale: materiale?.nome ?? "", materialeId: materiale?.id ?? "",
         prezzoKg: materiale?.prezzoKg ?? 0, stampante: stampante?.nome ?? "", stampanteId: stampante?.id ?? "",
@@ -7821,7 +7878,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
           const { item, salvato } = await persisti("commesse", aggiornata);
           setCommesse((l) => l.map((x) => x.id === item.id ? item : x));
           setBusy(false); setModificaCalcoloId(null);
-          if (salvato) { toast(t("calcUpdated")); setVista("commesse"); } else toast(t("errGeneric"), "err");
+          if (salvato) { setDettaglioId(item.id); if (modoCosti === "crea") { setFiltroGruppo("preventivi"); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } else { setSalvatoCostiId(item.id); } } else toast(t("errGeneric"), "err");
         };
         if (pOld.prezzoManuale && Math.abs(Number(pOld.prezzo) - preventivo.prezzo) > 0.004) {
           setConferma({ testo: t("manualPriceQuestion", { old: fmt(Number(pOld.prezzo) || 0), new: fmt(preventivo.prezzo) }),
@@ -7832,7 +7889,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       } else if (registrato) {
         if (busy) return;
         setBusy(true);
-        void salvaPreventivoOra(preventivo).then(({ salvato, errore }) => { setBusy(false); if (salvato) { toast(t("quoteSaved")); setFiltroGruppo("tutti"); setCercaComm(""); setVista("commesse"); } else toast(t("errGeneric") + (errore ? ": " + errore : ""), "err"); });
+        void salvaPreventivoOra(preventivo).then(({ salvato, errore, item }) => { setBusy(false); if (salvato) { setDettaglioId((item||preventivo).id); if (modoCosti === "crea") { setFiltroGruppo("preventivi"); setCercaComm(""); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } else setSalvatoCostiId((item||preventivo).id); } else toast(t("errGeneric") + (errore ? ": " + errore : ""), "err"); });
       } else {
         try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
         apriAccesso("registrati", "salva");
@@ -7846,9 +7903,91 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "shrink-0 text-[var(--accent)]"
   }), /* @__PURE__ */ React.createElement("span", {
     className: "[overflow-wrap:anywhere]"
-  }, t("saveInJobs")), !registrato && /* @__PURE__ */ React.createElement("span", {
+  }, t("createQuote")), !registrato && /* @__PURE__ */ React.createElement("span", {
     className: "ml-2 border-l border-white/30 pl-4 text-left text-[13px] font-semibold leading-snug text-slate-100"
-  }, t("saveQuoteHint"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid min-w-0 gap-5" },
+  }, t("saveQuoteHint"))), /* @__PURE__ */ React.createElement("button", {
+    type: "button", "data-modo": "dopo",
+    className: "mt-2 flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-2xl border border-[var(--line)] bg-white px-5 py-3 font-extrabold text-[var(--ink)] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40",
+    disabled: datiIncompleti(),
+    onClick: (e) => { const modoCosti = e.currentTarget.dataset.modo || "crea";
+      const preventivo = {
+      id: uid(), tipo: "preventivo",
+      cliente: "",
+      pezzo: pezzo || t("printedPiece"),
+      materiale: materiale?.nome ?? "",
+      quantita: calc.q,
+      prezzo: Math.round(calc.totaleLotto * 100) / 100,
+      stato: "Bozza",
+      scadenza: "",
+      note: "",
+      modoPrezzoLotto,
+      scontoLottoPerc: calc.scontoPerc,
+      prezzoManualeLottoNetto: modoPrezzoLotto === "manuale" ? Math.round(calc.lottoFinale * 100) / 100 : undefined,
+      prezzoLottoSenzaScontoNetto: Math.round(calc.lottoSenzaSconto * 100) / 100,
+      importoScontoLottoNetto: Math.round(calc.importoSconto * 100) / 100,
+      prezzoFinaleLottoNetto: Math.round(calc.lottoFinale * 100) / 100,
+      prezzoUnitarioEffettivoNetto: Math.round(calc.prezzoUnitario * 1e4) / 1e4,
+      ivaAttiva,
+      aliquotaIva: imp.iva,
+      modalitaPrezzo,
+      margineTargetPerc: modalitaPrezzo === "margine" ? margineTarget : undefined,
+      numero: "", data: "", contatto: "", validita: "", noteCliente: "", notePrivate: "",
+      posizione: commesse.length,
+      preventivo: { numero: "", data: "", cliente: "", contatto: "", pezzo: pezzo || t("printedPiece"),
+        materiale: materiale?.nome ?? "", quantita: calc.q, prezzo: Math.round(calc.totaleLotto * 100) / 100,
+        scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "Bozza", prezzoManuale: false,
+        aliquotaIva: imp.iva, ivaAttiva, commissione: Number(commissione) || 0, snapshot: { commissione: Number(commissione) || 0, costi: Math.round(calc.costoLotto * 100) / 100, tempoOre: Number(ore) || 0, tempoMinuti: Number(minuti) || 0, materiale: materiale?.nome ?? "", stampante: stampante?.nome ?? "" } },
+      calcolo: { file: esitoImport?.nome ?? "", pezzo: pezzo || "", grammi: Number(peso) || 0, spurgo: Number(spurgo) || 0,
+        ore: Number(ore) || 0, minuti: Number(minuti) || 0, materiale: materiale?.nome ?? "", materialeId: materiale?.id ?? "",
+        prezzoKg: materiale?.prezzoKg ?? 0, stampante: stampante?.nome ?? "", stampanteId: stampante?.id ?? "",
+        manodoperaMin: Number(manodoperaMin) || 0, extra: Number(costiExtra) || 0, scartiPerc: imp.percFallimenti,
+        aliquotaIva: imp.iva, ivaAttiva, commissione: Number(commissione) || 0, quantita: calc.q,
+        prezzoUnitarioNetto: Math.round(calc.prezzoUnitario * 1e4) / 1e4, prezzoTotale: Math.round(calc.totaleLotto * 100) / 100, costoProduzione: Math.round(calc.costoLotto * 100) / 100, utileNetto: Math.round(calc.utileNetto * 100) / 100 }
+      };
+      if (registrato && modificaCalcoloId) {
+        if (busy) return;
+        const esistente = commesse.find((x) => x.id === modificaCalcoloId);
+        if (!esistente) { setModificaCalcoloId(null); return; }
+        const pOld = prevDi(esistente);
+        const applica = async (prezzoFinale, manuale) => {
+          setBusy(true);
+          const aggiornata = conPreventivo({ ...esistente, calcolo: preventivo.calcolo,
+            modoPrezzoLotto: preventivo.modoPrezzoLotto, scontoLottoPerc: preventivo.scontoLottoPerc,
+            prezzoFinaleLottoNetto: preventivo.prezzoFinaleLottoNetto, prezzoUnitarioEffettivoNetto: preventivo.prezzoUnitarioEffettivoNetto,
+            modalitaPrezzo: preventivo.modalitaPrezzo, margineTargetPerc: preventivo.margineTargetPerc },
+            { ...pOld, pezzo: preventivo.pezzo, materiale: preventivo.materiale, quantita: preventivo.quantita,
+              prezzo: prezzoFinale, prezzoManuale: manuale, aliquotaIva: imp.iva, ivaAttiva });
+          const { item, salvato } = await persisti("commesse", aggiornata);
+          setCommesse((l) => l.map((x) => x.id === item.id ? item : x));
+          setBusy(false); setModificaCalcoloId(null);
+          if (salvato) { setDettaglioId(item.id); if (modoCosti === "crea") { setFiltroGruppo("preventivi"); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } else { setSalvatoCostiId(item.id); } } else toast(t("errGeneric"), "err");
+        };
+        if (pOld.prezzoManuale && Math.abs(Number(pOld.prezzo) - preventivo.prezzo) > 0.004) {
+          setConferma({ testo: t("manualPriceQuestion", { old: fmt(Number(pOld.prezzo) || 0), new: fmt(preventivo.prezzo) }),
+            confermaLabel: t("useNewPrice"), annullaLabel: t("keepManualPrice"),
+            azione: () => void applica(preventivo.prezzo, false),
+            azione2: () => void applica(Number(pOld.prezzo) || 0, true) });
+        } else void applica(preventivo.prezzo, false);
+      } else if (registrato) {
+        if (busy) return;
+        setBusy(true);
+        void salvaPreventivoOra(preventivo).then(({ salvato, errore, item }) => { setBusy(false); if (salvato) { setDettaglioId((item||preventivo).id); if (modoCosti === "crea") { setFiltroGruppo("preventivi"); setCercaComm(""); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } else setSalvatoCostiId((item||preventivo).id); } else toast(t("errGeneric") + (errore ? ": " + errore : ""), "err"); });
+      } else {
+        try { localStorage.setItem("qota-preventivo-in-attesa", JSON.stringify(preventivo)); } catch {}
+        apriAccesso("registrati", "salva");
+      }
+    }
+  }, registrato ? /* @__PURE__ */ React.createElement(Bookmark, {
+    size: 23,
+    className: "shrink-0 text-[var(--accent)]"
+  }) : /* @__PURE__ */ React.createElement(Lock, {
+    size: 22,
+    className: "shrink-0 text-[var(--accent)]"
+  }), /* @__PURE__ */ React.createElement("span", {
+    className: "[overflow-wrap:anywhere]"
+  }, "Salva per dopo"), !registrato && /* @__PURE__ */ React.createElement("span", {
+    className: "ml-2 border-l border-white/30 pl-4 text-left text-[13px] font-semibold leading-snug text-slate-100"
+  }, t("saveQuoteHint"))), salvatoCostiId && React.createElement("div", { className: "mt-3 flex flex-wrap items-center justify-center gap-2 rounded-2xl bg-[var(--soft,#e9fbf2)] px-4 py-3 font-bold" }, "Salvato in Lavori > Preventivi", React.createElement("button", { type: "button", className: "font-extrabold text-[var(--accent-dark)] underline", onClick: () => { setDettaglioId(salvatoCostiId); setFiltroGruppo("preventivi"); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } }, "Apri"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "grid min-w-0 gap-5" },
   /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
     /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-4" },
       /* @__PURE__ */ React.createElement(AvatarUtente, { classe: "h-16 w-16 text-2xl" }),
@@ -8139,7 +8278,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   h("div", { className: "mb-4 flex flex-wrap items-center gap-2" },
     h("div", { className: "ml-auto flex gap-2" },
       h("button", { type: "button", className: btnGhost, onClick: exportCsv }, h(Download, { size: 15 }), " ", t("exportCsv")),
-      h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), tipo: "preventivo", numero: prossimoNumero(), data: oggiIso(), cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
+      h("button", { type: "button", className: btnAccent, onClick: () => setFormComm({ id: uid(), tipo: "preventivo", numero: "", data: "", cliente: "", contatto: "", pezzo: "", materiale: "", quantita: 1, prezzo: "", scadenza: "", validita: "", noteCliente: "", notePrivate: "", stato: "In attesa", prezzoManuale: false, aliquotaIva: imp.iva, ivaAttiva: true }) },
         h(Plus, { size: 16 }), " ", t("newJob"))),
   commesseFiltrate.length === 0 && h("div", { className: "mx-auto mt-12 flex max-w-md flex-col items-center gap-4 px-4 text-center" },
     h("p", { className: "text-base font-semibold text-[var(--muted)]" }, commesse.length === 0 ? t("noJobs") : t("noResults")),
@@ -8166,7 +8305,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       const selezionata = c.id === selId;
       const articolo = h("article", { key: c.id, draggable: trascinabile, onDragStart: () => setTrascinaId(c.id), onDragEnd: () => setTrascinaId(null),
         onDragOver: (e) => { if (trascinabile) e.preventDefault(); }, onDrop: (e) => { e.preventDefault(); rilasciaSu(c); },
-        onClick: () => { setDettaglioId(c.id); setSchedaDett(g === "daPreventivare" ? "compila" : g === "inAttesa" ? "controlla" : "gestisci"); setMenuDett(false); if (window.innerWidth < 1000) setDettaglioMobile(true); },
+        onClick: () => { setDettaglioId(c.id); setSchedaDett(g === "daPreventivare" || g === "inAttesa" ? "compila" : "gestisci"); setMenuDett(false); if (window.innerWidth < 1000) setDettaglioMobile(true); },
         className: "cursor-pointer rounded-3xl border-2 bg-white p-4 shadow-sm " + (selezionata ? "border-[var(--accent)]" : "border-[var(--line)]") + (trascinaId === c.id ? " opacity-50" : "") },
         h("div", { className: "flex items-start gap-2.5" },
           h("div", { className: "min-w-0 flex-1" },
@@ -8174,6 +8313,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
             h("p", { className: "mt-0.5 text-sm text-slate-500 [overflow-wrap:anywhere]" }, (p.cliente || t("clientToInsert")) + " · " + statoLabel(p.stato))),
           h("p", { className: "mono shrink-0 font-extrabold" }, fmt(Number(p.prezzo) || 0))),
         p.scadenza ? h("p", { className: "mt-1 text-xs text-[var(--muted)]" }, t("deadline") + " " + fmtData(p.scadenza)) : null,
+        g === "inAttesa" && p.validita && p.validita < oggiIso() ? h("p", { className: "mt-1 text-xs font-extrabold text-red-600" }, "Scaduto") : null,
         (() => { const lav = c.lavoro || {};
           const btn = (label, azione) => h("button", { type: "button",
             className: "mt-2.5 rounded-full bg-[var(--accent)] px-4 py-2 text-sm font-extrabold text-[var(--primary)] hover:brightness-95",
@@ -8747,7 +8887,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.86.0")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.87.0")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -8779,7 +8919,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.86.0"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.87.0"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
