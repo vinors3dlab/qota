@@ -36,8 +36,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
   --ok:#24966b;
 }
 html{background:var(--bg)}
-.qota-lavori-grid{display:grid;gap:1rem;width:100%}
-@media(min-width:1000px){.qota-lavori-grid{grid-template-columns:380px minmax(0,1fr)}}
+.qota-commesse-grid{display:grid;gap:1rem;width:100%}
+@media(min-width:1000px){.qota-commesse-grid{grid-template-columns:380px minmax(0,1fr)}}
 .qota-dettaglio{width:100%;min-width:0}
 @media(min-width:1000px){.qota-dettaglio{position:sticky;top:6rem}}
 html,body{overflow-x:hidden;max-width:100%}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
@@ -318,8 +318,8 @@ var it = {
   vatNumber: "P.IVA",
   contactsLabel: "Contatti",
   descriptionLabel: "Descrizione",
-  calcUpdated: "Calcolo aggiornato nelil lavoro",
-  jobDuplicated: "Lavoro duplicata",
+  calcUpdated: "Calcolo aggiornato nel lavoro",
+  jobDuplicated: "Lavoro duplicato",
   noPrinters: "Nessuna stampante.",
   power: "Potenza",
   hourlyCost: "Costo orario",
@@ -327,7 +327,7 @@ var it = {
   usefulLife: "Vita utile",
   printVolume: "Volume di stampa",
   revenue: "Fatturato lavori",
-  activeJobs: "Lavori attive",
+  activeJobs: "Lavori attivi",
   completedDelivered: "Completate / consegnate",
   avgValue: "Valore medio",
   all: "Tutte",
@@ -491,7 +491,7 @@ var it = {
   lostGrams: "Grammi persi",
   backWord: "Torna indietro",
   backConfirm: "Tornare allo stato precedente?",
-  cancelJob: "Annulla lavoro",
+  cancelJob: "Annulil lavoro",
   cancelJobConfirm: "Annullare questo lavoro?",
   jobDiary: "Diario del lavoro",
   failedCost: "Stampe fallite",
@@ -5526,7 +5526,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.87.3):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.87.4):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -8983,7 +8983,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.87.3")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.87.4")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex justify-end"
@@ -9015,7 +9015,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.87.3"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.87.4"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
