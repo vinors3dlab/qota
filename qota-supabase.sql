@@ -52,3 +52,20 @@ drop policy if exists "qota_impostazioni_propri" on public.qota_impostazioni;
 create policy "qota_impostazioni_propri" on public.qota_impostazioni
   for all to authenticated
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- V1.88: configurazione pubblica (modalita test pubblico)
+create table if not exists public.qota_config (
+  chiave text primary key,
+  valore jsonb not null default 'false'::jsonb
+);
+alter table public.qota_config enable row level security;
+drop policy if exists "qota_config_lettura" on public.qota_config;
+create policy "qota_config_lettura" on public.qota_config
+  for select to anon, authenticated using (true);
+drop policy if exists "qota_config_admin" on public.qota_config;
+create policy "qota_config_admin" on public.qota_config
+  for all to authenticated
+  using (exists (select 1 from public.qota_admin a where a.email = auth.jwt() ->> 'email'))
+  with check (exists (select 1 from public.qota_admin a where a.email = auth.jwt() ->> 'email'));
+insert into public.qota_config (chiave, valore) values ('test_pubblico', 'false'::jsonb)
+  on conflict (chiave) do nothing;
