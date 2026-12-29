@@ -1,5 +1,5 @@
 <!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QOTA</title>
+<title>QOTA</title><meta name="theme-color" content="#272a30"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="QOTA">
 <script src="https://cdn.tailwindcss.com"></script>
 <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -40,7 +40,7 @@ html{background:var(--bg)}
 @media(min-width:1000px){.qota-commesse-grid{grid-template-columns:380px minmax(0,1fr)}}
 .qota-dettaglio{width:100%;min-width:0}
 @media(min-width:1000px){.qota-dettaglio{position:sticky;top:6rem}}
-html,body{overflow-x:hidden;max-width:100%}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+.qota-dash,.qota-dash-lists{width:100%;max-width:100%;min-width:0}.qota-dash>*{min-width:0;max-width:100%}.qota-dash-lists{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}.qota-dash-lists>*{min-width:0;max-width:100%;overflow:hidden}.qota-dash-lists .flex{min-width:0;max-width:100%}@media(min-width:1024px){.qota-dash-lists{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}}html,body{overflow-x:hidden;max-width:100%}body{margin:0;font-family:ui-rounded,"SF Pro Rounded",ui-sans-system,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--bg)}
 *{box-sizing:border-box}
 input,select,textarea,button{font:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
@@ -5678,7 +5678,7 @@ function App() {
         else chiedi.push({ testo: "Nel file la stampante è " + dati.stampante + ", nel modulo ne hai scelta un'altra. La seleziono?", azione: () => setStampId(stampanteSceltaId) });
       }
       if (chiedi.length) setConferma({ testo: chiedi.map((c) => c.testo).join("\n"), azione: () => chiedi.forEach((c) => c.azione()) });
-      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.90.6):\n" + JSON.stringify(dati, null, 2));
+      setSlicerTesto("File caricato: " + file.name + notaStampante + "\nDati estratti (V1.91.1):\n" + JSON.stringify(dati, null, 2));
       setPezzo(file.name.replace(/\.(gcode|gco|g|3mf)$/i, "").replace(/\.gcode$/i, ""));
       if (normalizzati) analizzaSlicer(normalizzati); else setSlicerErrore(true);
       if (stampanteSceltaId && stampanteSceltaId === stampId) setStampId(stampanteSceltaId);
@@ -7207,7 +7207,10 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   }, t("info"))), /* @__PURE__ */ React.createElement("button", {
     type: "button", role: "menuitem", className: menuItemCls,
     onClick: () => { setMenuAperto(null); setPannello("guida"); }
-  }, /* @__PURE__ */ React.createElement(Info, { size: 18, className: "shrink-0 text-[var(--muted)]" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, t("guide"))), registrato && /* @__PURE__ */ React.createElement("button", {
+  }, /* @__PURE__ */ React.createElement(Info, { size: 18, className: "shrink-0 text-[var(--muted)]" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, t("guide"))), /* @__PURE__ */ React.createElement("a", {
+    href: "https://forms.gle/nXEWed9de3D2dvd96", target: "_blank", rel: "noopener noreferrer", role: "menuitem", className: menuItemCls,
+    onClick: () => setMenuAperto(null)
+  }, /* @__PURE__ */ React.createElement("span", { className: "grid h-[18px] w-[18px] shrink-0 place-items-center" }, "💬"), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, lang === "it" ? "Lascia un feedback" : "Send feedback")), registrato && /* @__PURE__ */ React.createElement("button", {
     type: "button", role: "menuitem", className: menuItemCls + " text-rose-700",
     onClick: () => { setMenuAperto(null); void logout(); }
   }, /* @__PURE__ */ React.createElement(LogOut, { size: 18, className: "shrink-0 text-rose-600" }), /* @__PURE__ */ React.createElement("span", { className: "[overflow-wrap:anywhere]" }, t("logout"))))))))), /* @__PURE__ */ React.createElement("main", {
@@ -8256,7 +8259,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
   salvatoBanner && h("p", { className: "mt-2.5 rounded-2xl bg-[var(--primary-soft)] px-4 py-3 font-bold text-emerald-900" },
     t("savedInQuotes"), " ",
     h("button", { type: "button", className: "font-extrabold underline",
-      onClick: () => { setSalvatoBanner(null); setFiltroGruppo("preventivi"); setCercaComm(""); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } }, t("openWord"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "mx-auto grid w-full min-w-0 max-w-6xl grid-cols-[minmax(0,1fr)] gap-4 overflow-hidden rounded-3xl border border-[var(--line)] bg-white/60 p-3 shadow-sm sm:gap-5 sm:p-5 [&>*]:min-w-0" },
+      onClick: () => { setSalvatoBanner(null); setFiltroGruppo("preventivi"); setCercaComm(""); setSchedaDett("compila"); setVista("commesse"); if (window.innerWidth < 1000) setDettaglioMobile(true); } }, t("openWord"))))))), vista === "dashboard" && registrato && /* @__PURE__ */ React.createElement("section", { className: "qota-dash mx-auto grid w-full min-w-0 max-w-6xl gap-4 overflow-hidden rounded-3xl border border-[var(--line)] bg-white/60 p-3 shadow-sm sm:gap-5 sm:p-5" },
   testPubblico && !utente && h("p", { className: "rounded-2xl bg-amber-100 px-4 py-3 font-bold text-amber-900" },
     "Modalità test pubblico: stai provando QOTA senza account, i dati restano solo in questo browser."),
   /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl bg-[var(--primary)] p-5 text-white shadow-xl sm:p-6" },
@@ -8287,7 +8290,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
       /* @__PURE__ */ React.createElement("span", { className: "mt-3 block text-2xl font-extrabold leading-none" }, k.valore),
       /* @__PURE__ */ React.createElement("span", { className: "mt-1 block text-sm font-bold" }, k.label),
       /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-[var(--muted)]" }, k.sotto)))),
-  /* @__PURE__ */ React.createElement("div", { className: "grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-4 sm:gap-5 lg:grid-cols-3 [&>*]:min-w-0" },
+  /* @__PURE__ */ React.createElement("div", { className: "qota-dash-lists items-start" },
     /* @__PURE__ */ React.createElement("div", { className: "min-w-0 overflow-hidden rounded-3xl border border-[var(--line)] bg-white p-4 shadow-sm sm:p-5" },
       /* @__PURE__ */ React.createElement("div", { className: "mb-3 flex items-center justify-between gap-2" },
         /* @__PURE__ */ React.createElement("h3", { className: "flex items-center gap-2 font-extrabold" }, /* @__PURE__ */ React.createElement(Layers, { size: 18, className: "text-[var(--accent-dark)]" }), "Filamenti"),
@@ -9162,7 +9165,7 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "mt-1 text-sm font-semibold text-[var(--accent-dark)] [overflow-wrap:anywhere]"
   }, t("tagline"))), /* @__PURE__ */ React.createElement("span", {
     className: "mono ml-auto shrink-0 rounded-[10px] bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--accent)]"
-  }, t("versionLabel"), " V1.90.6")), /* @__PURE__ */ React.createElement("p", {
+  }, t("versionLabel"), " V1.91.1")), /* @__PURE__ */ React.createElement("p", {
     className: "text-sm leading-relaxed text-slate-700"
   }, t("infoDesc")), /* @__PURE__ */ React.createElement("div", {
     className: "flex flex-wrap justify-between gap-2"
@@ -9225,12 +9228,15 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
     className: "w-full px-4 pb-8 pt-2 text-center text-xs text-[var(--muted)]"
   }, "QOTA · ", t("versionLabel"), " ", /* @__PURE__ */ React.createElement("span", {
     className: "mono font-bold text-[var(--accent-dark)]"
-  }, "V1.90.6"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
+  }, "V1.91.1"), " · 26/12/2026 · ", /* @__PURE__ */ React.createElement("a", {
     href: "https://www.instagram.com/vinors3dlab",
     target: "_blank",
     rel: "noopener noreferrer",
     className: "font-bold text-[var(--accent-dark)] underline-offset-2 hover:underline"
-  }, "vinors3Dlab")), /* @__PURE__ */ React.createElement("div", {
+  }, "vinors3Dlab"), " · ", /* @__PURE__ */ React.createElement("a", {
+    href: "https://forms.gle/nXEWed9de3D2dvd96", target: "_blank", rel: "noopener noreferrer",
+    className: "font-bold text-[var(--accent-dark)] underline-offset-2 hover:underline"
+  }, lang === "it" ? "💬 Lascia un feedback" : "💬 Send feedback")), /* @__PURE__ */ React.createElement("div", {
     className: "pointer-events-none fixed inset-x-0 bottom-4 z-[60] flex flex-col items-center gap-2 px-4",
     "aria-live": "polite"
   }, toasts.map((x) => /* @__PURE__ */ React.createElement("div", {
@@ -9249,4 +9255,16 @@ const modoDopo = modoPrezzoLotto === "manuale" ? modoPreManuale : modoPrezzoLott
 ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
 /* icone React: nessun createIcons, sostituirebbe nodi gestiti da React */
 
+</script><script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+let qotaInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();qotaInstallPrompt=e;mostraInstalla()});
+function mostraInstalla(){if(document.getElementById('qota-installa')||matchMedia('(display-mode: standalone)').matches||navigator.standalone)return;
+const b=document.createElement('button');b.id='qota-installa';b.textContent='⬇ Installa app';
+b.style.cssText='position:fixed;right:16px;bottom:92px;z-index:9999;border:0;border-radius:999px;background:#272a30;color:#fff;padding:12px 18px;font:800 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25)';
+b.onclick=async()=>{if(qotaInstallPrompt){qotaInstallPrompt.prompt();await qotaInstallPrompt.userChoice;qotaInstallPrompt=null;b.remove()}
+else alert(/iphone|ipad/i.test(navigator.userAgent)?'Per installare QOTA: tocca Condividi in basso, poi "Aggiungi alla schermata Home".':'Per installare QOTA: apri il menu ⋮ del browser e scegli "Installa app" oppure "Aggiungi a schermata Home".')};
+document.body.appendChild(b)}
+window.addEventListener('load',()=>setTimeout(mostraInstalla,1200));
+window.addEventListener('appinstalled',()=>document.getElementById('qota-installa')?.remove());
 </script></body></html>
